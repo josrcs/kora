@@ -7,6 +7,7 @@ const SECCIONES = [
   { href: "/admin/grupos", texto: "Grupos" },
   { href: "/admin/estructura", texto: "Grados y asignaturas" },
   { href: "/admin/anios", texto: "Años y periodos" },
+  { href: "/admin/promocion", texto: "Promoción de año" },
 ];
 
 /** Encabezado estático de administración académica; cada página autoriza y carga detrás de <Suspense>. */

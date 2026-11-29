@@ -73,6 +73,7 @@ const MENU: Seccion[] = [
       { href: "/admin/grupos", texto: "Grupos", icono: <IconGrid /> },
       { href: "/admin/estructura", texto: "Grados y asignaturas", icono: <IconBook /> },
       { href: "/admin/anios", texto: "Años y periodos", icono: <IconCalendar /> },
+      { href: "/admin/promocion", texto: "Promoción de año", icono: <IconChart /> },
     ],
   },
   {
