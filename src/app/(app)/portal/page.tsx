@@ -89,13 +89,13 @@ async function Portal({ searchParams }: Pick<PageProps<"/portal">, "searchParams
           </nav>
         )}
 
-        <nav aria-label="Secciones" className="mt-3 flex gap-5">
+        <nav aria-label="Secciones" className="-mx-4 mt-3 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0">
           {VISTAS.map((v) => (
             <Link
               key={v.id}
               href={href({ vista: v.id })}
               aria-current={v.id === vista ? "page" : undefined}
-              className={`-mb-px border-b-2 pb-2.5 transition-colors ${
+              className={`-mb-px shrink-0 border-b-2 pb-2.5 whitespace-nowrap transition-colors ${
                 v.id === vista ? "border-cielo font-semibold text-ink" : "border-transparent text-muted hover:border-line-strong hover:text-ink"
               }`}
             >

@@ -5,7 +5,7 @@ import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { withTenant } from "@/db/client";
 import { studentGuardians, studentObserver } from "@/db/schema";
-import { getSession } from "@/lib/auth/session";
+import { sessionParaAccion } from "@/lib/auth/session";
 import { ipCliente } from "@/lib/http";
 
 export type EstadoAccion = { ok: boolean; error: string | null };
@@ -18,8 +18,9 @@ const id = z.uuid();
  * sea acudiente del estudiante y la auditoría guarda el cambio.
  */
 export async function firmarAnotacion(_prev: EstadoAccion, formData: FormData): Promise<EstadoAccion> {
-  const session = await getSession();
-  if (!session || session.debeCambiarPassword || session.rol !== "GUARDIAN") {
+  // sessionParaAccion exige además la política de datos aceptada y la clave definitiva.
+  const session = await sessionParaAccion(["GUARDIAN"]);
+  if (!session) {
     return { ok: false, error: "Solo el acudiente puede firmar la anotación." };
   }
   const anotacionId = id.safeParse(formData.get("anotacionId"));
@@ -60,8 +61,8 @@ const descargosSchema = z.object({
 
 /** El estudiante presenta su versión de los hechos (una sola vez, no se edita después). */
 export async function presentarDescargos(_prev: EstadoAccion, formData: FormData): Promise<EstadoAccion> {
-  const session = await getSession();
-  if (!session || session.debeCambiarPassword || session.rol !== "STUDENT") {
+  const session = await sessionParaAccion(["STUDENT"]);
+  if (!session) {
     return { ok: false, error: "Solo el estudiante puede presentar descargos." };
   }
   const parsed = descargosSchema.safeParse({ anotacionId: formData.get("anotacionId"), descargos: formData.get("descargos") });

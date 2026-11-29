@@ -8,6 +8,8 @@ Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Dri
 > **Estado:** en desarrollo. Los colegios, personas y documentos de los datos de prueba son ficticios; el SIEE de la
 > IED Los Almendros se usa como referencia real.
 
+> **Seguridad:** antes de usar Kora con datos reales, lea [SEGURIDAD.md](SEGURIDAD.md) (lista de verificación para producción).
+
 ## Puesta en marcha
 
 ```bash
@@ -119,8 +121,8 @@ La mayoría de usuarios son menores de edad, así que Kora no deja usar una cuen
    perfil (Estudiante, Acudiente, Docente, Coordinador, Rector) y credenciales. El navegador recuerda el último colegio.
 2. **Documento y contraseña**: acepta el documento con puntos o espacios (`1.045.678.901`). Mensaje genérico
    ante error (no revela si el documento existe; bcrypt corre igual con un hash señuelo). Aviso de Bloq Mayús.
-3. **Bloqueo por fuerza bruta** (tabla `login_attempts`): 5 fallos por documento y colegio, o 30 por IP en
-   cualquier colegio, bloquean 15 minutos. Se avisa cuando quedan 2 intentos.
+3. **Bloqueo por fuerza bruta** (tabla `login_attempts`): 5 fallos por documento y colegio, o fallos con 15 documentos
+   distintos desde una misma IP, bloquean 15 minutos (no se cuentan fallos sueltos por IP: un colegio comparte su IP). Se avisa cuando quedan 2 intentos.
 4. **Clave temporal**: si `debe_cambiar_password`, toda página y acción redirige a `/cambiar-clave` hasta que la
    cambie (8+ caracteres, letras y números, sin su documento, distinta de la anterior).
 5. **Sesión**: JWT HS256 en cookie httpOnly (8 h) con la `sesion_version` del usuario. Cambiar la contraseña sube
@@ -128,8 +130,8 @@ La mayoría de usuarios son menores de edad, así que Kora no deja usar una cuen
    Server Action) que obliga a recargar: así no quedan en memoria del navegador páginas del usuario anterior, algo
    importante en los computadores compartidos del colegio.
 
-Pendiente para producción: la IP sale de `X-Forwarded-For`, así que la app debe estar detrás de un proxy que
-lo sobrescriba; y la recuperación por correo (hoy la secretaría asigna una clave temporal).
+Pendiente para producción: la recuperación por correo (hoy la secretaría asigna una clave temporal). La IP solo se
+toma de `X-Forwarded-For` con `KORA_CONFIAR_PROXY=1` detrás de un proxy de confianza (ver SEGURIDAD.md).
 
 ## Estructura
 

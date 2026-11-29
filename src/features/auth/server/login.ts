@@ -4,12 +4,21 @@ import { db, withTenant } from "@/db/client";
 import { institutions, loginAttempts, users, type Rol } from "@/db/schema";
 import { verificarPassword } from "@/lib/auth/password";
 
-/** Bloqueo temporal por documento y por IP. */
+/**
+ * Bloqueo temporal por documento y por IP.
+ * Por IP no se cuentan los fallos sino los DOCUMENTOS distintos con fallos: en un
+ * colegio todos los equipos salen por la misma IP, y contar fallos permitiría que un
+ * estudiante bloqueara el ingreso de todo el colegio equivocándose a propósito.
+ * Probar muchas cuentas distintas desde una misma red sí es el patrón de un ataque.
+ */
 export const LIMITES = {
   ventanaMin: 15,
   fallosPorDocumento: 5,
-  fallosPorIp: 30,
+  documentosConFalloPorIp: 15,
 } as const;
+
+/** Los intentos de ingreso se guardan 90 días (minimización de datos, Ley 1581). */
+const RETENCION_INTENTOS_DIAS = 90;
 
 export type ResultadoLogin =
   | {
@@ -78,10 +87,10 @@ export async function autenticar(input: {
 
     if (input.ip) {
       const [porIp] = await tx
-        .select({ fallos: count() })
+        .select({ documentos: sql<number>`count(distinct ${loginAttempts.documento})::int` })
         .from(loginAttempts)
         .where(and(sql`${loginAttempts.ip} = ${input.ip}::inet`, eq(loginAttempts.exitoso, false), gt(loginAttempts.createdAt, ventana)));
-      if (porIp.fallos >= LIMITES.fallosPorIp) {
+      if (porIp.documentos >= LIMITES.documentosConFalloPorIp) {
         return { ok: false, error: `Demasiados intentos desde esta red. Espere ${LIMITES.ventanaMin} min.` };
       }
     }
@@ -109,6 +118,10 @@ export async function autenticar(input: {
       ip: input.ip,
       exitoso,
     });
+    // De vez en cuando se borran los intentos viejos (no se guardan datos más tiempo del necesario).
+    if (Math.random() < 0.02) {
+      await tx.delete(loginAttempts).where(sql`${loginAttempts.createdAt} < now() - make_interval(days => ${RETENCION_INTENTOS_DIAS})`);
+    }
 
     if (!passwordOk || !user) {
       const quedan = LIMITES.fallosPorDocumento - porDocumento.fallos - 1;

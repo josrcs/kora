@@ -11,7 +11,8 @@ import { renderBoletinPdf } from "@/features/portal/pdf/boletin-pdf";
  */
 export async function GET(request: NextRequest) {
   const session = await getSession();
-  if (!session || session.debeCambiarPassword) return new Response("Sesión no válida", { status: 401 });
+  // Igual que en las páginas: sin la política de datos aceptada o con clave temporal no se entrega información.
+  if (!session || session.debeCambiarPassword || !session.politicaAceptada) return new Response("Sesión no válida", { status: 401 });
 
   const params = request.nextUrl.searchParams;
   const estudiante = z.uuid().safeParse(params.get("estudiante") ?? (session.rol === "STUDENT" ? session.userId : ""));
