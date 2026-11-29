@@ -59,7 +59,7 @@ const personal = (slug: string, n: Record<"rector" | "coordinador" | "admin" | "
 ];
 
 export const CUENTAS_DEMO: CuentaDemo[] = [
-  // IED Los Almendros · Barranquilla
+  // IED Los Almendros · Barranquilla (ficticia)
   ...personal("ied-los-almendros", {
     rector: ["Martha Lucía", "Ospino Barrios"],
     coordinador: ["Jaime Alberto", "Mendoza Polo"],

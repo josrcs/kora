@@ -16,7 +16,7 @@
  *
  * Las cuentas de prueba (src/features/auth/demo.ts) entran con la clave de su rol
  * y sin cambio obligatorio. Los demás usuarios usan SEED_PASSWORD ("Kora.2026") y
- * deben cambiarla. Los nombres de colegios (salvo Los Almendros) y los DANE son ficticios.
+ * deben cambiarla. Los colegios, sus códigos DANE, dominios y todas las personas son ficticios.
  *
  * Para cargar cientos de miles de notas en segundos, durante la carga masiva se
  * desactivan los triggers de validación de notas (solo aquí, en desarrollo: los

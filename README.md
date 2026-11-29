@@ -5,8 +5,7 @@
 Plataforma web de calificaciones y gestión académica para colegios de Colombia (SIEE · Decreto 1290 de 2009).
 Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Drizzle ORM · PostgreSQL 15+.
 
-> **Estado:** en desarrollo. Los colegios, personas y documentos de los datos de prueba son ficticios; el SIEE de la
-> IED Los Almendros se usa como referencia real.
+> **Estado:** en desarrollo. Los colegios, códigos DANE, personas y documentos de los datos de prueba son ficticios.
 
 > **Seguridad:** antes de usar Kora con datos reales, lea [SEGURIDAD.md](SEGURIDAD.md) (lista de verificación para producción).
 
@@ -150,7 +149,7 @@ kora/
 │       └── 0009_avisos_por_grado_curso.sql  avisos dirigidos a un grado o a un curso
 ├── scripts/
 │   ├── migrate.ts                   aplica migraciones en orden (tabla schema_migrations)
-│   └── seed.ts                      colegio de prueba con el SIEE real de la IED Los Almendros
+│   └── seed.ts                      colegios de prueba ficticios (SIEE de ejemplo)
 ├── src/
 │   ├── app/                         SOLO rutas: páginas delgadas que componen features
 │   │   ├── layout.tsx               fuentes, metadatos
