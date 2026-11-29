@@ -13,6 +13,7 @@ import {
   IconChecklist,
   IconConsolidado,
   IconDocument,
+  IconEscudo,
   IconEstrella,
   IconMegafono,
   IconGrid,
@@ -52,6 +53,7 @@ const MENU: Seccion[] = [
       { href: "/coordinacion/carga", texto: "Carga académica", icono: <IconUsers /> },
       { href: "/coordinacion/notas", texto: "Consolidado de notas", icono: <IconConsolidado /> },
       { href: "/coordinacion/avisos", texto: "Avisos y comunicados", icono: <IconMegafono /> },
+      { href: "/coordinacion/comision", texto: "Comisión de promoción", icono: <IconEscudo /> },
     ],
   },
   {

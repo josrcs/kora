@@ -73,6 +73,8 @@ export const institutions = pgTable("institutions", {
   decimalesNota: smallint("decimales_nota").notNull(),
   /** 0006: tope de la nota de recuperación (por defecto 3.0). */
   notaMaxRecuperacion: nota("nota_max_recuperacion").notNull(),
+  /** 0010: asignaturas que se pueden perder y aun ser promovido (con plan de apoyo). */
+  maxAsignaturasPerdidas: smallint("max_asignaturas_perdidas").notNull().default(2),
   activo: boolean("activo").notNull().default(true),
   /** Generada: nombre + municipio + departamento en minúsculas y sin tildes. */
   busqueda: text("busqueda").generatedAlwaysAs(
@@ -510,4 +512,44 @@ export const attendanceRecords = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.sessionId, t.enrollmentId] })],
+);
+
+/* ------------------------------------------------------------------ */
+/*  0010 · Comisión de evaluación y promoción                          */
+/* ------------------------------------------------------------------ */
+export const decisionPromocion = pgEnum("decision_promocion", ["PROMOVIDO", "PROMOVIDO_CON_PLAN", "NO_PROMOVIDO"]);
+export type DecisionPromocion = (typeof decisionPromocion.enumValues)[number];
+
+export const promotionActs = pgTable(
+  "promotion_acts",
+  {
+    id: id(),
+    institutionId: tenant(),
+    academicYearId: uuid("academic_year_id").notNull(),
+    gradeLevelId: uuid("grade_level_id").notNull(),
+    fecha: date("fecha").notNull(),
+    integrantes: varchar("integrantes", { length: 2000 }).notNull(),
+    observaciones: varchar("observaciones", { length: 4000 }),
+    registradaPor: uuid("registrada_por").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("promotion_acts_grado_uq").on(t.academicYearId, t.gradeLevelId)],
+);
+
+export const promotionDecisions = pgTable(
+  "promotion_decisions",
+  {
+    id: id(),
+    institutionId: tenant(),
+    enrollmentId: uuid("enrollment_id").notNull(),
+    decision: decisionPromocion("decision").notNull(),
+    promedio: nota("promedio"),
+    perdidas: smallint("perdidas").notNull().default(0),
+    observacion: varchar("observacion", { length: 1000 }),
+    decididaPor: uuid("decidida_por").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("promotion_decisions_matricula_uq").on(t.enrollmentId)],
 );
