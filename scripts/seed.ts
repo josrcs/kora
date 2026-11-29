@@ -580,6 +580,13 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
     [inst, m3.studentId, m3.id, coordinador, pIni],
   );
 
+  /* ---------- correos de estudiantes y acudientes (dominio .test: nunca se entregan) ---------- */
+  await q(
+    `UPDATE users SET email = lower(documento_identidad) || '@familias.kora.test'
+      WHERE institution_id = $1 AND rol IN ('STUDENT', 'GUARDIAN') AND email IS NULL`,
+    [inst],
+  );
+
   /* ---------- autorización de datos del representante legal (registrada al matricular) ---------- */
   // La aceptación de cada usuario NO se siembra: todos ven la pantalla de autorización en su primer ingreso.
   await q(

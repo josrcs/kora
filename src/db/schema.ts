@@ -112,6 +112,8 @@ export const users = pgTable(
     debeCambiarPassword: boolean("debe_cambiar_password").notNull().default(true),
     ultimoAccesoAt: timestamp("ultimo_acceso_at", { withTimezone: true }),
     sesionVersion: integer("sesion_version").notNull().default(1),
+    /** 0011: recibe avisos automáticos por correo (los de seguridad siempre se envían). */
+    notificacionesCorreo: boolean("notificaciones_correo").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -553,3 +555,34 @@ export const promotionDecisions = pgTable(
   },
   (t) => [unique("promotion_decisions_matricula_uq").on(t.enrollmentId)],
 );
+
+/* ------------------------------------------------------------------ */
+/*  0011 · Correo saliente y recuperación de contraseña                */
+/* ------------------------------------------------------------------ */
+export const estadoCorreo = pgEnum("estado_correo", ["PENDIENTE", "ENVIADO", "ERROR", "SIN_SMTP"]);
+
+export const emailOutbox = pgTable("email_outbox", {
+  id: id(),
+  institutionId: tenant(),
+  userId: uuid("user_id"),
+  para: varchar("para", { length: 160 }).notNull(),
+  asunto: varchar("asunto", { length: 200 }).notNull(),
+  texto: text("texto").notNull(),
+  tipo: varchar("tipo", { length: 40 }).notNull(),
+  estado: estadoCorreo("estado").notNull().default("PENDIENTE"),
+  intentos: smallint("intentos").notNull().default(0),
+  error: varchar("error", { length: 500 }),
+  createdAt: createdAt(),
+  enviadoAt: timestamp("enviado_at", { withTimezone: true }),
+});
+
+export const passwordResets = pgTable("password_resets", {
+  id: id(),
+  institutionId: tenant(),
+  userId: uuid("user_id").notNull(),
+  tokenHash: char("token_hash", { length: 64 }).notNull().unique(),
+  expiraAt: timestamp("expira_at", { withTimezone: true }).notNull(),
+  usadoAt: timestamp("usado_at", { withTimezone: true }),
+  ip: inet("ip"),
+  createdAt: createdAt(),
+});

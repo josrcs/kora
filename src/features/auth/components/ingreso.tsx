@@ -44,6 +44,7 @@ export function Ingreso({
   inicialSlug,
   cuentasDemo,
   avisoPolitica = null,
+  claveRestablecida = false,
 }: {
   instituciones: InstitucionPublica[];
   inicialSlug: string | null;
@@ -51,6 +52,8 @@ export function Ingreso({
   cuentasDemo: CuentaDemo[];
   /** Tras no aceptar o revocar la política de datos. */
   avisoPolitica?: "rechazada" | "revocada" | null;
+  /** Tras crear una nueva contraseña con el enlace del correo. */
+  claveRestablecida?: boolean;
 }) {
   const [estado, accion, pendiente] = useActionState(iniciarSesion, inicial);
   const [lista, setLista] = useState(instituciones);
@@ -155,6 +158,11 @@ export function Ingreso({
           <p className="mt-1 font-display text-2xl font-bold text-ink">Ingresa a tu cuenta Kora</p>
         </div>
 
+        {claveRestablecida && (
+          <p role="status" className="anim-pop rounded-xl border border-ok-line bg-ok-soft px-4 py-3 text-sm text-ok">
+            Su nueva contraseña quedó guardada. Ya puede ingresar con ella.
+          </p>
+        )}
         {avisoPolitica && (
           <p role="status" className="anim-pop rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-sm leading-5 text-warn">
             {avisoPolitica === "revocada"
@@ -359,7 +367,10 @@ export function Ingreso({
             )}
           </button>
           <p className="text-center text-xs text-muted">
-            ¿Olvidó su contraseña? La secretaría del colegio le asigna una clave temporal; al ingresar deberá cambiarla.
+            <Link href="/recuperar-clave" className="font-semibold text-brand hover:underline">
+              ¿Olvidó su contraseña?
+            </Link>{" "}
+            Le enviamos un enlace a su correo registrado. Sin correo, la secretaría le asigna una clave temporal.
           </p>
           <p className="rounded-xl border border-line bg-canvas px-4 py-3 text-center text-xs leading-5 text-ink-soft">
             Para usar Kora debe aceptar la{" "}
