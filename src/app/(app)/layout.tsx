@@ -67,6 +67,7 @@ const MENU: Seccion[] = [
     roles: ["COORDINATOR", "ADMIN"],
     items: [
       { href: "/admin/matriculas", texto: "Matrículas", icono: <IconUserPlus /> },
+      { href: "/admin/personal", texto: "Personal", icono: <IconUsers /> },
       { href: "/admin/grupos", texto: "Grupos", icono: <IconGrid /> },
       { href: "/admin/estructura", texto: "Grados y asignaturas", icono: <IconBook /> },
       { href: "/admin/anios", texto: "Años y periodos", icono: <IconCalendar /> },

@@ -3,6 +3,7 @@ import { SubNav } from "@/components/sub-nav";
 
 const SECCIONES = [
   { href: "/admin/matriculas", texto: "Matrículas" },
+  { href: "/admin/personal", texto: "Personal" },
   { href: "/admin/grupos", texto: "Grupos" },
   { href: "/admin/estructura", texto: "Grados y asignaturas" },
   { href: "/admin/anios", texto: "Años y periodos" },
