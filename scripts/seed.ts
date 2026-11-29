@@ -255,7 +255,12 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
     periodoId.push(id);
   }
   // Periodo en curso: el que contiene hoy (o el último).
-  const enCurso = Math.max(0, c.periodos.findIndex((p) => p.ini <= HOY && HOY <= p.fin));
+  // Periodo "en curso" según la fecha de hoy. Entre periodos o después del último, el último ya empezado
+  // (antes volvía al primero: pasado el fin del año, la base de prueba quedaba con un solo periodo calificado).
+  const yaEmpezados = c.periodos.filter((p) => p.ini <= HOY).length;
+  const enCurso = Math.max(0, c.periodos.findIndex((p) => p.ini <= HOY && HOY <= p.fin) >= 0
+    ? c.periodos.findIndex((p) => p.ini <= HOY && HOY <= p.fin)
+    : yaEmpezados - 1);
 
   const gradoId: Record<number, string> = {};
   for (let g = 1; g <= 11; g++) {
