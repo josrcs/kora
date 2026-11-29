@@ -8,6 +8,8 @@ import { periodEvents, periods } from "@/db/schema";
 import { ROLES_COORDINACION, sessionParaAccion } from "@/lib/auth/session";
 import { cerrarSchema, fechasSchema, reabrirSchema, type EstadoAccion } from "./types";
 import { avancePorPeriodo, leerAnioActivo } from "./server/queries";
+import { notificarBoletin } from "@/features/notificaciones/server";
+import { programarEnvio } from "@/lib/correo";
 
 const SIN_PERMISO: EstadoAccion = { ok: false, error: "Solo coordinación o administración pueden gestionar periodos." };
 
@@ -73,8 +75,11 @@ export async function cerrarPeriodo(_prev: EstadoAccion, formData: FormData): Pr
         pendientes,
         actorId: session.userId,
       });
+      // Aviso por correo a los acudientes: el boletín quedó publicado.
+      await notificarBoletin(tx, session.institutionId, ctx.periodo.nombre);
       return ctx.periodo.nombre;
     });
+    programarEnvio(session.institutionId);
     refresh();
     return { ok: true, error: null, mensaje: `${nombre} cerrado. Los boletines ya están disponibles en el portal.` };
   } catch (err) {

@@ -70,16 +70,28 @@ function smtp(): Transporter | null {
   return transporte;
 }
 
-/** Envía los pendientes de un colegio (hasta 200 por vez; el resto queda para la próxima). */
+const LOTE = 200;
+/** Tiempo máximo de un despacho; lo que falte sale en el siguiente (cada nuevo correo vuelve a disparar el despacho). */
+const PRESUPUESTO_MS = 50_000;
+
+/** Envía los pendientes de un colegio por lotes (cada lote en su transacción) hasta vaciar la bandeja o agotar el tiempo. */
 export async function despacharPendientes(institutionId: string) {
+  const inicio = Date.now();
+  while (Date.now() - inicio < PRESUPUESTO_MS) {
+    const procesados = await despacharLote(institutionId);
+    if (procesados < LOTE) break;
+  }
+}
+
+async function despacharLote(institutionId: string): Promise<number> {
   const t = smtp();
-  await withTenant({ institutionId, userId: "" }, async (tx) => {
+  return withTenant({ institutionId, userId: "" }, async (tx) => {
     const lote = await tx
       .select({ id: emailOutbox.id, para: emailOutbox.para, asunto: emailOutbox.asunto, texto: emailOutbox.texto })
       .from(emailOutbox)
       .where(and(eq(emailOutbox.institutionId, institutionId), eq(emailOutbox.estado, "PENDIENTE")))
       .orderBy(asc(emailOutbox.createdAt))
-      .limit(200)
+      .limit(LOTE)
       .for("update", { skipLocked: true });
     for (const c of lote) {
       if (!t) {
@@ -97,6 +109,7 @@ export async function despacharPendientes(institutionId: string) {
           .where(eq(emailOutbox.id, c.id));
       }
     }
+    return lote.length;
   });
 }
 

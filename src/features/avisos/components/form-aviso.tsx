@@ -98,6 +98,10 @@ export function FormAviso({ grados }: { grados: OpcionesAlcance }) {
         <input type="checkbox" name="fijado" className="size-4 accent-brand" />
         Fijar arriba en el portal
       </label>
+      <label className="flex items-center gap-2 text-[13px] text-ink-soft">
+        <input type="checkbox" name="enviarCorreo" className="size-4 accent-brand" />
+        Enviar también por correo a los destinatarios
+      </label>
       {estado.error && <p className="rounded-lg border border-bad-line bg-bad-soft px-3 py-2 text-sm text-bad">{estado.error}</p>}
       {estado.ok && estado.mensaje && <p className="anim-pop rounded-lg border border-ok-line bg-ok-soft px-3 py-2 text-sm text-ok">{estado.mensaje}</p>}
       <button

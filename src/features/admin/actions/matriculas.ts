@@ -28,7 +28,7 @@ export async function consultarDocumento(documento: string): Promise<PersonaEnco
   return buscarPersona(session, d.data.documento);
 }
 
-type Persona = { tipoDocumento: (typeof users.$inferInsert)["tipoDocumento"]; documento: string; nombres: string; apellidos: string; telefono?: string };
+type Persona = { tipoDocumento: (typeof users.$inferInsert)["tipoDocumento"]; documento: string; nombres: string; apellidos: string; telefono?: string; email?: string | null };
 
 /** Devuelve el usuario con ese documento (si tiene el rol esperado) o lo crea con clave temporal. */
 async function obtenerOCrear(tx: Tx, institutionId: string, rol: "STUDENT" | "GUARDIAN", p: Persona) {
@@ -40,6 +40,8 @@ async function obtenerOCrear(tx: Tx, institutionId: string, rol: "STUDENT" | "GU
     if (u.rol !== rol) {
       throw new Rechazo(`El documento ${p.documento} ya está registrado como ${ROL_TEXTO[u.rol]} (${u.nombre}).`);
     }
+    // Persona existente: se completa el correo si no tenía (para los avisos a acudientes).
+    if (p.email) await tx.update(users).set({ email: p.email }).where(and(eq(users.id, u.id), sql`${users.email} is null`));
     return { id: u.id, nombre: u.nombre ?? "", clave: null as string | null };
   }
   if (p.nombres.length < 2 || p.apellidos.length < 2) {
@@ -55,6 +57,7 @@ async function obtenerOCrear(tx: Tx, institutionId: string, rol: "STUDENT" | "GU
       nombres: p.nombres,
       apellidos: p.apellidos,
       telefono: p.telefono || null,
+      email: p.email || null,
       passwordHash: await hashPassword(clave),
       rol,
       debeCambiarPassword: true,
@@ -125,6 +128,7 @@ export async function matricular(_prev: EstadoForm, formData: FormData): Promise
           nombres: d.acudienteNombres,
           apellidos: d.acudienteApellidos,
           telefono: d.acudienteTelefono,
+          email: d.acudienteEmail,
         });
         const [principal] = await tx
           .select({ g: studentGuardians.guardianId })

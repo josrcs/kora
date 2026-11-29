@@ -67,7 +67,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/docente/asistencia">
         )}
         {(lista.editable || lista.sesion) && (
           <ListaClase
-            key={`${asignacion.id}-${fecha}-${lista.sesion?.id ?? "nueva"}`}
+            key={`${asignacion.id}-${fecha}`}
             assignmentId={asignacion.id}
             fecha={fecha}
             filas={lista.filas}

@@ -141,6 +141,7 @@ export const matriculaSchema = z
     acudienteNombres: z.string().trim().max(80),
     acudienteApellidos: z.string().trim().max(80),
     acudienteParentesco: z.string().trim().max(30),
+    acudienteEmail: z.union([z.literal(""), z.email("Correo del acudiente inválido.").max(160)]).optional().transform((v) => v?.toLowerCase() || null),
     acudienteTelefono: z
       .string()
       .trim()

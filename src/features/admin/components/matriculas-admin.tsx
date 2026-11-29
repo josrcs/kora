@@ -160,6 +160,10 @@ export function MatricularForm({ grupo }: { grupo: GrupoOpcion }) {
               ))}
             </datalist>
           </label>
+          <label className={`${etiqueta} max-w-sm`}>
+            Correo del acudiente (recibe avisos y recuperación de clave)
+            <input name="acudienteEmail" type="email" maxLength={160} className={campo} />
+          </label>
         </fieldset>
         <fieldset className="space-y-3 rounded-xl border border-brand/25 bg-brand-soft/60 p-4">
           <legend className="px-1 text-xs font-semibold tracking-wide text-brand uppercase">Autorización de datos personales (obligatoria)</legend>

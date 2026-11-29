@@ -9,6 +9,8 @@ import { ROLES_ANOTACIONES, ROLES_PROCESOS, sessionParaAccion } from "@/lib/auth
 import { hoyISO } from "@/lib/fechas";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
 import { anotacionSchema, cerrarProcesoSchema, type EstadoConvivencia } from "./types";
+import { notificarAnotacion } from "@/features/notificaciones/server";
+import { programarEnvio } from "@/lib/correo";
 
 function fallo(err: unknown, contexto: string): EstadoConvivencia {
   const pg = errorPostgres(err);
@@ -70,9 +72,14 @@ export async function crearAnotacion(_prev: EstadoConvivencia, formData: FormDat
         accionPedagogica: d.accionPedagogica,
         proceso: d.abrirProceso ? "ABIERTO" : null,
       });
+      // Felicitaciones también se avisan: el acudiente debe enterarse de lo bueno.
+      await notificarAnotacion(tx, session.institutionId, d.studentId);
       return { ok: true, error: null, mensaje: d.abrirProceso ? "Anotación registrada y proceso disciplinario abierto." : "Anotación registrada." };
     });
-    if (r.ok) refresh();
+    if (r.ok) {
+      programarEnvio(session.institutionId);
+      refresh();
+    }
     return r;
   } catch (err) {
     return fallo(err, "crear");
