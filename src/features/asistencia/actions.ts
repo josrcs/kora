@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { withTenant } from "@/db/client";
 import { errorPostgres } from "@/db/errors";
-import { academicYears, attendanceRecords, attendanceSessions, groups, periods, teacherAssignments } from "@/db/schema";
+import { academicYears, attendanceRecords, attendanceSessions, enrollments, groups, periods, subjects, teacherAssignments } from "@/db/schema";
+import { notificarAusencias } from "@/features/notificaciones/server";
+import { programarEnvio } from "@/lib/correo";
 import { ROLES_PLANILLA, sessionParaAccion } from "@/lib/auth/session";
 
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida.");
@@ -44,9 +46,10 @@ export async function guardarAsistencia(input: z.input<typeof guardarSchema>): P
     const r = await withTenant(session, async (tx): Promise<ResultadoAsistencia> => {
       // La asignación debe ser del docente (o cualquiera, para coordinación) y del año activo.
       const [a] = await tx
-        .select({ teacherId: teacherAssignments.teacherId, academicYearId: groups.academicYearId })
+        .select({ teacherId: teacherAssignments.teacherId, academicYearId: groups.academicYearId, asignatura: subjects.nombre })
         .from(teacherAssignments)
         .innerJoin(groups, eq(groups.id, teacherAssignments.groupId))
+        .innerJoin(subjects, eq(subjects.id, teacherAssignments.subjectId))
         .innerJoin(academicYears, and(eq(academicYears.id, groups.academicYearId), eq(academicYears.activo, true)))
         .where(and(eq(teacherAssignments.id, d.assignmentId), eq(teacherAssignments.institutionId, session.institutionId)));
       if (!a) return { ok: false, error: "La clase no existe o no es del año activo." };
@@ -75,6 +78,16 @@ export async function guardarAsistencia(input: z.input<typeof guardarSchema>): P
         })
         .returning({ id: attendanceSessions.id });
 
+      // Quiénes ya estaban ausentes antes de este guardado (para no repetir el aviso al acudiente).
+      const yaAusentes = new Set(
+        (
+          await tx
+            .select({ enrollmentId: attendanceRecords.enrollmentId })
+            .from(attendanceRecords)
+            .where(and(eq(attendanceRecords.sessionId, s.id), eq(attendanceRecords.estado, "AUSENTE")))
+        ).map((r) => r.enrollmentId),
+      );
+
       await tx
         .insert(attendanceRecords)
         .values(
@@ -92,6 +105,15 @@ export async function guardarAsistencia(input: z.input<typeof guardarSchema>): P
           setWhere: sql`${attendanceRecords.estado} IS DISTINCT FROM excluded.estado OR ${attendanceRecords.observacion} IS DISTINCT FROM excluded.observacion`,
         });
 
+      const nuevosAusentes = d.registros.filter((r) => r.estado === "AUSENTE" && !yaAusentes.has(r.enrollmentId)).map((r) => r.enrollmentId);
+      if (nuevosAusentes.length) {
+        const estudiantes = await tx
+          .select({ studentId: enrollments.studentId })
+          .from(enrollments)
+          .where(and(inArray(enrollments.id, nuevosAusentes), eq(enrollments.institutionId, session.institutionId)));
+        await notificarAusencias(tx, session.institutionId, estudiantes.map((e) => e.studentId), a.asignatura, d.fecha);
+      }
+
       const ausentes = d.registros.filter((r) => r.estado === "AUSENTE").length;
       const excusas = d.registros.filter((r) => r.estado === "EXCUSA").length;
       return {
@@ -99,7 +121,10 @@ export async function guardarAsistencia(input: z.input<typeof guardarSchema>): P
         mensaje: ausentes + excusas === 0 ? "Lista guardada: todos presentes." : `Lista guardada: ${ausentes} ausente(s), ${excusas} con excusa.`,
       };
     });
-    if (r.ok) refresh();
+    if (r.ok) {
+      programarEnvio(session.institutionId);
+      refresh();
+    }
     return r;
   } catch (err) {
     const pg = errorPostgres(err);

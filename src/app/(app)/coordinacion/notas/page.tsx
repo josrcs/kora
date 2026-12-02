@@ -72,6 +72,24 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/notas">
             <span className="font-normal opacity-75">· {p.cerrado ? "cerrado" : "abierto"}</span>
           </Link>
         ))}
+        {periodo && (
+          <span className="ml-auto flex flex-wrap gap-1.5">
+            {grupo && (
+              <a
+                href={`/coordinacion/notas/excel?periodo=${periodo.id}&grupo=${grupo.id}`}
+                className="btn-kora rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo hover:text-brand"
+              >
+                Excel de {grupo.codigo}
+              </a>
+            )}
+            <a
+              href={`/coordinacion/notas/excel?periodo=${periodo.id}`}
+              className="btn-kora rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo hover:text-brand"
+            >
+              Excel de todo el colegio
+            </a>
+          </span>
+        )}
       </div>
 
       {periodo?.cerrado && (

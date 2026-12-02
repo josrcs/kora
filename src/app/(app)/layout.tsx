@@ -13,6 +13,7 @@ import {
   IconChecklist,
   IconConsolidado,
   IconDocument,
+  IconEscudo,
   IconEstrella,
   IconMegafono,
   IconGrid,
@@ -48,10 +49,12 @@ const MENU: Seccion[] = [
       { href: "/coordinacion", texto: "Resumen", icono: <IconChart />, exacta: true },
       { href: "/coordinacion/periodos", texto: "Periodos", icono: <IconCalendar /> },
       { href: "/coordinacion/seguimiento", texto: "Seguimiento de notas", icono: <IconChecklist /> },
+      { href: "/coordinacion/ausentes", texto: "Ausentes del día", icono: <IconCalendar /> },
       { href: "/coordinacion/corte", texto: "Corte preventivo", icono: <IconAlert /> },
       { href: "/coordinacion/carga", texto: "Carga académica", icono: <IconUsers /> },
       { href: "/coordinacion/notas", texto: "Consolidado de notas", icono: <IconConsolidado /> },
       { href: "/coordinacion/avisos", texto: "Avisos y comunicados", icono: <IconMegafono /> },
+      { href: "/coordinacion/comision", texto: "Comisión de promoción", icono: <IconEscudo /> },
     ],
   },
   {
@@ -67,9 +70,13 @@ const MENU: Seccion[] = [
     roles: ["COORDINATOR", "ADMIN"],
     items: [
       { href: "/admin/matriculas", texto: "Matrículas", icono: <IconUserPlus /> },
+      { href: "/admin/personal", texto: "Personal", icono: <IconUsers /> },
       { href: "/admin/grupos", texto: "Grupos", icono: <IconGrid /> },
       { href: "/admin/estructura", texto: "Grados y asignaturas", icono: <IconBook /> },
       { href: "/admin/anios", texto: "Años y periodos", icono: <IconCalendar /> },
+      { href: "/admin/promocion", texto: "Promoción de año", icono: <IconChart /> },
+      { href: "/admin/certificados", texto: "Certificados y constancias", icono: <IconDocument /> },
+      { href: "/admin/exportar", texto: "Exportar a SIMAT y Excel", icono: <IconConsolidado /> },
     ],
   },
   {
@@ -78,6 +85,7 @@ const MENU: Seccion[] = [
     items: [
       { href: "/docente/planilla", texto: "Planilla de notas", icono: <IconTable /> },
       { href: "/docente/asistencia", texto: "Asistencia diaria", icono: <IconChecklist /> },
+      { href: "/docente/planes", texto: "Planes de mejoramiento", icono: <IconBook /> },
     ],
   },
   {

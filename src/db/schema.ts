@@ -73,6 +73,8 @@ export const institutions = pgTable("institutions", {
   decimalesNota: smallint("decimales_nota").notNull(),
   /** 0006: tope de la nota de recuperación (por defecto 3.0). */
   notaMaxRecuperacion: nota("nota_max_recuperacion").notNull(),
+  /** 0010: asignaturas que se pueden perder y aun ser promovido (con plan de apoyo). */
+  maxAsignaturasPerdidas: smallint("max_asignaturas_perdidas").notNull().default(2),
   activo: boolean("activo").notNull().default(true),
   /** Generada: nombre + municipio + departamento en minúsculas y sin tildes. */
   busqueda: text("busqueda").generatedAlwaysAs(
@@ -110,6 +112,8 @@ export const users = pgTable(
     debeCambiarPassword: boolean("debe_cambiar_password").notNull().default(true),
     ultimoAccesoAt: timestamp("ultimo_acceso_at", { withTimezone: true }),
     sesionVersion: integer("sesion_version").notNull().default(1),
+    /** 0011: recibe avisos automáticos por correo (los de seguridad siempre se envían). */
+    notificacionesCorreo: boolean("notificaciones_correo").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -511,3 +515,120 @@ export const attendanceRecords = pgTable(
   },
   (t) => [primaryKey({ columns: [t.sessionId, t.enrollmentId] })],
 );
+
+/* ------------------------------------------------------------------ */
+/*  0010 · Comisión de evaluación y promoción                          */
+/* ------------------------------------------------------------------ */
+export const decisionPromocion = pgEnum("decision_promocion", ["PROMOVIDO", "PROMOVIDO_CON_PLAN", "NO_PROMOVIDO"]);
+export type DecisionPromocion = (typeof decisionPromocion.enumValues)[number];
+
+export const promotionActs = pgTable(
+  "promotion_acts",
+  {
+    id: id(),
+    institutionId: tenant(),
+    academicYearId: uuid("academic_year_id").notNull(),
+    gradeLevelId: uuid("grade_level_id").notNull(),
+    fecha: date("fecha").notNull(),
+    integrantes: varchar("integrantes", { length: 2000 }).notNull(),
+    observaciones: varchar("observaciones", { length: 4000 }),
+    registradaPor: uuid("registrada_por").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("promotion_acts_grado_uq").on(t.academicYearId, t.gradeLevelId)],
+);
+
+export const promotionDecisions = pgTable(
+  "promotion_decisions",
+  {
+    id: id(),
+    institutionId: tenant(),
+    enrollmentId: uuid("enrollment_id").notNull(),
+    decision: decisionPromocion("decision").notNull(),
+    promedio: nota("promedio"),
+    perdidas: smallint("perdidas").notNull().default(0),
+    observacion: varchar("observacion", { length: 1000 }),
+    decididaPor: uuid("decidida_por").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("promotion_decisions_matricula_uq").on(t.enrollmentId)],
+);
+
+/* ------------------------------------------------------------------ */
+/*  0011 · Correo saliente y recuperación de contraseña                */
+/* ------------------------------------------------------------------ */
+export const estadoCorreo = pgEnum("estado_correo", ["PENDIENTE", "ENVIADO", "ERROR", "SIN_SMTP"]);
+
+export const emailOutbox = pgTable("email_outbox", {
+  id: id(),
+  institutionId: tenant(),
+  userId: uuid("user_id"),
+  para: varchar("para", { length: 160 }).notNull(),
+  asunto: varchar("asunto", { length: 200 }).notNull(),
+  texto: text("texto").notNull(),
+  tipo: varchar("tipo", { length: 40 }).notNull(),
+  estado: estadoCorreo("estado").notNull().default("PENDIENTE"),
+  intentos: smallint("intentos").notNull().default(0),
+  error: varchar("error", { length: 500 }),
+  createdAt: createdAt(),
+  enviadoAt: timestamp("enviado_at", { withTimezone: true }),
+});
+
+/* ------------------------------------------------------------------ */
+/*  0012 · Planes de mejoramiento                                      */
+/* ------------------------------------------------------------------ */
+export const estadoPlan = pgEnum("estado_plan", ["ASIGNADO", "ENTREGADO", "APROBADO", "NO_APROBADO"]);
+export type EstadoPlan = (typeof estadoPlan.enumValues)[number];
+
+export const improvementPlans = pgTable(
+  "improvement_plans",
+  {
+    id: id(),
+    institutionId: tenant(),
+    enrollmentId: uuid("enrollment_id").notNull(),
+    teacherAssignmentId: uuid("teacher_assignment_id").notNull(),
+    periodId: uuid("period_id").notNull(),
+    actividades: varchar("actividades", { length: 4000 }).notNull(),
+    fechaEntrega: date("fecha_entrega").notNull(),
+    estado: estadoPlan("estado").notNull().default("ASIGNADO"),
+    observacion: varchar("observacion", { length: 1000 }),
+    creadoPor: uuid("creado_por").notNull(),
+    updatedBy: uuid("updated_by").notNull(),
+    evaluadoAt: timestamp("evaluado_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("improvement_plans_uq").on(t.enrollmentId, t.teacherAssignmentId, t.periodId)],
+);
+
+/* ------------------------------------------------------------------ */
+/*  0013 · Certificados y constancias (registro inmutable)             */
+/* ------------------------------------------------------------------ */
+export const tipoCertificado = pgEnum("tipo_certificado", ["CONSTANCIA", "CERTIFICADO_NOTAS"]);
+export type TipoCertificado = (typeof tipoCertificado.enumValues)[number];
+
+export const issuedCertificates = pgTable("issued_certificates", {
+  id: id(),
+  institutionId: tenant(),
+  tipo: tipoCertificado("tipo").notNull(),
+  enrollmentId: uuid("enrollment_id").notNull(),
+  anioEmision: smallint("anio_emision").notNull(),
+  consecutivo: integer("consecutivo").notNull(),
+  codigo: char("codigo", { length: 10 }).notNull().unique(),
+  destino: varchar("destino", { length: 120 }).notNull().default("A quien interese"),
+  emitidoPor: uuid("emitido_por").notNull(),
+  createdAt: createdAt(),
+});
+
+export const passwordResets = pgTable("password_resets", {
+  id: id(),
+  institutionId: tenant(),
+  userId: uuid("user_id").notNull(),
+  tokenHash: char("token_hash", { length: 64 }).notNull().unique(),
+  expiraAt: timestamp("expira_at", { withTimezone: true }).notNull(),
+  usadoAt: timestamp("usado_at", { withTimezone: true }),
+  ip: inet("ip"),
+  createdAt: createdAt(),
+});

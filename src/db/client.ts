@@ -17,6 +17,8 @@ function createPool() {
     throw new Error("DB_SCHEMA inválido");
   }
   return new Pool({
+    // DATABASE_URL (proveedores en la nube) o, si no está, las variables PG* estándar.
+    connectionString: process.env.DATABASE_URL || undefined,
     max: 10,
     idleTimeoutMillis: 30_000,
     options: schemaName ? `-c search_path=${schemaName}` : undefined,

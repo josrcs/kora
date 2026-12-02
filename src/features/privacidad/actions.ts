@@ -1,7 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { destroySession, getSession, rutaInicio } from "@/lib/auth/session";
+import { refresh } from "next/cache";
+import { and, eq } from "drizzle-orm";
+import { withTenant } from "@/db/client";
+import { users } from "@/db/schema";
+import { destroySession, getSession, rutaInicio, sessionParaAccion } from "@/lib/auth/session";
 import { registrarDecision } from "./server";
 
 export type EstadoAutorizacion = { error: string | null };
@@ -40,4 +44,18 @@ export async function revocarAutorizacion() {
   await registrarDecision(session, false);
   await destroySession();
   redirect("/login?politica=revocada");
+}
+
+/** El usuario decide si recibe avisos automáticos por correo (boletines, inasistencias, observador, comunicados). */
+export async function cambiarNotificaciones(formData: FormData) {
+  const session = await sessionParaAccion(["ADMIN", "RECTOR", "COORDINATOR", "TEACHER", "STUDENT", "GUARDIAN"]);
+  if (!session) return;
+  const activar = formData.get("activar") === "1";
+  await withTenant(session, (tx) =>
+    tx
+      .update(users)
+      .set({ notificacionesCorreo: activar })
+      .where(and(eq(users.id, session.userId), eq(users.institutionId, session.institutionId))),
+  );
+  refresh();
 }

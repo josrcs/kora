@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { withTenant } from "@/db/client";
-import { convivenciaGrades, grades, studentObserver } from "@/db/schema";
+import { convivenciaGrades, grades, improvementPlans, studentObserver } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
 import { leerEscala } from "@/lib/grading/escala.server";
 import { desempenoDe, reprueba, type DesempenoCodigo, type Escala } from "@/lib/grading/calc";
@@ -29,6 +29,8 @@ export type ResumenHijo = {
   /** Anotaciones del observador que el acudiente aún no ha firmado. */
   porFirmar: number;
   procesosAbiertos: number;
+  /** 0012: planes de mejoramiento asignados o entregados sin calificar. */
+  planesPendientes: number;
   historial: PuntoPeriodo[];
   periodoEnCurso: string | null;
 };
@@ -56,7 +58,7 @@ export async function getResumenAcudiente(session: Session): Promise<ResumenAcud
       if (!ctx) {
         hijos.push({
           id: e.id, nombre: e.nombre, grupo: e.grupo, grado: null, director: null, periodo: null, promedio: null, desempeno: null,
-          tendencia: null, enBajo: 0, asignaturas: 0, convivencia: null, fallasAnio: 0, porFirmar: 0, procesosAbiertos: 0, historial: [],
+          tendencia: null, enBajo: 0, asignaturas: 0, convivencia: null, fallasAnio: 0, porFirmar: 0, procesosAbiertos: 0, planesPendientes: 0, historial: [],
           periodoEnCurso: null,
         });
         continue;
@@ -93,6 +95,11 @@ export async function getResumenAcudiente(session: Session): Promise<ResumenAcud
         .from(studentObserver)
         .where(and(eq(studentObserver.enrollmentId, ctx.enrollmentId), eq(studentObserver.institutionId, session.institutionId)));
 
+      const [planes] = await tx
+        .select({ pendientes: sql<number>`count(*)::int` })
+        .from(improvementPlans)
+        .where(and(eq(improvementPlans.enrollmentId, ctx.enrollmentId), inArray(improvementPlans.estado, ["ASIGNADO", "ENTREGADO"])));
+
       hijos.push({
         id: e.id,
         nombre: ctx.estudiante.nombre,
@@ -109,6 +116,7 @@ export async function getResumenAcudiente(session: Session): Promise<ResumenAcud
         fallasAnio: notas.reduce((s, n) => s + n.fallas, 0),
         porFirmar: obs?.porFirmar ?? 0,
         procesosAbiertos: obs?.procesos ?? 0,
+        planesPendientes: planes?.pendientes ?? 0,
         historial,
         periodoEnCurso: ctx.periodos.find((p) => !p.cerrado)?.nombre ?? null,
       });

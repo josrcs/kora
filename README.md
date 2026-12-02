@@ -25,7 +25,8 @@ npm run dev
 | `npm run db:migrate` | Aplica las migraciones pendientes de `db/migrations` |
 | `npm run db:seed` | Carga el colegio de prueba (no corre en producción) |
 | `npm run db:reset` | Borra `DB_SCHEMA` y lo recrea (solo desarrollo, nunca sobre `public`) |
-| `npm test` | Pruebas del cálculo de notas |
+| `npm test` | Pruebas (cálculo de notas, borrador sin conexión, nombres para el SIMAT) |
+| `npm run demo:reset` | Reinicia la demostración pública (`KORA_DEMO=1`, ver DEMO.md) |
 | `npm run typecheck` | TypeScript estricto |
 
 ### Usuarios de prueba
@@ -129,8 +130,31 @@ La mayoría de usuarios son menores de edad, así que Kora no deja usar una cuen
    Server Action) que obliga a recargar: así no quedan en memoria del navegador páginas del usuario anterior, algo
    importante en los computadores compartidos del colegio.
 
-Pendiente para producción: la recuperación por correo (hoy la secretaría asigna una clave temporal). La IP solo se
-toma de `X-Forwarded-For` con `KORA_CONFIAR_PROXY=1` detrás de un proxy de confianza (ver SEGURIDAD.md).
+6. **¿Olvidó su contraseña?** (`/recuperar-clave`): enlace de un solo uso al correo registrado, válido 30 minutos.
+
+La IP solo se toma de `X-Forwarded-For` con `KORA_CONFIAR_PROXY=1` detrás de un proxy de confianza (ver SEGURIDAD.md).
+
+## Seguimiento, certificados y exportaciones
+
+- **Ausentes del día** (`/coordinacion/ausentes`): quién faltó en una fecha en todo el colegio (asignaturas, excusa,
+  cuántas de sus clases perdió, teléfono del acudiente) y cuántos cursos pasaron lista; quién acumula fallas sin
+  excusa en el periodo o el año (umbral 5–25 % de sus horas registradas). Descarga en Excel para llamar a las casas.
+- **Planes de mejoramiento** (`/docente/planes`, migración 0012): por asignatura y periodo, el docente asigna a quien
+  perdió actividades de recuperación con fecha de entrega y luego registra entrega y resultado. El estudiante y el
+  acudiente los ven en la pestaña **Planes de mejoramiento** del portal (y en el panel del acudiente); al asignar uno
+  se avisa al acudiente por correo. La nota de recuperación se sigue registrando en la planilla.
+- **Certificados y constancias** (`/admin/certificados`, migración 0013): la secretaría busca al estudiante y expide
+  con un clic la constancia de estudio (matrícula vigente) o el certificado de estudios de un año (valoraciones por
+  asignatura, escala del SIEE y decisión de la comisión). Cada documento tiene consecutivo por año, queda registrado
+  (inmutable) y lleva un código que cualquiera verifica sin sesión en `/verificar/<código>` (sin ver notas).
+- **Exportar** (`/admin/exportar`): cruce con el SIMAT (Excel y CSV `;`) con apellidos y nombres separados, código de
+  grado del SIMAT y novedades (retiros y traslados); matrículas con acudiente; y, desde el consolidado, las notas de
+  un periodo en Excel (un curso o todo el colegio). El cruce no reemplaza la plantilla del Anexo 6A: Kora no registra
+  fecha de nacimiento, sexo, estrato ni SISBÉN.
+- **Planilla sin conexión**: lo que el docente califica sin señal queda guardado en el equipo y se envía solo al volver
+  la conexión; en producción un service worker (`public/sw.js`) permite abrir la planilla sin internet. Ver
+  `features/planilla/borrador.ts`.
+- **Demostración pública** (`KORA_DEMO=1`): ver [DEMO.md](DEMO.md).
 
 ## Estructura
 
@@ -146,7 +170,11 @@ kora/
 │       ├── 0006_actividades_recuperacion_corte.sql  actividades, recuperación con tope, corte preventivo
 │       ├── 0007_convivencia_avisos_datos.sql  nota de convivencia, avisos con acuse de lectura, autorizaciones de datos
 │       ├── 0008_asistencia_diaria.sql  lista por clase; la base recalcula las fallas de la planilla
-│       └── 0009_avisos_por_grado_curso.sql  avisos dirigidos a un grado o a un curso
+│       ├── 0009_avisos_por_grado_curso.sql  avisos dirigidos a un grado o a un curso
+│       ├── 0010_comision_promocion.sql  comisión de evaluación y promoción: actas y decisiones
+│       ├── 0011_correo_recuperacion.sql  bandeja de correo saliente y recuperación de contraseña
+│       ├── 0012_planes_mejoramiento.sql  planes de mejoramiento por estudiante, asignatura y periodo
+│       └── 0013_certificados.sql    certificados expedidos (inmutables) y verificación pública
 ├── scripts/
 │   ├── migrate.ts                   aplica migraciones en orden (tabla schema_migrations)
 │   └── seed.ts                      colegios de prueba ficticios (SIEE de ejemplo)
@@ -200,8 +228,8 @@ kora/
 ```
 
 Pendiente: carga académica y matrículas de un año aún inactivo (hoy solo sobre el activo), reactivar una matrícula
-retirada, promoción masiva de un año al siguiente, gestión de usuarios del personal (docentes, coordinación) y un menú
-de navegación para pantallas angostas (el lateral se oculta bajo 1024 px).
+retirada, avisos a acudientes por WhatsApp (requiere una cuenta de WhatsApp Business y plantillas aprobadas por Meta)
+y los datos que pide el SIMAT y Kora aún no registra (fecha de nacimiento, sexo, estrato, SISBÉN…).
 
 ## Decisiones de diseño
 

@@ -11,7 +11,8 @@
     "test": "tsx --test \"src/**/*.test.ts\"",
     "db:migrate": "tsx --env-file=.env.local scripts/migrate.ts",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "db:reset": "tsx --env-file=.env.local scripts/migrate.ts --reset && tsx --env-file=.env.local scripts/seed.ts"
+    "db:reset": "tsx --env-file=.env.local scripts/migrate.ts --reset && tsx --env-file=.env.local scripts/seed.ts",
+    "demo:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",
@@ -19,6 +20,7 @@
     "drizzle-orm": "^0.45.4",
     "jose": "^6.2.18",
     "next": "16.4.6",
+    "nodemailer": "10.5.0",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -28,6 +30,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",

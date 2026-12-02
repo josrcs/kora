@@ -4,7 +4,10 @@ import Link from "next/link";
 import { requireSession } from "@/lib/auth/session";
 import { IconEscudo } from "@/components/icons";
 import { historialPropio } from "@/features/privacidad/server";
-import { revocarAutorizacion } from "@/features/privacidad/actions";
+import { cambiarNotificaciones, revocarAutorizacion } from "@/features/privacidad/actions";
+import { withTenant } from "@/db/client";
+import { users } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { VERSION_POLITICA } from "@/features/privacidad/politica";
 
 export const metadata: Metadata = { title: "Privacidad" };
@@ -23,6 +26,9 @@ export default function PrivacidadPage() {
 async function Contenido() {
   const session = await requireSession();
   const historial = await historialPropio(session);
+  const [yo] = await withTenant(session, (tx) =>
+    tx.select({ avisos: users.notificacionesCorreo, email: users.email }).from(users).where(eq(users.id, session.userId)),
+  );
   const vigente = historial.find((h) => h.tipo === "ACEPTACION_USUARIO" && h.version === VERSION_POLITICA && h.aceptado);
 
   return (
@@ -47,6 +53,28 @@ async function Contenido() {
           </Link>
           . Para conocer, actualizar o rectificar sus datos, diríjase a la secretaría de {session.institucion.nombre}.
         </p>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface px-5 py-4">
+        <h2 className="font-bold">Avisos por correo</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          {yo?.email ? (
+            <>
+              Correo registrado: <span className="font-mono">{yo.email}</span>.{" "}
+            </>
+          ) : (
+            "No tiene correo registrado; pídale a la secretaría que lo registre. "
+          )}
+          Kora envía avisos cuando se publica un boletín, hay una inasistencia, una anotación nueva o un comunicado. Los correos de
+          seguridad (restablecer la contraseña) se envían siempre.
+        </p>
+        <form action={cambiarNotificaciones} className="mt-3 flex items-center gap-3">
+          <input type="hidden" name="activar" value={yo?.avisos ? "0" : "1"} />
+          <span className={`text-sm font-semibold ${yo?.avisos ? "text-ok" : "text-muted"}`}>{yo?.avisos ? "Activados" : "Desactivados"}</span>
+          <button type="submit" className="btn-kora rounded-lg border border-line-strong px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo hover:text-brand">
+            {yo?.avisos ? "Dejar de recibir avisos" : "Volver a recibir avisos"}
+          </button>
+        </form>
       </section>
 
       <section className="rounded-2xl border border-line bg-surface px-5 py-4">
