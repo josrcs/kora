@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { getBoletin } from "@/features/portal/server/consultas";
 import { renderBoletinPdf } from "@/features/portal/pdf/boletin-pdf";
+import { logoPdf } from "@/features/documentos/logo-pdf";
 
 /**
  * GET /portal/pdf?estudiante=<uuid>&periodo=<uuid>
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
   if (res.estado === "sin-acceso") return new Response("No autorizado", { status: 403 });
   if (res.estado === "sin-publicar") return new Response("Aún no hay periodos publicados", { status: 404 });
 
-  const pdf = await renderBoletinPdf(res.data);
+  const pdf = await renderBoletinPdf(res.data, await logoPdf(session, res.data.logoPropio));
   const { estudiante: e, periodo: p, anio } = res.data;
   const archivo = `boletin-${anio}-P${p.numero}-${e.nombre}`
     .normalize("NFD")

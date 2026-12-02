@@ -46,6 +46,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // No anunciar la tecnología del servidor ("X-Powered-By: Next.js").
   poweredByHeader: false,
+  experimental: {
+    // Logo y hoja membreteada del colegio: hasta 2 MB (la acción lo valida; 3 MB deja margen al formulario).
+    serverActions: { bodySizeLimit: "3mb" },
+  },
   turbopack: {
     root: __dirname,
     rules: {

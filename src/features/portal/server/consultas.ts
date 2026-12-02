@@ -1,4 +1,6 @@
 import { notasConvivenciaDe } from "@/features/convivencia/server/notas";
+import { archivosDelColegio, leerDisenoBoletin, nombresDirectivos } from "@/features/documentos/server";
+import { DISENO_BOLETIN_KORA } from "@/features/documentos/boletin";
 import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -118,6 +120,14 @@ async function cargaDelGrupo(tx: Tx, groupId: string) {
     .orderBy(asc(areas.orden), asc(subjects.nombre));
 }
 
+/** Diseño del colegio (módulo «documentos») o la plantilla original de Kora. */
+async function disenoParaBoletin(tx: Tx, session: Session) {
+  const propio = session.modulos.includes("documentos");
+  const diseno = propio ? await leerDisenoBoletin(tx, session.institutionId) : DISENO_BOLETIN_KORA;
+  const archivos = propio ? await archivosDelColegio(tx, session.institutionId) : {};
+  return { diseno, logoPropio: diseno.usarLogo && !!archivos.LOGO, directivos: await nombresDirectivos(tx, session.institutionId) };
+}
+
 /* ------------------------------------------------------------------ */
 /*  Boletín: solo periodos CERRADOS (publicados por coordinación)      */
 /* ------------------------------------------------------------------ */
@@ -223,6 +233,7 @@ export async function getBoletin(session: Session, studentId: string, periodId?:
         },
         convivencia: { nota: conv?.nota ?? null, desempeno: desempenoDe(conv?.nota ?? null, escala), observacion: conv?.observacion ?? null },
         generadoEn: new Date().toISOString(),
+        ...(await disenoParaBoletin(tx, session)),
       },
     };
   });
