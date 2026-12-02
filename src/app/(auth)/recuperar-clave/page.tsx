@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { COOKIE_COLEGIO } from "@/lib/auth/session";
-import { listarInstituciones } from "@/features/auth/server/instituciones";
+import { listarInstituciones } from "@/features/ingreso/server/instituciones";
 import { FormSolicitud } from "@/features/recuperacion/components/formularios";
 import { LogoKora } from "@/components/marca";
 

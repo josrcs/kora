@@ -24,8 +24,8 @@
  */
 import bcrypt from "bcryptjs";
 import { Client } from "pg";
-import { calcularDefinitiva } from "../src/lib/grading/calc";
-import { CLAVES_DEMO, CUENTAS_DEMO, type CuentaDemo } from "../src/features/auth/demo";
+import { calcularDefinitiva } from "../src/lib/notas/calc";
+import { CLAVES_DEMO, CUENTAS_DEMO, type CuentaDemo } from "../src/features/ingreso/demo";
 import { VERSION_POLITICA } from "../src/features/privacidad/politica";
 
 // En producción solo para la demostración pública (KORA_DEMO=1): datos ficticios en un esquema propio.

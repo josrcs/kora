@@ -5,7 +5,7 @@ import { withTenant } from "@/db/client";
 import { exigirModulo, requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
 import { planPromocion, type MovimientoEstudiante } from "@/features/promocion/server";
 import { ejecutarPromocion } from "@/features/promocion/actions";
-import { FormAccion } from "@/features/admin/components/ui";
+import { FormAccion } from "@/components/formularios";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
 
 export const metadata: Metadata = { title: "Promoción de año" };

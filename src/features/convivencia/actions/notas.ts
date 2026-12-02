@@ -7,8 +7,8 @@ import { withTenant } from "@/db/client";
 import { errorPostgres } from "@/db/errors";
 import { convivenciaGrades, enrollments, groups } from "@/db/schema";
 import { sessionParaAccion } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
-import { errorNota } from "@/lib/grading/calc";
+import { leerEscala } from "@/lib/notas/escala";
+import { errorNota } from "@/lib/notas/calc";
 
 const schema = z.object({
   enrollmentId: z.uuid(),

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SelectorGrupo } from "@/components/selector-grupo";
 import { IconLock } from "@/components/icons";
 import { exigirModulo, requireSession } from "@/lib/auth/session";
-import { formatNota } from "@/lib/grading/calc";
+import { formatNota } from "@/lib/notas/calc";
 import { getPlanillaConvivencia } from "@/features/convivencia/server/notas";
 import { TablaNotasConvivencia } from "@/features/convivencia/components/notas-convivencia";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";

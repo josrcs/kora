@@ -2,9 +2,9 @@
 
 import { useActionState, useState, useTransition } from "react";
 import type { DecisionPromocion } from "@/db/schema";
-import { formatNota } from "@/lib/grading/calc";
+import { formatNota } from "@/lib/notas/calc";
 import { aplicarSugerencias, guardarActa, guardarCriterio, guardarDecision, type EstadoComision } from "../actions";
-import { DECISION_ESTILO, DECISION_LABEL, DECISIONES, type ResultadoEstudiante } from "../tipos";
+import { DECISION_ESTILO, DECISION_LABEL, DECISIONES, type ResultadoEstudiante } from "../types";
 
 const inicial: EstadoComision = { ok: false, error: null };
 const campo =

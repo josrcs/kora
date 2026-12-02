@@ -4,7 +4,7 @@ import Link from "next/link";
 import { IconLock } from "@/components/icons";
 import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { diasEntre, fechaCorta, hoyISO, porcentajeAvance, relativoDias } from "@/lib/fechas";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { getSeguimiento, type AvanceDocente } from "@/features/periodos/server/seguimiento";
 import { BarraAvance } from "@/features/periodos/components/barra-avance";
 import { EstadoChip } from "@/features/periodos/components/estado-chip";

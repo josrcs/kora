@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { LogoKora } from "@/components/marca";
 import { IconCheck } from "@/components/icons";
-import { fechaHora } from "@/features/portal/formato";
-import { verificarCertificado } from "./server";
+import { fechaHora } from "@/lib/fechas";
+import { verificarCertificado } from "../server";
 
 /** Marco común de /verificar y /verificar/<código> (páginas públicas, sin sesión). */
 export function MarcoVerificacion({ children }: { children: React.ReactNode }) {

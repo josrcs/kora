@@ -1,5 +1,6 @@
 import "server-only";
 import { crc32, deflateRawSync } from "node:zlib";
+import { nombreArchivo } from "@/lib/texto";
 
 /**
  * Generador mínimo de hojas de cálculo .xlsx (Office Open XML) sin dependencias.
@@ -174,16 +175,6 @@ function zip(archivos: [string, Buffer][]): Buffer {
   fin.writeUInt32LE(directorio.length, 12);
   fin.writeUInt32LE(offset, 16);
   return Buffer.concat([...locales, directorio, fin]);
-}
-
-/** Nombre de archivo ASCII seguro: "Consolidado 9°-A" → "consolidado-9-a". */
-export function nombreArchivo(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^A-Za-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
 }
 
 export function respuestaXlsx(buffer: Buffer, archivo: string): Response {

@@ -2,11 +2,12 @@
 
 import { startTransition, useActionState, useState, useTransition } from "react";
 import { hoyISO, fechaCorta } from "@/lib/fechas";
-import { TIPO_DOCUMENTO } from "@/features/portal/formato";
+import { TIPO_DOCUMENTO } from "@/lib/etiquetas";
 import { cambiarGrupo, consultarDocumento, matricular, restablecerClave, retirar } from "../actions/matriculas";
 import type { GrupoOpcion, MatriculaFila } from "../server/matriculas";
-import { estadoFormInicial, TIPOS_DOCUMENTO, type EstadoForm } from "../types";
-import { BotonConfirmado, btnPrimario, btnTexto, campo, Desplegable, etiqueta, Resultado, type Accion } from "./ui";
+import { estadoFormInicial, type EstadoForm } from "../types";
+import { TIPOS_DOCUMENTO } from "@/lib/etiquetas";
+import { BotonConfirmado, btnPrimario, btnTexto, campo, Desplegable, etiqueta, Resultado, type Accion } from "@/components/formularios";
 
 const ROL_TEXTO: Record<string, string> = {
   ADMIN: "administración",

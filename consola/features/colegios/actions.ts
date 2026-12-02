@@ -8,6 +8,7 @@ import { errorPostgres } from "@/db/errors";
 import { institutions, performanceLevels, users } from "@/db/schema";
 import { hashPassword } from "@/lib/auth/password";
 import { normalizarModulos, planDeModulos } from "@/lib/modulos";
+import { nombreArchivo } from "@/lib/texto";
 import { claveTemporal, conColegio, registrar } from "@consola/lib/db";
 import { operadorParaAccion } from "@consola/lib/sesion";
 import type { Estado } from "@consola/components/ui";
@@ -74,14 +75,7 @@ function fallo(err: unknown, que: string): Estado {
 
 /** "IED Los Almendros" → "ied-los-almendros" (único). */
 async function slugLibre(tx: Tx, base: string) {
-  const s =
-    base
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 50) || "colegio";
+  const s = nombreArchivo(base).slice(0, 50).replace(/-$/, "") || "colegio";
   for (let i = 1; ; i++) {
     const candidato = i === 1 ? s : `${s}-${i}`;
     const [e] = await tx.select({ id: institutions.id }).from(institutions).where(eq(institutions.slug, candidato));

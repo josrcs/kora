@@ -1,7 +1,7 @@
 "use client";
 
 import { useState,type FocusEvent, type PointerEvent, type ReactNode } from "react";
-import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/grading/calc";
+import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/notas/calc";
 
 /**
  * Colores de los desempeños (validados con el validador de paletas: separación

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SelectorGrupo } from "@/components/selector-grupo";
 import { exigirModulo, requireSession, ROLES_CONVIVENCIA, ROLES_PROCESOS } from "@/lib/auth/session";
 import { fechaCorta } from "@/lib/fechas";
-import { SITUACION, TIPO_ANOTACION } from "@/features/portal/formato";
+import { SITUACION, TIPO_ANOTACION } from "@/lib/etiquetas";
 import { getConvivencia } from "@/features/convivencia/server/queries";
 import { ListaAnotaciones, NuevaAnotacion } from "@/features/convivencia/components/convivencia";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";

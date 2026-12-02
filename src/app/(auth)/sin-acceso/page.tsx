@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Tarjeta } from "@/features/auth/components/tarjeta";
+import { Tarjeta } from "@/features/ingreso/components/tarjeta";
 import { MODULOS } from "@/lib/modulos";
 
 export const metadata: Metadata = { title: "Sin acceso" };

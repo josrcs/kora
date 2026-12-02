@@ -1,4 +1,5 @@
-import { fechaHora, fechaLarga, SITUACION, TIPO_ANOTACION } from "../formato";
+import { fechaHora, fechaLarga } from "@/lib/fechas";
+import { SITUACION, TIPO_ANOTACION } from "@/lib/etiquetas";
 import type { AnotacionPortal } from "../types";
 import { DescargosForm, FirmaForm } from "./observador-acciones";
 

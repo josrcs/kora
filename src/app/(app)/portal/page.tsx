@@ -11,7 +11,7 @@ import { RegistroAsistencia } from "@/features/portal/components/registro-asiste
 import { ConvivenciaPortal } from "@/features/portal/components/convivencia-portal";
 import { AvisosDestacados } from "@/features/avisos/components/avisos-destacados";
 import { DesempenoBadge } from "@/components/desempeno-badge";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { BoletinDocumento } from "@/features/portal/components/boletin-documento";
 import { AsistenciaTabla } from "@/features/portal/components/asistencia-tabla";
 import { ObservadorLista } from "@/features/portal/components/observador-lista";

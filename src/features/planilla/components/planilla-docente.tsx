@@ -3,8 +3,8 @@
 import { memo, startTransition as iniciarTransicion, useActionState, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { IconAlert, IconLock } from "@/components/icons";
-import { calcularDefinitiva, desempenoDe, formatNota, parseFallas, parseNota, reprueba, type Escala, type ParseResult } from "@/lib/grading/calc";
-import { crearActividad, editarActividad, eliminarActividad } from "@/app/(app)/docente/planilla/actions";
+import { calcularDefinitiva, desempenoDe, formatNota, parseFallas, parseNota, reprueba, type Escala, type ParseResult } from "@/lib/notas/calc";
+import { crearActividad, editarActividad, eliminarActividad } from "@/features/planilla/actions";
 import type { ActividadPlanilla, Cambio, EstadoActividad, FilaPlanilla, OpcionAsignacion, OpcionPeriodo, PlanillaData } from "../types";
 import { DesempenoBadge } from "@/components/desempeno-badge";
 import { SaveStatus } from "./save-status";

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { IconAlert, IconLock } from "@/components/icons";
 import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { diasEntre, fechaCorta, hoyISO, porcentajeAvance, relativoDias } from "@/lib/fechas";
-import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/grading/calc";
-import { getDashboard, UMBRAL_RIESGO, type Dashboard } from "@/features/dashboard/server/dashboard";
-import { DistribucionGrupos, LeyendaDesempeno, ReprobacionAsignaturas } from "@/features/dashboard/components/graficos";
+import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/notas/calc";
+import { getDashboard, UMBRAL_RIESGO, type Dashboard } from "@/features/tablero/server/dashboard";
+import { DistribucionGrupos, LeyendaDesempeno, ReprobacionAsignaturas } from "@/features/tablero/components/graficos";
 import { BarraAvance } from "@/features/periodos/components/barra-avance";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
 

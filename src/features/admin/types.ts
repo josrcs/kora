@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { JORNADAS, TIPOS_DOCUMENTO } from "@/lib/etiquetas";
 
 /** Respuesta común de las acciones de administración. `secreto` se muestra una sola vez (claves temporales). */
 export type EstadoForm = { ok: boolean; error: string | null; mensaje?: string; secreto?: { etiqueta: string; valor: string }[] };
@@ -95,14 +96,6 @@ export const asignaturaSchema = z.object({
 export const editarAsignaturaSchema = asignaturaSchema.extend({ id: z.uuid(), activo: z.enum(["true", "false"]).transform((v) => v === "true") });
 
 /* ---------------- Grupos ---------------- */
-export const JORNADAS = ["MANANA", "TARDE", "NOCHE", "UNICA", "FIN_DE_SEMANA"] as const;
-export const JORNADA_LABEL: Record<(typeof JORNADAS)[number], string> = {
-  MANANA: "Mañana",
-  TARDE: "Tarde",
-  NOCHE: "Noche",
-  UNICA: "Única",
-  FIN_DE_SEMANA: "Fin de semana",
-};
 
 export const grupoSchema = z.object({
   academicYearId: z.uuid(),
@@ -118,7 +111,6 @@ export const grupoSchema = z.object({
 export const editarGrupoSchema = grupoSchema.omit({ academicYearId: true, gradeLevelId: true }).extend({ id: z.uuid() });
 
 /* ---------------- Matrículas ---------------- */
-export const TIPOS_DOCUMENTO = ["RC", "TI", "CC", "CE", "NUIP", "PPT", "PA"] as const;
 
 const documento = z
   .string()

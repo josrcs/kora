@@ -63,23 +63,3 @@ export function MensajeError({ children }: { children: ReactNode }) {
     </p>
   );
 }
-
-/** Iniciales del colegio cuando no tiene logo: "IED Los Almendros" → "LA". */
-export function SelloInstitucion({ nombre, logoUrl }: { nombre: string; logoUrl: string | null }) {
-  if (logoUrl) {
-    // eslint-disable-next-line @next/next/no-img-element -- logos externos de cada colegio, tamaño fijo
-    return <img src={logoUrl} alt="" className="size-10 shrink-0 rounded-sm border border-line object-contain" />;
-  }
-  const iniciales = nombre
-    .replace(/\b(Institución|Educativa|Distrital|Departamental|Técnica|Colegio|IED|IE|de|del|la|las|los|y)\b/gi, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join("");
-  return (
-    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-sm border border-line bg-brand-soft font-semibold text-brand">
-      {iniciales || "IE"}
-    </span>
-  );
-}

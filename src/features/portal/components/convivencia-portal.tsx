@@ -1,6 +1,6 @@
 import { DesempenoBadge } from "@/components/desempeno-badge";
 import { IconLock } from "@/components/icons";
-import { formatNota, type Escala } from "@/lib/grading/calc";
+import { formatNota, type Escala } from "@/lib/notas/calc";
 import type { NotaConvivenciaPortal } from "@/features/convivencia/server/notas";
 
 /** Anillo de progreso con la nota (0 → máximo de la escala). */

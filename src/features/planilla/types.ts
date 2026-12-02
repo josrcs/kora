@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Escala } from "@/lib/grading/calc";
+import type { Escala } from "@/lib/notas/calc";
 
 /* ------------------------------------------------------------------ */
 /*  Datos que el servidor entrega a la planilla                        */

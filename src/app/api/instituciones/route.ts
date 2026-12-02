@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { buscarInstituciones } from "@/features/auth/server/instituciones";
+import { buscarInstituciones } from "@/features/ingreso/server/instituciones";
 
 /**
  * Búsqueda pública para el selector de institución (antes de iniciar sesión).

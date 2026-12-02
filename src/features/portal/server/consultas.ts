@@ -26,18 +26,11 @@ import {
   preventiveCuts,
 } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { calcularDefinitiva, desempenoDe, redondear, reprueba } from "@/lib/grading/calc";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { calcularDefinitiva, desempenoDe, redondear, reprueba } from "@/lib/notas/calc";
+import { leerEscala } from "@/lib/notas/escala";
 import type { AnotacionPortal, AsistenciaData, BoletinData, FilaBoletin, PeriodoPortal } from "../types";
 import { puedeVerEstudiante } from "./acceso";
-
-const JORNADA: Record<string, string> = {
-  MANANA: "Mañana",
-  TARDE: "Tarde",
-  NOCHE: "Noche",
-  UNICA: "Única",
-  FIN_DE_SEMANA: "Fin de semana",
-};
+import { JORNADA_LABEL } from "@/lib/etiquetas";
 
 /* ------------------------------------------------------------------ */
 /*  Contexto: matrícula del año activo, grupo y periodos               */
@@ -94,7 +87,7 @@ export async function contextoEstudiante(tx: Tx, session: Session, studentId: st
       documento: row.documento,
       grado: row.grado,
       grupo: row.grupo,
-      jornada: JORNADA[row.jornada] ?? row.jornada,
+      jornada: JORNADA_LABEL[row.jornada] ?? row.jornada,
       director: row.directorNombres ? `${row.directorNombres} ${row.directorApellidos}` : null,
     },
   };

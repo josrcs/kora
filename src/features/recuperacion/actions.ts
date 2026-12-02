@@ -10,7 +10,7 @@ import { enlaceVigente, hashToken, institucionActiva } from "./server";
 import { hashPassword, problemaPassword } from "@/lib/auth/password";
 import { ipCliente } from "@/lib/http";
 import { appUrl, encolarCorreos, programarEnvio } from "@/lib/correo";
-import { normalizarDocumento } from "@/features/auth/server/login";
+import { normalizarDocumento } from "@/features/ingreso/server/login";
 
 export type EstadoRecuperacion = { ok: boolean; error: string | null };
 

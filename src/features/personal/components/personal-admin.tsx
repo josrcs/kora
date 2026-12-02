@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TIPOS_DOCUMENTO } from "@/features/admin/types";
-import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion } from "@/features/admin/components/ui";
+import { TIPOS_DOCUMENTO } from "@/lib/etiquetas";
+import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion } from "@/components/formularios";
 import { cambiarEstadoMiembro, crearMiembro, editarMiembro, restablecerClaveMiembro } from "../actions";
-import { ROL_PERSONAL_LABEL, type Miembro, type RolPersonal } from "../tipos";
+import { ROL_PERSONAL_LABEL, type Miembro, type RolPersonal } from "../types";
+import { sinTildes } from "@/lib/texto";
 
 const ROLES: RolPersonal[] = ["TEACHER", "COORDINATOR", "RECTOR", "ADMIN"];
 
@@ -15,7 +16,6 @@ const ESTILO_ROL: Record<RolPersonal, string> = {
   ADMIN: "border-line-strong bg-canvas text-ink-soft",
 };
 
-const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const fecha = (d: Date | null) =>
   d ? new Date(d).toLocaleDateString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", year: "numeric" }) : "Nunca";
 

@@ -3,8 +3,8 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { withTenant } from "@/db/client";
 import { enrollments, gradeLevels, grades, groups, periods, subjects, teacherAssignments, users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { calcularDefinitiva, desempenoDe, redondear, reprueba, type DesempenoCodigo } from "@/lib/grading/calc";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { calcularDefinitiva, desempenoDe, redondear, reprueba, type DesempenoCodigo } from "@/lib/notas/calc";
+import { leerEscala } from "@/lib/notas/escala";
 import { leerAnioActivo, leerAvanceAsignaciones } from "@/features/periodos/server/queries";
 import { estadoAvance } from "@/features/periodos/types";
 

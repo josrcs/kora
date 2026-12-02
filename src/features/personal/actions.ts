@@ -7,8 +7,9 @@ import { users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
 import { claveTemporal, ejecutar, parsear, Rechazo } from "@/features/admin/server/comun";
-import { TIPOS_DOCUMENTO, type EstadoForm } from "@/features/admin/types";
-import { ROL_PERSONAL_LABEL, ROLES_PERSONAL, type RolPersonal } from "./tipos";
+import { type EstadoForm } from "@/features/admin/types";
+import { TIPOS_DOCUMENTO } from "@/lib/etiquetas";
+import { ROL_PERSONAL_LABEL, ROLES_PERSONAL, type RolPersonal } from "./types";
 
 const documento = z
   .string()

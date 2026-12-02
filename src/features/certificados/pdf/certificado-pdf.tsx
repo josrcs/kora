@@ -3,12 +3,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Style } from "@react-pdf/types";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { DESEMPENO_LABEL, formatNota } from "@/lib/grading/calc";
+import { DESEMPENO_LABEL, formatNota } from "@/lib/notas/calc";
 import { appUrl } from "@/lib/correo";
-import { fechaHora } from "@/features/portal/formato";
-import { DECISION_LABEL } from "@/features/comision/tipos";
-import { rellenar, segmentos } from "./plantillas";
-import type { DatosCertificado } from "./server";
+import { fechaHora } from "@/lib/fechas";
+import { DECISION_LABEL } from "@/features/comision/types";
+import { rellenar, segmentos } from "../plantillas";
+import type { DatosCertificado } from "../server";
+import { inicialesColegio, sinTildes } from "@/lib/texto";
 
 const LOGO_KORA = { data: readFileSync(path.join(process.cwd(), "public", "kora-logo-pdf.png")), format: "png" as const };
 const C = { ink: "#0f172a", soft: "#334155", muted: "#64748b", line: "#cbd5e1", lineSoft: "#e2e8f0", navy: "#1e3a8a", band: "#f1f5f9", bad: "#b91c1c" };
@@ -46,25 +47,6 @@ const s = StyleSheet.create({
   codigo: { fontFamily: "Courier-Bold", fontSize: 11, letterSpacing: 1.5, color: C.ink },
   pie: { position: "absolute", bottom: 24, left: 54, right: 54, flexDirection: "row", justifyContent: "space-between", alignItems: "center", fontSize: 6.5, color: C.muted, borderTopWidth: 0.5, borderTopColor: C.lineSoft, paddingTop: 4 },
 });
-
-const sinTildes = (t: string) =>
-  t
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .trim();
-
-function iniciales(nombre: string) {
-  return (
-    nombre
-      .replace(/\b(Institución|Educativa|Distrital|Departamental|Técnica|Colegio|IED|IE|de|del|la|las|los|y)\b/gi, "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p[0].toUpperCase())
-      .join("") || "IE"
-  );
-}
 
 /** Texto de la plantilla con los datos reemplazados y **negrita**. Vacío = no se dibuja. */
 function Parrafo({ texto, d, style }: { texto: string; d: DatosCertificado; style: Style | Style[] }) {
@@ -111,7 +93,7 @@ function CertificadoPdf({ d, logo, membrete: hoja }: { d: DatosCertificado; logo
               <Image src={m.logoUrl} style={{ width: 48, height: 48, objectFit: "contain" }} />
             ) : (
               <View style={s.sello}>
-                <Text style={s.selloTexto}>{iniciales(m.nombre)}</Text>
+                <Text style={s.selloTexto}>{inicialesColegio(m.nombre)}</Text>
               </View>
             )}
             <View style={{ flex: 1 }}>

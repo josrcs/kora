@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { withTenant } from "@/db/client";
 import { periods, preventiveCuts, users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { leerEscala } from "@/lib/notas/escala";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
 import { periodoPorDefecto } from "@/features/planilla/server/queries";
 

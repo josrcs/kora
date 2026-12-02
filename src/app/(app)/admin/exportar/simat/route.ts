@@ -1,7 +1,8 @@
 import { type NextRequest } from "next/server";
 import { ROLES_ADMINISTRACION, sessionParaAccion } from "@/lib/auth/session";
 import { COLUMNAS_SIMAT, filasSimat } from "@/features/exportar/server";
-import { crearCsv, crearXlsx, nombreArchivo, respuestaXlsx } from "@/lib/xlsx";
+import { crearCsv, crearXlsx, respuestaXlsx } from "@/lib/xlsx";
+import { nombreArchivo } from "@/lib/texto";
 
 /**
  * GET /admin/exportar/simat?formato=xlsx|csv · archivo de cruce con el SIMAT.

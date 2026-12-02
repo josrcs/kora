@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { DesempenoBadge } from "@/components/desempeno-badge";
-import { desempenoDe, formatNota, parseNota, type Escala } from "@/lib/grading/calc";
-import { guardarNotaConvivencia } from "../notas-actions";
+import { desempenoDe, formatNota, parseNota, type Escala } from "@/lib/notas/calc";
+import { guardarNotaConvivencia } from "../actions/notas";
 import type { FilaNotaConvivencia } from "../server/notas";
 
 type Estado = "idle" | "guardando" | "ok" | "error";

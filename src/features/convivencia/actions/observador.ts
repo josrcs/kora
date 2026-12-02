@@ -8,7 +8,7 @@ import { enrollments, studentObserver, teacherAssignments } from "@/db/schema";
 import { ROLES_ANOTACIONES, ROLES_PROCESOS, sessionParaAccion } from "@/lib/auth/session";
 import { hoyISO } from "@/lib/fechas";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
-import { anotacionSchema, cerrarProcesoSchema, type EstadoConvivencia } from "./types";
+import { anotacionSchema, cerrarProcesoSchema, type EstadoConvivencia } from "../types";
 import { notificarAnotacion } from "@/features/notificaciones/server";
 import { programarEnvio } from "@/lib/correo";
 

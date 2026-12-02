@@ -1,7 +1,8 @@
 import { DesempenoBadge } from "@/components/desempeno-badge";
-import { DESEMPENO_LABEL, formatNota, reprueba } from "@/lib/grading/calc";
-import { SelloInstitucion } from "@/features/auth/components/tarjeta";
-import { fechaLarga, TIPO_DOCUMENTO } from "../formato";
+import { DESEMPENO_LABEL, formatNota, reprueba } from "@/lib/notas/calc";
+import { SelloInstitucion } from "@/components/sello-institucion";
+import { fechaLarga } from "@/lib/fechas";
+import { TIPO_DOCUMENTO } from "@/lib/etiquetas";
 import type { BoletinData } from "../types";
 import { nombreFirma } from "@/features/documentos/boletin";
 

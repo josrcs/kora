@@ -5,7 +5,7 @@ import { IconLock } from "@/components/icons";
 import { fechaCorta } from "@/lib/fechas";
 import { activarAnio, crearAnio, crearPeriodo, editarPeriodo, eliminarAnio, eliminarPeriodo } from "../actions/anios";
 import type { AnioAdmin, PeriodoAdmin } from "../server/anios";
-import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion, btnTexto } from "./ui";
+import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion, btnTexto } from "@/components/formularios";
 
 export function NuevoAnio({ sugerido }: { sugerido: number }) {
   return (

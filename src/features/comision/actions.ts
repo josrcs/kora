@@ -8,9 +8,9 @@ import { errorPostgres } from "@/db/errors";
 import { enrollments, groups, institutions, periods, promotionActs, promotionDecisions } from "@/db/schema";
 import { ROLES_COORDINACION, sessionParaAccion, type Session } from "@/lib/auth/session";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { leerEscala } from "@/lib/notas/escala";
 import { resultadosAnuales } from "./server";
-import { DECISIONES, sugerirDecision } from "./tipos";
+import { DECISIONES, sugerirDecision } from "./types";
 
 export type EstadoComision = { ok: boolean; error: string | null; mensaje?: string };
 const SIN_PERMISO: EstadoComision = { ok: false, error: "Solo coordinación registra las decisiones de la comisión." };

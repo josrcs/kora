@@ -4,7 +4,7 @@ import { useState } from "react";
 import { crearArea, crearAsignatura, crearGrado, editarArea, editarAsignatura, eliminarArea, eliminarAsignatura, eliminarGrado } from "../actions/estructura";
 import type { AreaAdmin, AsignaturaAdmin, GradoAdmin } from "../server/estructura";
 import { GRADOS_ESTANDAR, NIVEL_LABEL, NIVELES } from "../types";
-import { BotonConfirmado, btnTexto, campo, Desplegable, etiqueta, FormAccion } from "./ui";
+import { BotonConfirmado, btnTexto, campo, Desplegable, etiqueta, FormAccion } from "@/components/formularios";
 
 export function Grados({ grados }: { grados: GradoAdmin[] }) {
   const faltantes = GRADOS_ESTANDAR.filter((g) => !grados.some((x) => x.codigo === g.codigo));

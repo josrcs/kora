@@ -1,15 +1,13 @@
 import { type NextRequest } from "next/server";
-import { getSession, ROLES_COORDINACION } from "@/lib/auth/session";
+import { ROLES_COORDINACION, sessionParaAccion } from "@/lib/auth/session";
 import { getReporteAusentes } from "@/features/ausentes/server";
 import { filtrosAusentes } from "@/features/ausentes/filtros";
 import { crearXlsx, respuestaXlsx } from "@/lib/xlsx";
 
 /** GET /coordinacion/ausentes/excel?fecha=&alcance=&umbral= · la misma lista de la pantalla, para llamar a las casas. */
 export async function GET(request: NextRequest) {
-  const session = await getSession();
-  if (!session || session.debeCambiarPassword || !session.politicaAceptada || !(ROLES_COORDINACION as readonly string[]).includes(session.rol) || !session.modulos.includes("asistencia")) {
-    return new Response("No autorizado", { status: 403 });
-  }
+  const session = await sessionParaAccion(ROLES_COORDINACION, "asistencia");
+  if (!session) return new Response("No autorizado", { status: 403 });
   const f = filtrosAusentes(request.nextUrl.searchParams);
   const data = await getReporteAusentes(session, f.fecha, f.alcance, f.umbral);
   if (!data) return new Response("No hay un año lectivo activo", { status: 404 });

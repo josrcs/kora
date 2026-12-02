@@ -5,7 +5,7 @@ import { IconLock } from "@/components/icons";
 import { SelectorGrupo } from "@/components/selector-grupo";
 import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { fechaCorta } from "@/lib/fechas";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { getCorte } from "@/features/corte/server/corte";
 import { GenerarCorte } from "@/features/corte/components/generar-corte";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";

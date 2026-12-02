@@ -80,12 +80,6 @@ export const IconDocument =(p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-export const IconChevron =(p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}>
-    <path d="m6 4 4 4-4 4" />
-  </svg>
-);
-
 export const IconUserPlus = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <circle cx="6.5" cy="5" r="2.5" />

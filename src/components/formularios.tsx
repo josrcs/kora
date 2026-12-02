@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { IconCheck } from "@/components/icons";
-import { estadoFormInicial, type EstadoForm } from "../types";
+import { estadoFormInicial, type EstadoForm } from "../features/admin/types";
 
 export type Accion = (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>;
 

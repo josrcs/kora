@@ -4,8 +4,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { withTenant } from "@/db/client";
 import { academicYears, enrollments, grades, improvementPlans, periods, subjects, teacherAssignments, users, type EstadoPlan } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
-import { reprueba, type Escala } from "@/lib/grading/calc";
+import { leerEscala } from "@/lib/notas/escala";
+import { reprueba, type Escala } from "@/lib/notas/calc";
 import { puedeVerEstudiante } from "@/features/portal/server/acceso";
 import type { OpcionAsignacion, OpcionPeriodo } from "@/features/planilla/types";
 

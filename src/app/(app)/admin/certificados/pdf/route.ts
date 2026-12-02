@@ -1,17 +1,15 @@
 import { type NextRequest } from "next/server";
 import { z } from "zod";
-import { getSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
+import { ROLES_ADMINISTRACION, sessionParaAccion } from "@/lib/auth/session";
 import { datosCertificado } from "@/features/certificados/server";
-import { renderCertificadoPdf } from "@/features/certificados/pdf";
-import { imagenPdf } from "@/features/documentos/logo-pdf";
-import { nombreArchivo } from "@/lib/xlsx";
+import { renderCertificadoPdf } from "@/features/certificados/pdf/certificado-pdf";
+import { imagenPdf } from "@/features/documentos/imagenes-pdf";
+import { nombreArchivo } from "@/lib/texto";
 
 /** GET /admin/certificados/pdf?id=<uuid> · descarga un certificado ya expedido (siempre idéntico: mismos datos registrados). */
 export async function GET(request: NextRequest) {
-  const session = await getSession();
-  if (!session || session.debeCambiarPassword || !session.politicaAceptada || !(ROLES_ADMINISTRACION as readonly string[]).includes(session.rol) || !session.modulos.includes("certificados")) {
-    return new Response("No autorizado", { status: 403 });
-  }
+  const session = await sessionParaAccion(ROLES_ADMINISTRACION, "certificados");
+  if (!session) return new Response("No autorizado", { status: 403 });
   const id = z.uuid().safeParse(request.nextUrl.searchParams.get("id"));
   if (!id.success) return new Response("Parámetros inválidos", { status: 400 });
   const datos = await datosCertificado(session, id.data);

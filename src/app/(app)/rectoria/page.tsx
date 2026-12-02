@@ -4,7 +4,7 @@ import Link from "next/link";
 import { IconLock } from "@/components/icons";
 import { withTenant } from "@/db/client";
 import { exigirModulo, requireSession, ROLES_RECTORIA } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { leerEscala } from "@/lib/notas/escala";
 import { getRectoria } from "@/features/rectoria/server/rectoria";
 import { PromediosCursos } from "@/features/rectoria/components/promedios-cursos";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";

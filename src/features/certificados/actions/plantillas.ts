@@ -7,7 +7,7 @@ import { withTenant } from "@/db/client";
 import { errorPostgres } from "@/db/errors";
 import { certificateTemplates } from "@/db/schema";
 import { ROLES_ADMINISTRACION, sessionParaAccion } from "@/lib/auth/session";
-import { contenidoSchema } from "./plantillas";
+import { contenidoSchema } from "../plantillas";
 
 export type EstadoPlantilla = { ok: boolean; error: string | null; mensaje?: string; id?: string };
 const SIN_PERMISO: EstadoPlantilla = { ok: false, error: "Solo secretaría o coordinación gestionan las plantillas de certificados." };

@@ -21,12 +21,15 @@ import {
   type TipoCertificado,
 } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
-import { calcularDefinitiva, desempenoDe, type DesempenoCodigo, type Escala } from "@/lib/grading/calc";
+import { leerEscala } from "@/lib/notas/escala";
+import { calcularDefinitiva, desempenoDe, type DesempenoCodigo, type Escala } from "@/lib/notas/calc";
 import type { Membrete } from "@/features/portal/types";
-import { fechaLarga, TIPO_DOCUMENTO } from "@/features/portal/formato";
+import { fechaLarga } from "@/lib/fechas";
+import { TIPO_DOCUMENTO } from "@/lib/etiquetas";
 import { archivosDelColegio, nombresDirectivos } from "@/features/documentos/server";
 import { contenidoSchema, PLANTILLAS_KORA, plantillaKoraDe, type ContenidoPlantilla, type Marcador, type PlantillaCompleta } from "./plantillas";
+import { JORNADA_LABEL } from "@/lib/etiquetas";
+import { sinTildes } from "@/lib/texto";
 
 export type MatriculaBuscada = {
   enrollmentId: string;
@@ -46,7 +49,7 @@ export async function buscarEstudiantes(session: Session, q: string): Promise<Es
   const texto = q.trim();
   if (texto.length < 3) return [];
   const doc = texto.replace(/[.\s]/g, "");
-  const sinTildes = texto.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const normalizado = sinTildes(texto);
   return withTenant(session, async (tx) => {
     const est = await tx
       .select({ id: users.id, nombre: users.nombreCompleto, tipoDocumento: users.tipoDocumento, documento: users.documentoIdentidad })
@@ -57,7 +60,7 @@ export async function buscarEstudiantes(session: Session, q: string): Promise<Es
           eq(users.rol, "STUDENT"),
           or(
             /^\d+$/.test(doc) ? sql`${users.documentoIdentidad} like ${doc + "%"}` : undefined,
-            sql`translate(lower(${users.nombres} || ' ' || ${users.apellidos}), 'áéíóúüñ', 'aeiouun') like ${"%" + sinTildes.replace(/[%_\\]/g, "") + "%"}`,
+            sql`translate(lower(${users.nombres} || ' ' || ${users.apellidos}), 'áéíóúüñ', 'aeiouun') like ${"%" + normalizado.replace(/[%_\\]/g, "") + "%"}`,
           ),
         ),
       )
@@ -195,7 +198,6 @@ export type DatosCertificado = {
   } | null;
 };
 
-const JORNADA_TEXTO: Record<string, string> = { MANANA: "mañana", TARDE: "tarde", NOCHE: "noche", UNICA: "única", FIN_DE_SEMANA: "fin de semana" };
 const CARGO: Record<string, string> = { ADMIN: "Secretaría académica", COORDINATOR: "Coordinación académica", RECTOR: "Rectoría" };
 
 /** "a los 15 días del mes de marzo de 2026" (forma usual de los certificados colombianos). */
@@ -313,7 +315,7 @@ async function armarDatos(tx: Tx, session: Session, enrollmentId: string, e: Emi
     documento: `${TIPO_DOCUMENTO[m.tipoDocumento] ?? m.tipoDocumento} No. ${m.documento}`,
     grado: m.grado,
     curso: m.grupo,
-    jornada: JORNADA_TEXTO[m.jornada] ?? m.jornada.toLowerCase(),
+    jornada: (JORNADA_LABEL[m.jornada] ?? m.jornada).toLowerCase(),
     anio: String(m.anio),
     fecha_matricula: fechaLarga(m.fechaMatricula),
     colegio: membrete.nombre,

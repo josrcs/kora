@@ -6,7 +6,7 @@ import { withTenant } from "@/db/client";
 import { errorPostgres } from "@/db/errors";
 import { activities } from "@/db/schema";
 import { ROLES_PLANILLA, sessionParaAccion, type Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { leerEscala } from "@/lib/notas/escala";
 import { guardarPlanilla, recalcularDefinitivas } from "@/features/planilla/server/guardar";
 import { leerActividades, leerContexto, puedeEditar } from "@/features/planilla/server/queries";
 import { actividadSchema, editarActividadSchema, guardarSchema, type EstadoActividad, type GuardarResultado } from "@/features/planilla/types";

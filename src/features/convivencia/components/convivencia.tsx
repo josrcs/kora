@@ -3,8 +3,9 @@
 import { startTransition, useActionState, useState } from "react";
 import { IconCheck } from "@/components/icons";
 import { fechaCorta, hoyISO } from "@/lib/fechas";
-import { fechaHora, SITUACION, TIPO_ANOTACION } from "@/features/portal/formato";
-import { cerrarProceso, crearAnotacion } from "../actions";
+import { fechaHora } from "@/lib/fechas";
+import { SITUACION, TIPO_ANOTACION } from "@/lib/etiquetas";
+import { cerrarProceso, crearAnotacion } from "../actions/observador";
 import { estadoConvivenciaInicial, SITUACIONES, TIPOS_ANOTACION, type AnotacionConvivencia, type EstadoConvivencia } from "../types";
 
 const campo =

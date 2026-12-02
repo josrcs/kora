@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { DesempenoBadge } from "@/components/desempeno-badge";
 import { IconAlert, IconDocument, IconEstrella, IconLock } from "@/components/icons";
-import { formatNota, type Escala } from "@/lib/grading/calc";
+import { formatNota, type Escala } from "@/lib/notas/calc";
 import type { PuntoPeriodo, ResumenHijo } from "../server/resumen";
 
 /** Mini gráfico de la evolución del promedio por periodo publicado. */

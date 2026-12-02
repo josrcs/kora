@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { BotonConfirmado, FormAccion, Desplegable, btnSecundario, btnTexto, campo, etiqueta } from "@/features/admin/components/ui";
+import { BotonConfirmado, FormAccion, Desplegable, btnSecundario, btnTexto, campo, etiqueta } from "@/components/formularios";
 import type { OpcionAsignacion, OpcionPeriodo } from "@/features/planilla/types";
-import { formatNota } from "@/lib/grading/calc";
+import { formatNota } from "@/lib/notas/calc";
 import { diasEntre, fechaCorta, hoyISO, relativoDias } from "@/lib/fechas";
 import { cambiarEstadoPlan, eliminarPlan, guardarPlan } from "../actions";
 import type { FilaPlanDocente, PlanesDocente, PlanResumen } from "../server";

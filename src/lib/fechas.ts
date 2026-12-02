@@ -36,3 +36,14 @@ export function porcentajeAvance(hecho: number, total: number): number {
   const p = Math.floor((hecho / total) * 100);
   return hecho < total ? Math.min(p, 99) : 100;
 }
+
+/** "27 de noviembre de 2026" (fecha "AAAA-MM-DD" o ISO completa). */
+export function fechaLarga(iso: string): string {
+  const fecha = iso.length === 10 ? new Date(`${iso}T12:00:00-05:00`) : new Date(iso);
+  return fecha.toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: ZONA });
+}
+
+/** "27 nov 2026, 3:45 p. m." */
+export function fechaHora(iso: string): string {
+  return new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: ZONA });
+}

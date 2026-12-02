@@ -2,9 +2,10 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 import { ROLES_ADMINISTRACION, sessionParaAccion } from "@/lib/auth/session";
 import { datosMuestra, matriculaDeMuestra } from "@/features/certificados/server";
-import { renderCertificadoPdf } from "@/features/certificados/pdf";
+import { renderCertificadoPdf } from "@/features/certificados/pdf/certificado-pdf";
 import { contenidoSchema } from "@/features/certificados/plantillas";
-import { imagenPdf } from "@/features/documentos/logo-pdf";
+import { imagenPdf } from "@/features/documentos/imagenes-pdf";
+import { desdeBase64Url } from "@/lib/texto";
 
 const schema = z.object({ nombre: z.string().max(80), base: z.enum(["CONSTANCIA", "CERTIFICADO_NOTAS"]), contenido: contenidoSchema });
 
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
   if (!session) return new Response("No autorizado", { status: 403 });
   let plantilla;
   try {
-    const p = schema.safeParse(JSON.parse(Buffer.from(request.nextUrl.searchParams.get("p") ?? "", "base64url").toString("utf8")));
+    const p = schema.safeParse(desdeBase64Url(request.nextUrl.searchParams.get("p") ?? ""));
     if (!p.success) return new Response(`Plantilla inválida: ${p.error.issues[0].message}`, { status: 400 });
     plantilla = p.data;
   } catch {

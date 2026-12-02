@@ -1,19 +1,13 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { BotonConfirmado, btnPrimario, btnSecundario, btnTexto, campo, etiqueta, Resultado } from "@/features/admin/components/ui";
+import { BotonConfirmado, btnPrimario, btnSecundario, btnTexto, campo, etiqueta, Resultado } from "@/components/formularios";
 import { BASES, MARCADORES, marcadoresDesconocidos, type ContenidoPlantilla, type PlantillaCompleta } from "../plantillas";
-import { cambiarActivaPlantilla, eliminarPlantilla, guardarPlantilla, type EstadoPlantilla } from "../plantillas-actions";
+import { cambiarActivaPlantilla, eliminarPlantilla, guardarPlantilla, type EstadoPlantilla } from "../actions/plantillas";
+import { aBase64Url } from "@/lib/texto";
 
 type Borrador = { id?: string; nombre: string; base: PlantillaCompleta["base"]; soloVigentes: boolean; contenido: ContenidoPlantilla };
 type CampoTexto = "titulo" | "encabezado" | "verbo" | "cuerpo" | "cierre";
-
-function enUrl(v: unknown) {
-  const bytes = new TextEncoder().encode(JSON.stringify(v));
-  let bin = "";
-  bytes.forEach((b) => (bin += String.fromCharCode(b)));
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
 
 export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: PlantillaCompleta[]; hayMembrete: boolean }) {
   const [borrador, setBorrador] = useState<Borrador | null>(null);
@@ -269,7 +263,7 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
               {pendiente ? "Guardando…" : borrador.id ? "Guardar cambios" : "Crear plantilla"}
             </button>
             <a
-              href={`/admin/certificados/plantillas/vista-previa?p=${enUrl({ nombre: borrador.nombre, base: borrador.base, contenido: borrador.contenido })}`}
+              href={`/admin/certificados/plantillas/vista-previa?p=${aBase64Url({ nombre: borrador.nombre, base: borrador.base, contenido: borrador.contenido })}`}
               target="_blank"
               rel="noopener"
               className={`${btnSecundario} inline-flex items-center`}

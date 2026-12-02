@@ -1,4 +1,4 @@
-import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/grading/calc";
+import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/notas/calc";
 
 const ESTILO: Record<DesempenoCodigo | "PENDIENTE", string> = {
   SUPERIOR: "border-ok-line bg-ok-soft text-ok",

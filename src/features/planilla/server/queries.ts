@@ -20,7 +20,7 @@ import {
   users,
 } from "@/db/schema";
 import { ROLES_PLANILLA, type Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { leerEscala } from "@/lib/notas/escala";
 import type { ActividadPlanilla, FilaPlanilla, LogroPlanilla, ModoPlanilla, OpcionAsignacion, OpcionPeriodo, PlanillaData } from "../types";
 
 /** Quién abre planillas: el docente (solo las suyas) y coordinación (todas). */

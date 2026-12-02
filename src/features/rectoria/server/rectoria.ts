@@ -3,8 +3,8 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { withTenant } from "@/db/client";
 import { enrollments, gradeLevels, grades, groups, periods, teacherAssignments, users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { calcularDefinitiva, redondear, reprueba } from "@/lib/grading/calc";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { calcularDefinitiva, redondear, reprueba } from "@/lib/notas/calc";
+import { leerEscala } from "@/lib/notas/escala";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
 
 export type CursoRectoria = {

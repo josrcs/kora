@@ -1,7 +1,7 @@
 "use server";
 
 import { randomInt } from "node:crypto";
-import { listarPlantillas } from "./server";
+import { listarPlantillas } from "../server";
 import { refresh } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";

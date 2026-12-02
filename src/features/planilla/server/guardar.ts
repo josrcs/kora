@@ -4,8 +4,8 @@ import { withTenant, type Tx } from "@/db/client";
 import { errorPostgres } from "@/db/errors";
 import { activityScores, attendanceSessions, enrollments, grades, institutions } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { calcularDefinitiva, errorNota, reprueba, type Escala } from "@/lib/grading/calc";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { calcularDefinitiva, errorNota, reprueba, type Escala } from "@/lib/notas/calc";
+import { leerEscala } from "@/lib/notas/escala";
 import type { ActividadPlanilla, Cambio, GuardarInput, GuardarResultado } from "../types";
 import { leerActividades, leerContexto, puedeEditar, ventanaRecuperacion, type ContextoPlanilla } from "./queries";
 

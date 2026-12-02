@@ -5,7 +5,7 @@ import { buscarEstudiantes, certificadosRecientes, listarPlantillas } from "@/fe
 import Link from "next/link";
 import { tieneModulo } from "@/lib/auth/session";
 import { TarjetaEstudiante } from "@/features/certificados/components/expedir";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { Cargando } from "@/features/periodos/components/estados";
 
 export const metadata: Metadata = { title: "Certificados y constancias" };

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { getComision } from "@/features/comision/server";
 import { FormActa, FormCriterio, TablaComision } from "@/features/comision/components/comision";
-import { DECISION_LABEL } from "@/features/comision/tipos";
+import { DECISION_LABEL } from "@/features/comision/types";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
 
 export const metadata: Metadata = { title: "Comisión de evaluación y promoción" };

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SelectorGrupo } from "@/components/selector-grupo";
 import { IconLock } from "@/components/icons";
 import { requireSession, ROLES_RECTORIA, tieneModulo } from "@/lib/auth/session";
-import { desempenoDe, formatNota, reprueba } from "@/lib/grading/calc";
+import { desempenoDe, formatNota, reprueba } from "@/lib/notas/calc";
 import { getConsolidado } from "@/features/consolidado/server";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
 

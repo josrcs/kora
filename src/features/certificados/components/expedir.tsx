@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { IconCheck } from "@/components/icons";
-import { expedirCertificado } from "../actions";
+import { expedirCertificado } from "../actions/expedir";
 import type { EstudianteBuscado } from "../server";
 
 const ESTADO: Record<string, string> = { ACTIVA: "vigente", RETIRADA: "retirado(a)", TRASLADADA: "trasladado(a)" };

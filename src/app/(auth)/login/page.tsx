@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_COLEGIO, getSession, rutaInicio } from "@/lib/auth/session";
-import { institucionPorSlug, listarInstituciones } from "@/features/auth/server/instituciones";
-import { CUENTAS_DEMO, mostrarCuentasDemo } from "@/features/auth/demo";
-import { Ingreso } from "@/features/auth/components/ingreso";
+import { institucionPorSlug, listarInstituciones } from "@/features/ingreso/server/instituciones";
+import { CUENTAS_DEMO, mostrarCuentasDemo } from "@/features/ingreso/demo";
+import { Ingreso } from "@/features/ingreso/components/ingreso";
 
 export const metadata: Metadata = { title: "Ingreso" };
 

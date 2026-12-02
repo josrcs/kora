@@ -7,6 +7,7 @@ import { Logotipo, Orbitas } from "@/components/marca";
 import { iniciarSesion, type EstadoFormulario } from "../actions";
 import { CLAVES_DEMO, PERFILES, type CuentaDemo, type PerfilId } from "../demo";
 import type { InstitucionPublica } from "../server/instituciones";
+import { inicialesColegio } from "@/lib/texto";
 
 const inicial: EstadoFormulario = { error: null };
 
@@ -24,18 +25,6 @@ function Icono({ children, className = "size-4" }: { children: React.ReactNode; 
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 ${className}`}>
       {children}
     </svg>
-  );
-}
-
-function iniciales(nombre: string) {
-  return (
-    nombre
-      .replace(/\b(Institución|Educativa|Distrital|Departamental|Técnica|Industrial|Colegio|IED|IE|de|del|la|las|los|y)\b/gi, "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p[0].toUpperCase())
-      .join("") || "IE"
   );
 }
 
@@ -216,7 +205,7 @@ export function Ingreso({
                       activa ? "bg-petroleo text-white" : "bg-canvas text-ink-soft"
                     }`}
                   >
-                    {iniciales(i.nombre)}
+                    {inicialesColegio(i.nombre)}
                   </span>
                   {activa && <span className="anim-pop absolute top-3 right-3 rounded-full bg-petroleo px-2 py-0.5 text-[11px] font-semibold text-white">Seleccionada</span>}
                   <span className="mt-10 line-clamp-2 font-semibold leading-5 text-ink">{i.nombre}</span>

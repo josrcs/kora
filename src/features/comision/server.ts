@@ -16,9 +16,9 @@ import {
 } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
-import { leerEscala } from "@/lib/grading/escala.server";
-import { calcularDefinitiva, reprueba, type Escala } from "@/lib/grading/calc";
-import { sugerirDecision, type ResultadoEstudiante } from "./tipos";
+import { leerEscala } from "@/lib/notas/escala";
+import { calcularDefinitiva, reprueba, type Escala } from "@/lib/notas/calc";
+import { sugerirDecision, type ResultadoEstudiante } from "./types";
 
 export type Comision = {
   anio: number;

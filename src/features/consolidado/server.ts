@@ -4,8 +4,8 @@ import { withTenant } from "@/db/client";
 import { areas, convivenciaGrades, enrollments, gradeLevels, grades, groups, periods, subjects, teacherAssignments, users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
-import { leerEscala } from "@/lib/grading/escala.server";
-import type { Escala } from "@/lib/grading/calc";
+import { leerEscala } from "@/lib/notas/escala";
+import type { Escala } from "@/lib/notas/calc";
 import { periodoPorDefecto } from "@/features/planilla/server/queries";
 
 export type Consolidado = {

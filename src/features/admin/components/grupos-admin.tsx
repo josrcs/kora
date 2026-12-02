@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { crearGrupo, editarGrupo, eliminarGrupo } from "../actions/grupos";
 import type { GrupoAdmin, GruposAdmin } from "../server/grupos";
-import { JORNADA_LABEL, JORNADAS } from "../types";
-import { BotonConfirmado, btnTexto, campo, Desplegable, etiqueta, FormAccion } from "./ui";
+import { JORNADA_LABEL, JORNADAS } from "@/lib/etiquetas";
+import { BotonConfirmado, btnTexto, campo, Desplegable, etiqueta, FormAccion } from "@/components/formularios";
 
 function CamposGrupo({ grupo }: { grupo?: GrupoAdmin }) {
   return (

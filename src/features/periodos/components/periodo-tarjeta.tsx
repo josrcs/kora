@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { IconCheck, IconLock } from "@/components/icons";
 import { diasEntre, fechaCorta, porcentajeAvance, relativoDias } from "@/lib/fechas";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { actualizarFechas, cerrarPeriodo, reabrirPeriodo } from "../actions";
 import { estadoInicial, type EstadoAccion, type PeriodoGestion } from "../types";
 import { BarraAvance } from "./barra-avance";
