@@ -76,6 +76,7 @@ const MENU: Seccion[] = [
       { href: "/admin/anios", texto: "Años y periodos", icono: <IconCalendar /> },
       { href: "/admin/promocion", texto: "Promoción de año", icono: <IconChart /> },
       { href: "/admin/certificados", texto: "Certificados y constancias", icono: <IconDocument /> },
+      { href: "/admin/exportar", texto: "Exportar a SIMAT y Excel", icono: <IconConsolidado /> },
     ],
   },
   {

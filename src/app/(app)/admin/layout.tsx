@@ -9,6 +9,7 @@ const SECCIONES = [
   { href: "/admin/anios", texto: "Años y periodos" },
   { href: "/admin/promocion", texto: "Promoción de año" },
   { href: "/admin/certificados", texto: "Certificados" },
+  { href: "/admin/exportar", texto: "Exportar" },
 ];
 
 /** Encabezado estático de administración académica; cada página autoriza y carga detrás de <Suspense>. */
