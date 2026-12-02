@@ -83,6 +83,7 @@ const MENU: Seccion[] = [
     items: [
       { href: "/docente/planilla", texto: "Planilla de notas", icono: <IconTable /> },
       { href: "/docente/asistencia", texto: "Asistencia diaria", icono: <IconChecklist /> },
+      { href: "/docente/planes", texto: "Planes de mejoramiento", icono: <IconBook /> },
     ],
   },
   {

@@ -576,6 +576,33 @@ export const emailOutbox = pgTable("email_outbox", {
   enviadoAt: timestamp("enviado_at", { withTimezone: true }),
 });
 
+/* ------------------------------------------------------------------ */
+/*  0012 · Planes de mejoramiento                                      */
+/* ------------------------------------------------------------------ */
+export const estadoPlan = pgEnum("estado_plan", ["ASIGNADO", "ENTREGADO", "APROBADO", "NO_APROBADO"]);
+export type EstadoPlan = (typeof estadoPlan.enumValues)[number];
+
+export const improvementPlans = pgTable(
+  "improvement_plans",
+  {
+    id: id(),
+    institutionId: tenant(),
+    enrollmentId: uuid("enrollment_id").notNull(),
+    teacherAssignmentId: uuid("teacher_assignment_id").notNull(),
+    periodId: uuid("period_id").notNull(),
+    actividades: varchar("actividades", { length: 4000 }).notNull(),
+    fechaEntrega: date("fecha_entrega").notNull(),
+    estado: estadoPlan("estado").notNull().default("ASIGNADO"),
+    observacion: varchar("observacion", { length: 1000 }),
+    creadoPor: uuid("creado_por").notNull(),
+    updatedBy: uuid("updated_by").notNull(),
+    evaluadoAt: timestamp("evaluado_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("improvement_plans_uq").on(t.enrollmentId, t.teacherAssignmentId, t.periodId)],
+);
+
 export const passwordResets = pgTable("password_resets", {
   id: id(),
   institutionId: tenant(),

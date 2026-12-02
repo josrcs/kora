@@ -135,6 +135,7 @@ export function TarjetaHijo({ hijo, escala }: { hijo: ResumenHijo; escala: Escal
             { v: undefined, t: "Boletín", i: <IconDocument className="size-3.5" /> },
             { v: "preventivo", t: "Informe preventivo", i: <IconAlert className="size-3.5" /> },
             { v: "convivencia", t: "Convivencia", i: <IconEstrella className="size-3.5" /> },
+            ...(hijo.planesPendientes ? [{ v: "planes", t: `Planes de mejoramiento (${hijo.planesPendientes})`, i: <IconAlert className="size-3.5" /> }] : []),
             { v: "observador", t: hijo.porFirmar ? `Observador (${hijo.porFirmar})` : "Observador", i: <IconAlert className="size-3.5" /> },
           ].map((a) => (
             <Link

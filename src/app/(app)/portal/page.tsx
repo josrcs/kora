@@ -14,6 +14,8 @@ import { fechaHora } from "@/features/portal/formato";
 import { BoletinDocumento } from "@/features/portal/components/boletin-documento";
 import { AsistenciaTabla } from "@/features/portal/components/asistencia-tabla";
 import { ObservadorLista } from "@/features/portal/components/observador-lista";
+import { getPlanesPortal } from "@/features/planes/server";
+import { PlanesPortal } from "@/features/planes/components/planes-portal";
 
 export const metadata: Metadata = { title: "Portal académico" };
 
@@ -22,6 +24,7 @@ const VISTAS = [
   { id: "preventivo", texto: "Informe preventivo" },
   { id: "convivencia", texto: "Convivencia" },
   { id: "asistencia", texto: "Asistencia" },
+  { id: "planes", texto: "Planes de mejoramiento" },
   { id: "observador", texto: "Observador" },
 ] as const;
 type Vista = (typeof VISTAS)[number]["id"];
@@ -111,6 +114,7 @@ async function Portal({ searchParams }: Pick<PageProps<"/portal">, "searchParams
         {vista === "preventivo" && <VistaPreventivo session={session} estudianteId={estudiante.id} />}
         {vista === "convivencia" && <VistaConvivencia session={session} estudianteId={estudiante.id} />}
         {vista === "asistencia" && <VistaAsistencia session={session} estudianteId={estudiante.id} />}
+        {vista === "planes" && <VistaPlanes session={session} estudianteId={estudiante.id} />}
         {vista === "observador" && <VistaObservador session={session} estudianteId={estudiante.id} />}
       </div>
     </>
@@ -239,6 +243,11 @@ async function VistaAsistencia({ session, estudianteId }: { session: Session; es
       {registro && <RegistroAsistencia filas={registro} />}
     </div>
   );
+}
+
+async function VistaPlanes({ session, estudianteId }: { session: Session; estudianteId: string }) {
+  const planes = await getPlanesPortal(session, estudianteId);
+  return planes ? <PlanesPortal planes={planes} /> : <p className="text-muted">No tiene acceso a la información de este estudiante.</p>;
 }
 
 async function VistaObservador({ session, estudianteId }: { session: Session; estudianteId: string }) {

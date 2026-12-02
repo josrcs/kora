@@ -26,7 +26,6 @@ const escapar = (s: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     // Caracteres de control que XML 1.0 no admite.
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 
 function columna(i: number): string {

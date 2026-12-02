@@ -106,6 +106,24 @@ export async function notificarAnotacion(tx: Tx, institutionId: string, studentI
   );
 }
 
+/** Plan de mejoramiento nuevo: sin la asignatura ni la nota (dato académico de un menor), solo la fecha de entrega. */
+export async function notificarPlan(tx: Tx, institutionId: string, studentId: string, fechaEntrega: string) {
+  const destinatarios = await acudientesDe(tx, institutionId, [studentId]);
+  const colegio = await nombreColegio(tx, institutionId);
+  const fecha = new Date(`${fechaEntrega}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  return encolarCorreos(
+    tx,
+    destinatarios.map((d) => ({
+      institutionId,
+      userId: d.userId,
+      para: d.email,
+      tipo: "PLAN_MEJORAMIENTO",
+      asunto: `Plan de mejoramiento para ${d.estudiante}`,
+      texto: `Hola, ${d.nombres}:\n\n${colegio} asignó un plan de mejoramiento a ${d.estudiante}, con entrega el ${fecha}.\n\nIngrese a Kora, en el portal académico › Planes de mejoramiento, para ver las actividades y acompañar su entrega:\n${appUrl()}/login`,
+    })),
+  );
+}
+
 /** Comunicado de coordinación enviado también por correo, a la audiencia y el alcance del aviso. */
 export async function notificarAviso(
   tx: Tx,
