@@ -28,7 +28,8 @@ import { calcularDefinitiva } from "../src/lib/grading/calc";
 import { CLAVES_DEMO, CUENTAS_DEMO, type CuentaDemo } from "../src/features/auth/demo";
 import { VERSION_POLITICA } from "../src/features/privacidad/politica";
 
-if (process.env.NODE_ENV === "production") throw new Error("El seed no corre en producción");
+// En producción solo para la demostración pública (KORA_DEMO=1): datos ficticios en un esquema propio.
+if (process.env.NODE_ENV === "production" && process.env.KORA_DEMO !== "1") throw new Error("El seed no corre en producción");
 
 const schema = process.env.DB_SCHEMA || "public";
 const PASSWORD = process.env.SEED_PASSWORD || "Kora.2026";
@@ -142,7 +143,7 @@ const COLEGIOS: Colegio[] = [
 type Q = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 
 async function main() {
-  const db = new Client({ options: `-c search_path=${schema}` });
+  const db = new Client({ connectionString: process.env.DATABASE_URL || undefined, options: `-c search_path=${schema}` });
   await db.connect();
   const q: Q = async (text, params = []) => (await db.query(text, params)).rows;
   const t0 = Date.now();

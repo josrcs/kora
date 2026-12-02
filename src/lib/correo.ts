@@ -4,6 +4,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import nodemailer, { type Transporter } from "nodemailer";
 import { withTenant, type Tx } from "@/db/client";
 import { emailOutbox } from "@/db/schema";
+import { esDemo } from "@/lib/demo";
 
 /**
  * Correo saliente de Kora.
@@ -57,7 +58,8 @@ let transporte: Transporter | null | undefined;
 function smtp(): Transporter | null {
   if (transporte !== undefined) return transporte;
   const host = process.env.SMTP_HOST;
-  if (!host) return (transporte = null);
+  // En la demostración pública nunca sale un correo: las direcciones son ficticias.
+  if (!host || esDemo()) return (transporte = null);
   transporte = nodemailer.createTransport({
     host,
     port: Number(process.env.SMTP_PORT) || 587,

@@ -97,5 +97,5 @@ export const CUENTAS_DEMO: CuentaDemo[] = [
 
 /** ¿Se muestran las cuentas de prueba en la pantalla de ingreso? */
 export function mostrarCuentasDemo() {
-  return process.env.NODE_ENV !== "production" || process.env.KORA_MOSTRAR_CUENTAS_DEMO === "1";
+  return process.env.NODE_ENV !== "production" || process.env.KORA_MOSTRAR_CUENTAS_DEMO === "1" || process.env.KORA_DEMO === "1";
 }

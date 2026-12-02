@@ -15,12 +15,12 @@ const reset = process.argv.includes("--reset");
 const dir = path.join(process.cwd(), "db", "migrations");
 
 async function main() {
-  const client = new Client({ options: `-c search_path=${schema}` });
+  const client = new Client({ connectionString: process.env.DATABASE_URL || undefined, options: `-c search_path=${schema}` });
   await client.connect();
   try {
     if (reset) {
-      if (process.env.NODE_ENV === "production" || schema === "public") {
-        throw new Error("--reset solo se permite en desarrollo y con un DB_SCHEMA dedicado");
+      if ((process.env.NODE_ENV === "production" && process.env.KORA_DEMO !== "1") || schema === "public") {
+        throw new Error("--reset solo se permite en desarrollo (o en la demostración, KORA_DEMO=1) y con un DB_SCHEMA dedicado");
       }
       await client.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
       console.log(`· esquema ${schema} eliminado`);

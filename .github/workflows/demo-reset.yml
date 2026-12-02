@@ -1,0 +1,40 @@
+# Reinicia cada noche la demostración pública de Kora (datos ficticios).
+# Requiere el secreto DEMO_DATABASE_URL (conexión DIRECTA, no la del pooler) en
+# Settings › Secrets and variables › Actions. Sin el secreto, no hace nada.
+name: Reiniciar demostración
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 3:00 a. m. en Colombia (UTC-5)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reiniciar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+      DB_SCHEMA: demo
+      KORA_DEMO: "1"
+      NODE_ENV: production
+    steps:
+      - name: ¿Hay base de la demostración?
+        id: base
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "Sin DEMO_DATABASE_URL: no hay nada que reiniciar."; echo "hay=no" >> "$GITHUB_OUTPUT"; else echo "hay=si" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.base.outputs.hay == 'si'
+      - uses: actions/setup-node@v4
+        if: steps.base.outputs.hay == 'si'
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar dependencias
+        if: steps.base.outputs.hay == 'si'
+        run: npm ci --include=dev
+      - name: Borrar y volver a sembrar los colegios ficticios
+        if: steps.base.outputs.hay == 'si'
+        run: npm run demo:reset
