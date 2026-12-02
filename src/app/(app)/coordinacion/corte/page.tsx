@@ -5,7 +5,7 @@ import { IconLock } from "@/components/icons";
 import { SelectorGrupo } from "@/components/selector-grupo";
 import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { fechaCorta } from "@/lib/fechas";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { getCorte } from "@/features/corte/server/corte";
 import { GenerarCorte } from "@/features/corte/components/generar-corte";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
@@ -37,7 +37,14 @@ async function Corte({ searchParams }: Pick<PageProps<"/coordinacion/corte">, "s
   const total = data.grupos.reduce((s, g) => ({ e: s.e + g.estudiantes, b: s.b + g.conBajas, r: s.r + g.enRiesgo }), { e: 0, b: 0, r: 0 });
   const porGrado = [...new Map(data.grupos.map((g) => [g.gradoCodigo, g.grado])).entries()].map(([codigo, grado]) => {
     const gs = data.grupos.filter((g) => g.gradoCodigo === codigo);
-    return { codigo, grado, estudiantes: gs.reduce((s, g) => s + g.estudiantes, 0), conBajas: gs.reduce((s, g) => s + g.conBajas, 0), enRiesgo: gs.reduce((s, g) => s + g.enRiesgo, 0), primero: gs[0].id };
+    return {
+      codigo,
+      grado,
+      estudiantes: gs.reduce((s, g) => s + g.estudiantes, 0),
+      conBajas: gs.reduce((s, g) => s + g.conBajas, 0),
+      enRiesgo: gs.reduce((s, g) => s + g.enRiesgo, 0),
+      primero: gs[0].id,
+    };
   });
 
   return (
@@ -79,7 +86,11 @@ async function Corte({ searchParams }: Pick<PageProps<"/coordinacion/corte">, "s
         <>
           <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-sm">
             <Dato titulo="Estudiantes" valor={total.e.toLocaleString("es-CO")} />
-            <Dato titulo="Con al menos una asignatura en bajo" valor={`${total.b.toLocaleString("es-CO")} (${total.e ? Math.round((total.b / total.e) * 100) : 0} %)`} tono="warn" />
+            <Dato
+              titulo="Con al menos una asignatura en bajo"
+              valor={`${total.b.toLocaleString("es-CO")} (${total.e ? Math.round((total.b / total.e) * 100) : 0} %)`}
+              tono="warn"
+            />
             <Dato titulo="Con 3 o más asignaturas en bajo" valor={total.r.toLocaleString("es-CO")} tono="bad" />
           </dl>
 
@@ -91,7 +102,9 @@ async function Corte({ searchParams }: Pick<PageProps<"/coordinacion/corte">, "s
                   <th className="px-5 py-2 font-medium">Grado</th>
                   <th className="px-2 py-2 text-right font-medium">Estudiantes</th>
                   <th className="px-2 py-2 text-right font-medium">Con bajas</th>
-                  <th className="px-2 py-2 font-medium"><span className="sr-only">Proporción</span></th>
+                  <th className="px-2 py-2 font-medium">
+                    <span className="sr-only">Proporción</span>
+                  </th>
                   <th className="px-5 py-2 text-right font-medium">3+ en bajo</th>
                 </tr>
               </thead>

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { FormVerificar, MarcoVerificacion, ResultadoVerificacion, VolverIngreso } from "@/features/certificados/verificacion";
+import { FormVerificar, MarcoVerificacion, ResultadoVerificacion, VolverIngreso } from "@/features/certificados/components/verificacion";
 
 export const metadata: Metadata = { title: "Verificar certificado", robots: { index: false } };
 

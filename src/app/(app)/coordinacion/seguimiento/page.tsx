@@ -4,7 +4,7 @@ import Link from "next/link";
 import { IconLock } from "@/components/icons";
 import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { diasEntre, fechaCorta, hoyISO, porcentajeAvance, relativoDias } from "@/lib/fechas";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { getSeguimiento, type AvanceDocente } from "@/features/periodos/server/seguimiento";
 import { BarraAvance } from "@/features/periodos/components/barra-avance";
 import { EstadoChip } from "@/features/periodos/components/estado-chip";
@@ -71,7 +71,11 @@ async function Seguimiento({ searchParams }: Pick<PageProps<"/coordinacion/segui
       </div>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-4">
-        <Dato titulo="Digitado" valor={`${porcentajeAvance(total.con, total.est)} %`} detalle={`${total.con.toLocaleString("es-CO")} de ${total.est.toLocaleString("es-CO")} calificaciones`} />
+        <Dato
+          titulo="Digitado"
+          valor={`${porcentajeAvance(total.con, total.est)} %`}
+          detalle={`${total.con.toLocaleString("es-CO")} de ${total.est.toLocaleString("es-CO")} calificaciones`}
+        />
         <Dato titulo="Docentes al día" valor={`${alDia} de ${docentes.length}`} />
         <Dato titulo="Con pendientes" valor={String(conPendientes.length)} tono={conPendientes.length ? "warn" : undefined} />
         <Dato titulo="Sin empezar" valor={String(sinEmpezar)} tono={sinEmpezar ? "bad" : undefined} />
@@ -139,11 +143,21 @@ function TarjetaDocente({ docente: d, periodoId, todas }: { docente: AvanceDocen
         <caption className="sr-only">Asignaciones de {d.docente}</caption>
         <thead className="text-xs text-muted">
           <tr>
-            <th scope="col" className="px-4 py-1.5 font-medium">Grupo</th>
-            <th scope="col" className="px-2 py-1.5 font-medium">Asignatura</th>
-            <th scope="col" className="px-2 py-1.5 text-right font-medium">Digitadas</th>
-            <th scope="col" className="hidden px-2 py-1.5 font-medium sm:table-cell">Estado</th>
-            <th scope="col" className="px-4 py-1.5"><span className="sr-only">Planilla</span></th>
+            <th scope="col" className="px-4 py-1.5 font-medium">
+              Grupo
+            </th>
+            <th scope="col" className="px-2 py-1.5 font-medium">
+              Asignatura
+            </th>
+            <th scope="col" className="px-2 py-1.5 text-right font-medium">
+              Digitadas
+            </th>
+            <th scope="col" className="hidden px-2 py-1.5 font-medium sm:table-cell">
+              Estado
+            </th>
+            <th scope="col" className="px-4 py-1.5">
+              <span className="sr-only">Planilla</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -159,10 +173,7 @@ function TarjetaDocente({ docente: d, periodoId, todas }: { docente: AvanceDocen
                 <EstadoChip estado={a.estado} />
               </td>
               <td className="px-4 py-1.5 text-right">
-                <Link
-                  href={`/docente/planilla?asignacion=${a.assignmentId}&periodo=${periodoId}`}
-                  className="text-xs font-medium text-brand hover:underline"
-                >
+                <Link href={`/docente/planilla?asignacion=${a.assignmentId}&periodo=${periodoId}`} className="text-xs font-medium text-brand hover:underline">
                   Ver planilla
                 </Link>
               </td>
@@ -170,7 +181,11 @@ function TarjetaDocente({ docente: d, periodoId, todas }: { docente: AvanceDocen
           ))}
         </tbody>
       </table>
-      {ocultas > 0 && <p className="border-t border-line px-4 py-1.5 text-xs text-muted">{ocultas} curso{ocultas === 1 ? "" : "s"} más al día.</p>}
+      {ocultas > 0 && (
+        <p className="border-t border-line px-4 py-1.5 text-xs text-muted">
+          {ocultas} curso{ocultas === 1 ? "" : "s"} más al día.
+        </p>
+      )}
     </section>
   );
 }

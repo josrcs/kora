@@ -60,7 +60,13 @@ export async function guardarPlan(_prev: EstadoPlanForm, formData: FormData): Pr
       const [existente] = await tx
         .select({ id: improvementPlans.id })
         .from(improvementPlans)
-        .where(and(eq(improvementPlans.enrollmentId, d.enrollmentId), eq(improvementPlans.teacherAssignmentId, d.assignmentId), eq(improvementPlans.periodId, d.periodId)));
+        .where(
+          and(
+            eq(improvementPlans.enrollmentId, d.enrollmentId),
+            eq(improvementPlans.teacherAssignmentId, d.assignmentId),
+            eq(improvementPlans.periodId, d.periodId),
+          ),
+        );
       if (existente) {
         await tx
           .update(improvementPlans)
@@ -79,7 +85,12 @@ export async function guardarPlan(_prev: EstadoPlanForm, formData: FormData): Pr
         updatedBy: session.userId,
       });
       const avisos = await notificarPlan(tx, session.institutionId, m.studentId, d.fechaEntrega);
-      return { ok: true, error: null, nuevo: true, mensaje: avisos ? "Plan asignado. Se avisó al acudiente por correo." : "Plan asignado. El estudiante y su acudiente lo ven en el portal." };
+      return {
+        ok: true,
+        error: null,
+        nuevo: true,
+        mensaje: avisos ? "Plan asignado. Se avisó al acudiente por correo." : "Plan asignado. El estudiante y su acudiente lo ven en el portal.",
+      };
     });
     if (r.ok) {
       if (r.nuevo) programarEnvio(session.institutionId);

@@ -33,8 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full text-[13px] leading-5">
         {esDemo() && (
           <p role="note" className="bg-navy px-4 py-1.5 text-center text-[11px] leading-4 text-blue-100">
-            <span className="font-semibold text-white">Demostración de Kora.</span> Colegios, personas y notas son ficticios; los cambios se borran cada
-            noche.
+            <span className="font-semibold text-white">Demostración de Kora.</span> Colegios, personas y notas son ficticios; los cambios se borran cada noche.
           </p>
         )}
         {children}

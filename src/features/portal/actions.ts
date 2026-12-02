@@ -52,11 +52,7 @@ export async function firmarAnotacion(_prev: EstadoAccion, formData: FormData): 
 
 const descargosSchema = z.object({
   anotacionId: id,
-  descargos: z
-    .string()
-    .trim()
-    .min(20, "Escriba sus descargos con al menos 20 caracteres.")
-    .max(4000, "Máximo 4000 caracteres."),
+  descargos: z.string().trim().min(20, "Escriba sus descargos con al menos 20 caracteres.").max(4000, "Máximo 4000 caracteres."),
 });
 
 /** El estudiante presenta su versión de los hechos (una sola vez, no se edita después). */

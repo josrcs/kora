@@ -6,8 +6,9 @@ import { academicYears, enrollments, gradeLevels, groups, institutions, studentG
 import type { Session } from "@/lib/auth/session";
 import type { Hoja } from "@/lib/xlsx";
 import { getConsolidado } from "@/features/consolidado/server";
-import { formatNota, reprueba } from "@/lib/grading/calc";
+import { formatNota, reprueba } from "@/lib/notas/calc";
 import { dividirEnDos, mayusculasSimat } from "./nombres";
+import { JORNADA_LABEL, type Jornada } from "@/lib/etiquetas";
 
 type FilaMatricula = {
   tipoDocumento: string;
@@ -19,7 +20,7 @@ type FilaMatricula = {
   gradoCodigo: number;
   grado: string;
   grupo: string;
-  jornada: string;
+  jornada: Jornada;
   estado: "ACTIVA" | "RETIRADA" | "TRASLADADA";
   fechaMatricula: string;
   fechaRetiro: string | null;
@@ -31,7 +32,6 @@ type FilaMatricula = {
   acudienteEmail: string | null;
 };
 
-const JORNADA: Record<string, string> = { MANANA: "MAÑANA", TARDE: "TARDE", NOCHE: "NOCHE", UNICA: "ÚNICA", FIN_DE_SEMANA: "FIN DE SEMANA" };
 const ESTADO: Record<string, string> = { ACTIVA: "Activa", RETIRADA: "Retirada", TRASLADADA: "Trasladada" };
 
 async function matriculasDelAnio(session: Session) {
@@ -108,7 +108,7 @@ export async function hojasMatriculas(session: Session): Promise<{ anio: number;
         filas: d.filas.map((f) => [
           f.grado,
           f.grupo,
-          JORNADA[f.jornada] ?? f.jornada,
+          mayusculasSimat(JORNADA_LABEL[f.jornada] ?? f.jornada),
           f.tipoDocumento,
           f.documento,
           f.apellidos,
@@ -177,7 +177,7 @@ export async function filasSimat(session: Session) {
       mayusculasSimat(n2),
       f.gradoCodigo,
       f.grupo,
-      JORNADA[f.jornada] ?? f.jornada,
+      mayusculasSimat(JORNADA_LABEL[f.jornada] ?? f.jornada),
       NOVEDAD[f.estado],
       f.fechaMatricula,
       f.fechaRetiro ?? "",
@@ -233,18 +233,4 @@ export async function hojasConsolidado(session: Session, periodId: string | unde
     filas: base.asignaturas.map((a) => [a.abreviatura, a.nombre, a.docente]),
   });
   return { anio: base.anio, periodo: base.periodo.nombre, hojas };
-}
-
-/** Grupos del año activo (para elegir qué consolidar). */
-export async function gruposActivos(session: Session) {
-  return withTenant(session, async (tx) => {
-    const rows = await tx
-      .select({ id: groups.id, codigo: groups.codigo, gradoCodigo: gradeLevels.codigo })
-      .from(groups)
-      .innerJoin(gradeLevels, eq(gradeLevels.id, groups.gradeLevelId))
-      .innerJoin(academicYears, and(eq(academicYears.id, groups.academicYearId), eq(academicYears.activo, true)))
-      .where(eq(groups.institutionId, session.institutionId))
-      .orderBy(asc(gradeLevels.codigo), asc(groups.codigo));
-    return rows;
-  });
 }

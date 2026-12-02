@@ -66,11 +66,7 @@ export const cerrarSchema = z.object({
 
 export const reabrirSchema = z.object({
   periodId: z.uuid(),
-  motivo: z
-    .string()
-    .trim()
-    .min(10, "Explique el motivo con al menos 10 caracteres (queda en el historial).")
-    .max(500, "Máximo 500 caracteres."),
+  motivo: z.string().trim().min(10, "Explique el motivo con al menos 10 caracteres (queda en el historial).").max(500, "Máximo 500 caracteres."),
 });
 
 export const fechasSchema = z

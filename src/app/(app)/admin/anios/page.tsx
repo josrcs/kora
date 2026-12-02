@@ -26,8 +26,8 @@ async function Anios() {
       <div>
         <h1 className="text-base font-semibold tracking-tight">Años lectivos y periodos</h1>
         <p className="text-xs text-muted">
-          Prepare el año siguiente (periodos y grupos) y actívelo cuando empiecen las clases; la carga académica y las matrículas se hacen
-          sobre el año activo. Solo un año está activo a la vez.
+          Prepare el año siguiente (periodos y grupos) y actívelo cuando empiecen las clases; la carga académica y las matrículas se hacen sobre el año activo.
+          Solo un año está activo a la vez.
         </p>
       </div>
       <NuevoAnio sugerido={sugerido} />

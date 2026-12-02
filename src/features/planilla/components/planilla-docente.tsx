@@ -3,8 +3,8 @@
 import { memo, startTransition as iniciarTransicion, useActionState, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { IconAlert, IconLock } from "@/components/icons";
-import { calcularDefinitiva, desempenoDe, formatNota, parseFallas, parseNota, reprueba, type Escala, type ParseResult } from "@/lib/grading/calc";
-import { crearActividad, editarActividad, eliminarActividad } from "@/app/(app)/docente/planilla/actions";
+import { calcularDefinitiva, desempenoDe, formatNota, parseFallas, parseNota, reprueba, type Escala, type ParseResult } from "@/lib/notas/calc";
+import { crearActividad, editarActividad, eliminarActividad } from "@/features/planilla/actions";
 import type { ActividadPlanilla, Cambio, EstadoActividad, FilaPlanilla, OpcionAsignacion, OpcionPeriodo, PlanillaData } from "../types";
 import { DesempenoBadge } from "@/components/desempeno-badge";
 import { SaveStatus } from "./save-status";
@@ -84,7 +84,14 @@ function parsear(col: Columna, raw: string, escala: Escala, tope: number): Parse
 /* ------------------------------------------------------------------ */
 /*  Componente principal                                               */
 /* ------------------------------------------------------------------ */
-type Props = { data: PlanillaData; asignaciones: OpcionAsignacion[]; periodos: OpcionPeriodo[]; esCoordinacion: boolean; usuarioId: string; sinConexion: boolean };
+type Props = {
+  data: PlanillaData;
+  asignaciones: OpcionAsignacion[];
+  periodos: OpcionPeriodo[];
+  esCoordinacion: boolean;
+  usuarioId: string;
+  sinConexion: boolean;
+};
 
 export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, usuarioId, sinConexion }: Props) {
   const router = useRouter();
@@ -306,7 +313,11 @@ export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, 
     const texto = e.clipboardData.getData("text/plain");
     if (!/[\t\n]/.test(texto.trim())) return;
     e.preventDefault();
-    const matriz = texto.replace(/\r/g, "").replace(/\n+$/, "").split("\n").map((l) => l.split("\t"));
+    const matriz = texto
+      .replace(/\r/g, "")
+      .replace(/\n+$/, "")
+      .split("\n")
+      .map((l) => l.split("\t"));
     let pegados = 0;
     let conError = 0;
     matriz.forEach((fila, i) =>
@@ -382,8 +393,8 @@ export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, 
       <section className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-line bg-surface px-5 py-4 shadow-sm">
         {recuperando ? (
           <p className="text-[13px] text-ink">
-            <span className="font-semibold">Recuperación de {periodo.nombre}</span> · {nombreGrupo}: {resumen.recuperados} de {resumen.perdidos} estudiantes
-            con nota de recuperación · máximo {formatNota(topeRecuperacion, escala.decimales)}
+            <span className="font-semibold">Recuperación de {periodo.nombre}</span> · {nombreGrupo}: {resumen.recuperados} de {resumen.perdidos} estudiantes con
+            nota de recuperación · máximo {formatNota(topeRecuperacion, escala.decimales)}
           </p>
         ) : (
           <>
@@ -392,7 +403,14 @@ export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, 
               <span className="font-semibold">Promedio:</span> {resumen.promedio === null ? "—" : formatNota(resumen.promedio, 2)}
               {resumen.reprobados > 0 && <span className="text-bad"> · {resumen.reprobados} en bajo</span>}
             </p>
-            <div className="h-2 min-w-40 flex-1 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de la planilla">
+            <div
+              className="h-2 min-w-40 flex-1 overflow-hidden rounded-full bg-slate-100"
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Avance de la planilla"
+            >
               <div className={`h-full rounded-full ${pct === 100 ? "bg-ok" : "bg-petroleo"}`} style={{ width: `${pct}%` }} />
             </div>
           </>
@@ -423,15 +441,15 @@ export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, 
       )}
       {data.modo === "edicion" && modoDirecto && (
         <p className="rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-warn">
-          Esta planilla aún no tiene actividades. Agregue actividades con su porcentaje (quiz, taller, evaluación…) o digite la definitiva
-          directamente en la columna <strong>Def.</strong>
+          Esta planilla aún no tiene actividades. Agregue actividades con su porcentaje (quiz, taller, evaluación…) o digite la definitiva directamente en la
+          columna <strong>Def.</strong>
         </p>
       )}
       {recuperando && (
         <p className="rounded-xl border border-petroleo/30 bg-petroleo-soft px-4 py-3 text-petroleo">
           {periodo.nombre} está cerrado. Durante el periodo siguiente puede registrar la recuperación de los{" "}
-          <strong>{resumen.perdidos} estudiantes que perdieron</strong>. La nota de recuperación reemplaza a la del periodo en el boletín y no
-          puede superar <strong>{formatNota(topeRecuperacion, escala.decimales)}</strong> ni bajar la nota obtenida.
+          <strong>{resumen.perdidos} estudiantes que perdieron</strong>. La nota de recuperación reemplaza a la del periodo en el boletín y no puede superar{" "}
+          <strong>{formatNota(topeRecuperacion, escala.decimales)}</strong> ni bajar la nota obtenida.
         </p>
       )}
 
@@ -693,7 +711,10 @@ function ActividadForm({
         onClick={() => setAbierto(true)}
         className="flex items-center gap-1.5 rounded-xl bg-petroleo px-4 py-2 text-sm font-semibold text-white hover:bg-petroleo-hover"
       >
-        <span aria-hidden className="text-base leading-none">+</span> Agregar actividad / nota
+        <span aria-hidden className="text-base leading-none">
+          +
+        </span>{" "}
+        Agregar actividad / nota
       </button>
     );
   }
@@ -783,7 +804,13 @@ function ActividadEncabezado({ actividad: a, editable, antes }: { actividad: Act
       </div>
       {editable && (
         <span className="flex shrink-0 gap-0.5 text-muted">
-          <button type="button" onClick={() => setEditando(true)} className="rounded p-0.5 hover:bg-slate-100 hover:text-ink" aria-label={`Editar ${a.nombre}`} title="Editar nombre o porcentaje">
+          <button
+            type="button"
+            onClick={() => setEditando(true)}
+            className="rounded p-0.5 hover:bg-slate-100 hover:text-ink"
+            aria-label={`Editar ${a.nombre}`}
+            title="Editar nombre o porcentaje"
+          >
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
               <path d="M10.5 2.5 13.5 5.5 5.5 13.5H2.5V10.5Z" />
             </svg>
@@ -835,7 +862,22 @@ type FilaProps = {
   puedeAbrirProceso: boolean;
 };
 
-const FilaGrid = memo(function FilaGrid({ r, fila, valores, textos, errores, columnas, actividades, escala, editable, recuperando, hayCorte, fallasBloqueadas, onObservacion, puedeAbrirProceso }: FilaProps) {
+const FilaGrid = memo(function FilaGrid({
+  r,
+  fila,
+  valores,
+  textos,
+  errores,
+  columnas,
+  actividades,
+  escala,
+  editable,
+  recuperando,
+  hayCorte,
+  fallasBloqueadas,
+  onObservacion,
+  puedeAbrirProceso,
+}: FilaProps) {
   const modoDirecto = actividades.length === 0;
   const calculo = calcularDefinitiva(actividades, valores.notas, escala.decimales);
   const nota = recuperando ? fila.nota : modoDirecto ? valores.nota : calculo.nota;
@@ -870,11 +912,7 @@ const FilaGrid = memo(function FilaGrid({ r, fila, valores, textos, errores, col
         aria-invalid={error ? true : undefined}
         title={error}
         className={`celda mx-auto block h-9 rounded-lg border text-center font-mono text-sm outline-none ${esFallas ? "w-14" : "w-20"} ${
-          error
-            ? "border-bad bg-bad-soft text-bad"
-            : bajo
-              ? "border-bad-line bg-surface font-semibold text-bad"
-              : "border-line bg-surface text-ink"
+          error ? "border-bad bg-bad-soft text-bad" : bajo ? "border-bad-line bg-surface font-semibold text-bad" : "border-line bg-surface text-ink"
         } ${editable ? "focus:border-petroleo focus:ring-2 focus:ring-petroleo/20" : "cursor-default bg-canvas text-ink-soft"}`}
       />
     );
@@ -923,7 +961,9 @@ const FilaGrid = memo(function FilaGrid({ r, fila, valores, textos, errores, col
           {!modoDirecto && (
             <td className="border-b border-line text-center">
               {nota !== null ? (
-                <span className={`font-mono text-base font-semibold tabular-nums ${enBajo ? "text-bad" : "text-ink"}`}>{formatNota(nota, escala.decimales)}</span>
+                <span className={`font-mono text-base font-semibold tabular-nums ${enBajo ? "text-bad" : "text-ink"}`}>
+                  {formatNota(nota, escala.decimales)}
+                </span>
               ) : calculo.parcial !== null ? (
                 <span className="font-mono text-muted italic tabular-nums" title={`Parcial: faltan ${calculo.faltantes} de ${actividades.length} actividades`}>
                   {formatNota(calculo.parcial, escala.decimales)}
@@ -979,5 +1019,7 @@ function Th({ className = "", ...props }: React.ThHTMLAttributes<HTMLTableCellEl
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="mx-0.5 inline-block rounded-sm border border-line-strong bg-surface px-1 font-mono text-[10px] leading-4 text-ink-soft">{children}</kbd>;
+  return (
+    <kbd className="mx-0.5 inline-block rounded-sm border border-line-strong bg-surface px-1 font-mono text-[10px] leading-4 text-ink-soft">{children}</kbd>
+  );
 }

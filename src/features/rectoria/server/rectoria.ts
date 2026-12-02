@@ -3,8 +3,8 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { withTenant } from "@/db/client";
 import { enrollments, gradeLevels, grades, groups, periods, teacherAssignments, users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { calcularDefinitiva, redondear, reprueba } from "@/lib/grading/calc";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { calcularDefinitiva, redondear, reprueba } from "@/lib/notas/calc";
+import { leerEscala } from "@/lib/notas/escala";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
 
 export type CursoRectoria = {
@@ -108,7 +108,15 @@ export async function getRectoria(session: Session): Promise<Rectoria | null> {
         gradoCodigo: c.gradoCodigo,
         director: c.directorNombres ? `${c.directorNombres} ${c.directorApellidos}` : null,
         estudiantes: c.estudiantes,
-        porPeriodo: Object.fromEntries(pers.map((p) => [p.id, promedio(delCurso.filter((n) => n.periodId === p.id).map((n) => n.nota), escala.decimales)])),
+        porPeriodo: Object.fromEntries(
+          pers.map((p) => [
+            p.id,
+            promedio(
+              delCurso.filter((n) => n.periodId === p.id).map((n) => n.nota),
+              escala.decimales,
+            ),
+          ]),
+        ),
         acumulado: promedio(
           acumulados.filter((a) => a.groupId === c.id && a.valor !== null).map((a) => a.valor!),
           escala.decimales,
@@ -130,13 +138,27 @@ export async function getRectoria(session: Session): Promise<Rectoria | null> {
         return {
           codigo,
           nombre,
-          acumulado: promedio(acumulados.filter((a) => ids.has(a.groupId) && a.valor !== null).map((a) => a.valor!), escala.decimales),
+          acumulado: promedio(
+            acumulados.filter((a) => ids.has(a.groupId) && a.valor !== null).map((a) => a.valor!),
+            escala.decimales,
+          ),
           estudiantes: resultado.filter((c) => ids.has(c.id)).reduce((s, c) => s + c.estudiantes, 0),
         };
       }),
       institucion: {
-        porPeriodo: Object.fromEntries(pers.map((p) => [p.id, promedio(conNota.filter((n) => n.periodId === p.id).map((n) => n.nota), escala.decimales)])),
-        acumulado: promedio(acumulados.filter((a) => a.valor !== null).map((a) => a.valor!), escala.decimales),
+        porPeriodo: Object.fromEntries(
+          pers.map((p) => [
+            p.id,
+            promedio(
+              conNota.filter((n) => n.periodId === p.id).map((n) => n.nota),
+              escala.decimales,
+            ),
+          ]),
+        ),
+        acumulado: promedio(
+          acumulados.filter((a) => a.valor !== null).map((a) => a.valor!),
+          escala.decimales,
+        ),
         estudiantes: resultado.reduce((s, c) => s + c.estudiantes, 0),
         enRiesgo: riesgo.size,
         procesosAbiertos: resultado.reduce((s, c) => s + c.procesosAbiertos, 0),

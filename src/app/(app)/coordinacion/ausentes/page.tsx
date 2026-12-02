@@ -34,7 +34,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/ausente
   const data = await getReporteAusentes(session, f.fecha, f.alcance, f.umbral);
   if (!data) return <SinAnioActivo />;
   const hoy = hoyISO();
-  const href = (c: Partial<typeof f>) => `/coordinacion/ausentes?${new URLSearchParams({ fecha: c.fecha ?? f.fecha, alcance: c.alcance ?? f.alcance, umbral: String(c.umbral ?? f.umbral) })}`;
+  const href = (c: Partial<typeof f>) =>
+    `/coordinacion/ausentes?${new URLSearchParams({ fecha: c.fecha ?? f.fecha, alcance: c.alcance ?? f.alcance, umbral: String(c.umbral ?? f.umbral) })}`;
   const sinExcusa = data.ausentes.filter((a) => a.horasAusente > 0);
   // Con una sola clase registrada no se puede decir que faltó "todo el día".
   const todoElDia = sinExcusa.filter((a) => a.clasesRegistradas >= 2 && a.clasesAusente === a.clasesRegistradas && a.horasExcusa === 0);
@@ -49,24 +50,42 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/ausente
             {diaSemana(f.fecha)}
           </h1>
           <p className="mt-1 text-xs text-muted">
-            {data.cobertura.cursosConLista} de {data.cobertura.cursos} cursos pasaron lista ({data.cobertura.clases} clases). Los cursos que no han pasado lista no aparecen.
+            {data.cobertura.cursosConLista} de {data.cobertura.cursos} cursos pasaron lista ({data.cobertura.clases} clases). Los cursos que no han pasado lista
+            no aparecen.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={href({ fecha: moverDia(f.fecha, -1) })} className="btn-kora rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo" aria-label="Día anterior">
+          <Link
+            href={href({ fecha: moverDia(f.fecha, -1) })}
+            className="btn-kora rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo"
+            aria-label="Día anterior"
+          >
             ←
           </Link>
           <form action="/coordinacion/ausentes" className="flex items-center gap-2">
             <input type="hidden" name="alcance" value={f.alcance} />
             <input type="hidden" name="umbral" value={f.umbral} />
-            <label className="sr-only" htmlFor="fecha">Fecha</label>
-            <input id="fecha" type="date" name="fecha" defaultValue={f.fecha} max={hoy} className="h-8 rounded-lg border border-line-strong bg-surface px-2 text-sm" />
+            <label className="sr-only" htmlFor="fecha">
+              Fecha
+            </label>
+            <input
+              id="fecha"
+              type="date"
+              name="fecha"
+              defaultValue={f.fecha}
+              max={hoy}
+              className="h-8 rounded-lg border border-line-strong bg-surface px-2 text-sm"
+            />
             <button type="submit" className="btn-kora h-8 rounded-lg bg-petroleo px-3 text-xs font-semibold text-white hover:bg-petroleo-hover">
               Ver
             </button>
           </form>
           {f.fecha < hoy && (
-            <Link href={href({ fecha: moverDia(f.fecha, 1) })} className="btn-kora rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo" aria-label="Día siguiente">
+            <Link
+              href={href({ fecha: moverDia(f.fecha, 1) })}
+              className="btn-kora rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo"
+              aria-label="Día siguiente"
+            >
               →
             </Link>
           )}
@@ -75,7 +94,10 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/ausente
               Hoy
             </Link>
           )}
-          <a href={`/coordinacion/ausentes/excel?${new URLSearchParams({ fecha: f.fecha, alcance: f.alcance, umbral: String(f.umbral) })}`} className="btn-kora rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo">
+          <a
+            href={`/coordinacion/ausentes/excel?${new URLSearchParams({ fecha: f.fecha, alcance: f.alcance, umbral: String(f.umbral) })}`}
+            className="btn-kora rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo"
+          >
             Descargar Excel
           </a>
         </div>
@@ -120,13 +142,18 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/ausente
                   </td>
                   <td className="px-2 py-2 whitespace-nowrap">{a.grupo}</td>
                   <td className="px-2 py-2">
-                    <p className={`text-xs font-semibold ${a.horasAusente === 0 ? "text-ink-soft" : a.clasesAusente === a.clasesRegistradas ? "text-bad" : "text-warn"}`}>
+                    <p
+                      className={`text-xs font-semibold ${a.horasAusente === 0 ? "text-ink-soft" : a.clasesAusente === a.clasesRegistradas ? "text-bad" : "text-warn"}`}
+                    >
                       {a.clasesAusente} de {a.clasesRegistradas} clase{a.clasesRegistradas === 1 ? "" : "s"}
                       {a.horasAusente === 0 && " · con excusa"}
                     </p>
                     <p className="mt-0.5 flex flex-wrap gap-1">
                       {a.asignaturas.map((s) => (
-                        <span key={s.nombre} className={`rounded-md border px-1.5 py-px text-[11px] ${s.estado === "EXCUSA" ? "border-line bg-canvas text-muted" : "border-bad-line bg-bad-soft text-bad"}`}>
+                        <span
+                          key={s.nombre}
+                          className={`rounded-md border px-1.5 py-px text-[11px] ${s.estado === "EXCUSA" ? "border-line bg-canvas text-muted" : "border-bad-line bg-bad-soft text-bad"}`}
+                        >
                           {s.nombre}
                           {s.estado === "EXCUSA" && " (excusa)"}
                         </span>
@@ -148,7 +175,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/ausente
           <div>
             <h2 className="font-semibold tracking-tight">Acumulan fallas sin excusa</h2>
             <p className="text-xs text-muted">
-              {data.rango.nombre}: {fechaCorta(data.rango.desde, true)} a {fechaCorta(data.rango.hasta, true)}. Porcentaje sobre las horas de clase registradas de cada estudiante.
+              {data.rango.nombre}: {fechaCorta(data.rango.desde, true)} a {fechaCorta(data.rango.hasta, true)}. Porcentaje sobre las horas de clase registradas
+              de cada estudiante.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -209,7 +237,10 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/ausente
                       {a.porcentaje.toLocaleString("es-CO")} % · {a.diasAusente} día{a.diasAusente === 1 ? "" : "s"}
                     </p>
                     <div className="mt-1 h-1.5 rounded-full bg-slate-100" aria-hidden>
-                      <div className={`h-1.5 rounded-r-full ${a.porcentaje >= 25 ? "bg-bad" : "bg-warn"}`} style={{ width: `${Math.min(100, a.porcentaje)}%` }} />
+                      <div
+                        className={`h-1.5 rounded-r-full ${a.porcentaje >= 25 ? "bg-bad" : "bg-warn"}`}
+                        style={{ width: `${Math.min(100, a.porcentaje)}%` }}
+                      />
                     </div>
                   </td>
                   <td className="px-2 py-2 whitespace-nowrap">{a.ultimaFalla ? fechaCorta(a.ultimaFalla) : "—"}</td>
@@ -252,7 +283,9 @@ function Dato({ titulo, valor, tono }: { titulo: string; valor: number; tono?: "
   return (
     <div className="bg-surface px-5 py-4">
       <dt className="text-xs text-muted">{titulo}</dt>
-      <dd className={`mt-1 text-2xl font-semibold tabular-nums ${tono === "bad" ? "text-bad" : tono === "warn" ? "text-warn" : "text-ink"}`}>{valor.toLocaleString("es-CO")}</dd>
+      <dd className={`mt-1 text-2xl font-semibold tabular-nums ${tono === "bad" ? "text-bad" : tono === "warn" ? "text-warn" : "text-ink"}`}>
+        {valor.toLocaleString("es-CO")}
+      </dd>
     </div>
   );
 }

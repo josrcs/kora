@@ -5,7 +5,7 @@ import { IconLock } from "@/components/icons";
 import { fechaCorta } from "@/lib/fechas";
 import { activarAnio, crearAnio, crearPeriodo, editarPeriodo, eliminarAnio, eliminarPeriodo } from "../actions/anios";
 import type { AnioAdmin, PeriodoAdmin } from "../server/anios";
-import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion, btnTexto } from "./ui";
+import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion, btnTexto } from "@/components/formularios";
 
 export function NuevoAnio({ sugerido }: { sugerido: number }) {
   return (
@@ -99,11 +99,21 @@ export function TarjetaAnio({ anio: a }: { anio: AnioAdmin }) {
           <caption className="sr-only">Periodos del año {a.anio}</caption>
           <thead className="text-xs text-muted">
             <tr>
-              <th scope="col" className="px-4 py-1.5 font-medium">Periodo</th>
-              <th scope="col" className="px-2 py-1.5 text-right font-medium">%</th>
-              <th scope="col" className="px-2 py-1.5 font-medium">Fechas</th>
-              <th scope="col" className="px-2 py-1.5 font-medium">Plazo de notas</th>
-              <th scope="col" className="px-4 py-1.5"><span className="sr-only">Acciones</span></th>
+              <th scope="col" className="px-4 py-1.5 font-medium">
+                Periodo
+              </th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">
+                %
+              </th>
+              <th scope="col" className="px-2 py-1.5 font-medium">
+                Fechas
+              </th>
+              <th scope="col" className="px-2 py-1.5 font-medium">
+                Plazo de notas
+              </th>
+              <th scope="col" className="px-4 py-1.5">
+                <span className="sr-only">Acciones</span>
+              </th>
             </tr>
           </thead>
           <tbody>

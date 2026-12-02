@@ -146,7 +146,11 @@ export async function getReporteAusentes(session: Session, fecha: string, alcanc
     const rango =
       alcance === "periodo" && periodo
         ? periodo
-        : { nombre: `Año ${anio.anio}`, desde: pers[0]?.desde ?? anio.fechaInicio ?? `${anio.anio}-01-01`, hasta: pers.at(-1)?.hasta ?? anio.fechaFin ?? `${anio.anio}-12-31` };
+        : {
+            nombre: `Año ${anio.anio}`,
+            desde: pers[0]?.desde ?? anio.fechaInicio ?? `${anio.anio}-01-01`,
+            hasta: pers.at(-1)?.hasta ?? anio.fechaFin ?? `${anio.anio}-12-31`,
+          };
 
     const { rows: acum } = await tx.execute<{
       enrollment_id: string;

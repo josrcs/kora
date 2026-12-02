@@ -4,9 +4,9 @@ import Link from "next/link";
 import { IconAlert, IconLock } from "@/components/icons";
 import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { diasEntre, fechaCorta, hoyISO, porcentajeAvance, relativoDias } from "@/lib/fechas";
-import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/grading/calc";
-import { getDashboard, UMBRAL_RIESGO, type Dashboard } from "@/features/dashboard/server/dashboard";
-import { DistribucionGrupos, LeyendaDesempeno, ReprobacionAsignaturas } from "@/features/dashboard/components/graficos";
+import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/notas/calc";
+import { getDashboard, UMBRAL_RIESGO, type Dashboard } from "@/features/tablero/server/tablero";
+import { DistribucionGrupos, LeyendaDesempeno, ReprobacionAsignaturas } from "@/features/tablero/components/graficos";
 import { BarraAvance } from "@/features/periodos/components/barra-avance";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
 
@@ -37,9 +37,7 @@ async function Resumen({ searchParams }: Pick<PageProps<"/coordinacion">, "searc
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-semibold tracking-tight">Resultados académicos · {periodo.nombre}</h1>
-          {!periodo.cerrado && (
-            <p className="text-xs text-warn">Periodo abierto: las cifras son parciales y cambian mientras los docentes digitan.</p>
-          )}
+          {!periodo.cerrado && <p className="text-xs text-warn">Periodo abierto: las cifras son parciales y cambian mientras los docentes digitan.</p>}
         </div>
         <nav aria-label="Periodo analizado" className="flex h-8 rounded-sm border border-line-strong bg-surface">
           {data.periodos.map((p, i) => (
@@ -87,11 +85,7 @@ async function Resumen({ searchParams }: Pick<PageProps<"/coordinacion">, "searc
             >
               <DistribucionGrupos grupos={data.grupos} decimales={data.decimales} />
             </Panel>
-            <Panel
-              titulo="Reprobación por asignatura"
-              subtitulo="Porcentaje de notas en desempeño bajo"
-              tabla={<TablaAsignaturas data={data} />}
-            >
+            <Panel titulo="Reprobación por asignatura" subtitulo="Porcentaje de notas en desempeño bajo" tabla={<TablaAsignaturas data={data} />}>
               <ReprobacionAsignaturas asignaturas={data.asignaturas} />
             </Panel>
           </div>
@@ -132,7 +126,10 @@ function TarjetaEnCurso({ enCurso: e, hoy }: { enCurso: NonNullable<Dashboard["e
         </p>
       </div>
       <div className="flex gap-2">
-        <Link href={`/coordinacion/seguimiento?periodo=${e.id}`} className="flex h-8 items-center rounded-sm border border-line-strong px-3 font-medium text-ink-soft hover:bg-slate-50">
+        <Link
+          href={`/coordinacion/seguimiento?periodo=${e.id}`}
+          className="flex h-8 items-center rounded-sm border border-line-strong px-3 font-medium text-ink-soft hover:bg-slate-50"
+        >
           Ver pendientes
         </Link>
         <Link href="/coordinacion/periodos" className="flex h-8 items-center rounded-sm bg-brand px-3 font-medium text-white hover:bg-brand-hover">
@@ -197,7 +194,9 @@ function TablaGrupos({ data }: { data: Dashboard }) {
         <tr>
           <th className={th}>Grupo</th>
           {NIVELES.map((n) => (
-            <th key={n} className={th}>{DESEMPENO_LABEL[n]}</th>
+            <th key={n} className={th}>
+              {DESEMPENO_LABEL[n]}
+            </th>
           ))}
           <th className={th}>Notas</th>
           <th className={th}>Promedio</th>
@@ -254,8 +253,8 @@ function Riesgo({ data }: { data: Dashboard }) {
           Estudiantes con {UMBRAL_RIESGO} o más asignaturas en desempeño bajo
         </h2>
         <p className="text-xs text-muted">
-          Según el acumulado del año hasta {data.periodo.nombre.toLowerCase()} (mismo cálculo del boletín). Candidatos a plan de
-          mejoramiento y citación de acudientes.
+          Según el acumulado del año hasta {data.periodo.nombre.toLowerCase()} (mismo cálculo del boletín). Candidatos a plan de mejoramiento y citación de
+          acudientes.
         </p>
       </div>
       {data.riesgo.length === 0 ? (
@@ -265,10 +264,18 @@ function Riesgo({ data }: { data: Dashboard }) {
           <table className="w-full text-left">
             <thead className="text-xs text-muted">
               <tr>
-                <th scope="col" className="px-4 py-1.5 font-medium">Estudiante</th>
-                <th scope="col" className="px-2 py-1.5 font-medium">Grupo</th>
-                <th scope="col" className="px-2 py-1.5 text-right font-medium">En bajo</th>
-                <th scope="col" className="px-4 py-1.5 font-medium">Asignaturas</th>
+                <th scope="col" className="px-4 py-1.5 font-medium">
+                  Estudiante
+                </th>
+                <th scope="col" className="px-2 py-1.5 font-medium">
+                  Grupo
+                </th>
+                <th scope="col" className="px-2 py-1.5 text-right font-medium">
+                  En bajo
+                </th>
+                <th scope="col" className="px-4 py-1.5 font-medium">
+                  Asignaturas
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -285,7 +292,10 @@ function Riesgo({ data }: { data: Dashboard }) {
           {data.riesgo.length > 50 && (
             <p className="border-t border-line px-4 py-2 text-xs text-muted">
               Se muestran los 50 casos más críticos de {data.riesgo.length}. El detalle por grado y salón está en{" "}
-              <Link href="/coordinacion/corte" className="font-medium text-brand hover:underline">Corte preventivo</Link>.
+              <Link href="/coordinacion/corte" className="font-medium text-brand hover:underline">
+                Corte preventivo
+              </Link>
+              .
             </p>
           )}
         </div>

@@ -10,7 +10,7 @@ import { enlaceVigente, hashToken, institucionActiva } from "./server";
 import { hashPassword, problemaPassword } from "@/lib/auth/password";
 import { ipCliente } from "@/lib/http";
 import { appUrl, encolarCorreos, programarEnvio } from "@/lib/correo";
-import { normalizarDocumento } from "@/features/auth/server/login";
+import { normalizarDocumento } from "@/features/ingreso/server/login";
 
 export type EstadoRecuperacion = { ok: boolean; error: string | null };
 
@@ -19,8 +19,6 @@ const MAX_POR_CUENTA_HORA = 3;
 const MAX_POR_IP_HORA = 10;
 /** Siempre la misma respuesta, exista o no la cuenta: no revela quién tiene cuenta ni su correo. */
 const RESPUESTA = { ok: true, error: null } as const;
-
-
 
 const solicitudSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]{1,60}$/, "Seleccione su institución."),
@@ -81,7 +79,6 @@ export async function solicitarRecuperacion(_prev: EstadoRecuperacion, formData:
   if (enviar) programarEnvio(inst.id);
   return RESPUESTA;
 }
-
 
 const nuevaSchema = z.object({
   c: z.string().max(60),

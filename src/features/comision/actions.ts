@@ -8,9 +8,9 @@ import { errorPostgres } from "@/db/errors";
 import { enrollments, groups, institutions, periods, promotionActs, promotionDecisions } from "@/db/schema";
 import { ROLES_COORDINACION, sessionParaAccion, type Session } from "@/lib/auth/session";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { leerEscala } from "@/lib/notas/escala";
 import { resultadosAnuales } from "./server";
-import { DECISIONES, sugerirDecision } from "./tipos";
+import { DECISIONES, sugerirDecision } from "./types";
 
 export type EstadoComision = { ok: boolean; error: string | null; mensaje?: string };
 const SIN_PERMISO: EstadoComision = { ok: false, error: "Solo coordinación registra las decisiones de la comisión." };
@@ -79,7 +79,13 @@ export async function guardarDecision(input: z.input<typeof decisionSchema>): Pr
         })
         .onConflictDoUpdate({
           target: promotionDecisions.enrollmentId,
-          set: { decision: p.data.decision, promedio: r.promedio, perdidas: r.perdidas.length, observacion: p.data.observacion || null, decididaPor: session.userId },
+          set: {
+            decision: p.data.decision,
+            promedio: r.promedio,
+            perdidas: r.perdidas.length,
+            observacion: p.data.observacion || null,
+            decididaPor: session.userId,
+          },
         });
     });
     refresh();
@@ -129,7 +135,11 @@ export async function aplicarSugerencias(gradeLevelId: string): Promise<EstadoCo
       return pendientes.length;
     });
     refresh();
-    return { ok: true, error: null, mensaje: n ? `Se registraron ${n} decisiones según la sugerencia. Revise y ajuste los casos especiales.` : "Todos los estudiantes ya tenían decisión." };
+    return {
+      ok: true,
+      error: null,
+      mensaje: n ? `Se registraron ${n} decisiones según la sugerencia. Revise y ajuste los casos especiales.` : "Todos los estudiantes ya tenían decisión.",
+    };
   } catch (err) {
     return fallo(err, "aplicar sugerencias");
   }

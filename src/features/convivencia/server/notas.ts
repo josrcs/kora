@@ -4,8 +4,8 @@ import { withTenant, type Tx } from "@/db/client";
 import { convivenciaGrades, enrollments, gradeLevels, groups, periods, users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
-import { leerEscala } from "@/lib/grading/escala.server";
-import { desempenoDe, type DesempenoCodigo, type Escala } from "@/lib/grading/calc";
+import { leerEscala } from "@/lib/notas/escala";
+import { desempenoDe, type DesempenoCodigo, type Escala } from "@/lib/notas/calc";
 import { periodoPorDefecto } from "@/features/planilla/server/queries";
 
 export type GrupoNotaConvivencia = { id: string; codigo: string; grado: string; gradoCodigo: number; director: string | null };
@@ -79,7 +79,15 @@ export async function getPlanillaConvivencia(session: Session, groupId?: string,
         ? await tx
             .select({ enrollmentId: convivenciaGrades.enrollmentId, nota: convivenciaGrades.nota, observacion: convivenciaGrades.observacion })
             .from(convivenciaGrades)
-            .where(and(eq(convivenciaGrades.periodId, periodo.id), inArray(convivenciaGrades.enrollmentId, mats.map((m) => m.enrollmentId))))
+            .where(
+              and(
+                eq(convivenciaGrades.periodId, periodo.id),
+                inArray(
+                  convivenciaGrades.enrollmentId,
+                  mats.map((m) => m.enrollmentId),
+                ),
+              ),
+            )
         : [];
       const porMatricula = new Map(notas.map((n) => [n.enrollmentId, n]));
       filas = mats.map((m) => ({

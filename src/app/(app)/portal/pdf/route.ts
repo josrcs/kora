@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { getBoletin } from "@/features/portal/server/consultas";
 import { renderBoletinPdf } from "@/features/portal/pdf/boletin-pdf";
-import { logoPdf } from "@/features/documentos/logo-pdf";
+import { logoPdf } from "@/features/documentos/imagenes-pdf";
+import { nombreArchivo } from "@/lib/texto";
 
 /**
  * GET /portal/pdf?estudiante=<uuid>&periodo=<uuid>
@@ -17,7 +18,10 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const estudiante = z.uuid().safeParse(params.get("estudiante") ?? (session.rol === "STUDENT" ? session.userId : ""));
-  const periodo = z.uuid().optional().safeParse(params.get("periodo") ?? undefined);
+  const periodo = z
+    .uuid()
+    .optional()
+    .safeParse(params.get("periodo") ?? undefined);
   if (!estudiante.success || !periodo.success) return new Response("Parámetros inválidos", { status: 400 });
 
   const res = await getBoletin(session, estudiante.data, periodo.data);
@@ -26,11 +30,7 @@ export async function GET(request: NextRequest) {
 
   const pdf = await renderBoletinPdf(res.data, await logoPdf(session, res.data.logoPropio));
   const { estudiante: e, periodo: p, anio } = res.data;
-  const archivo = `boletin-${anio}-P${p.numero}-${e.nombre}`
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^A-Za-z0-9]+/g, "-")
-    .toLowerCase();
+  const archivo = nombreArchivo(`boletin-${anio}-P${p.numero}-${e.nombre}`);
 
   return new Response(new Uint8Array(pdf), {
     headers: {

@@ -1,0 +1,11 @@
+# Generados y dependencias
+node_modules/
+.next/
+consola/.next/
+package-lock.json
+next-env.d.ts
+consola/next-env.d.ts
+*.tsbuildinfo
+# SQL y Markdown se escriben a mano
+db/
+*.md

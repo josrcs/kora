@@ -104,14 +104,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
       })
       .from(users)
       .innerJoin(institutions, eq(institutions.id, users.institutionId))
-      .where(
-        and(
-          eq(users.id, token.userId),
-          eq(users.institutionId, token.institutionId),
-          eq(users.activo, true),
-          eq(institutions.activo, true),
-        ),
-      ),
+      .where(and(eq(users.id, token.userId), eq(users.institutionId, token.institutionId), eq(users.activo, true), eq(institutions.activo, true))),
   );
   if (!row || row.sesionVersion !== token.sesionVersion) return null;
   return {
@@ -202,10 +195,7 @@ export function exigirModulo(session: Session, modulo: ModuloId) {
  */
 export async function requireSession(
   roles?: readonly Rol[],
-  {
-    permitirClavePendiente = false,
-    permitirPoliticaPendiente = false,
-  }: { permitirClavePendiente?: boolean; permitirPoliticaPendiente?: boolean } = {},
+  { permitirClavePendiente = false, permitirPoliticaPendiente = false }: { permitirClavePendiente?: boolean; permitirPoliticaPendiente?: boolean } = {},
 ): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");

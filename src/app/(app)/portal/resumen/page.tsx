@@ -81,7 +81,9 @@ async function Panel() {
                   {sinLeer.slice(0, 4).map((a) => (
                     <li key={a.id} className="rounded-xl border border-line px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${TIPO_AVISO[a.tipo].clase}`}>{TIPO_AVISO[a.tipo].texto}</span>
+                        <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${TIPO_AVISO[a.tipo].clase}`}>
+                          {TIPO_AVISO[a.tipo].texto}
+                        </span>
                         <span className="text-[11px] text-muted">{fechaAviso(a.fecha)}</span>
                       </div>
                       <p className="mt-1 line-clamp-2 text-[13px] font-semibold text-ink">{a.titulo}</p>

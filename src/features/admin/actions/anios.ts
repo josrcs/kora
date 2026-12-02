@@ -108,7 +108,10 @@ export async function crearPeriodo(_prev: EstadoForm, formData: FormData): Promi
         const a = await anioDelColegio(tx, session.institutionId, d.academicYearId);
         if (a.fechaInicio && d.fechaInicio < a.fechaInicio) throw new Rechazo("El periodo empieza antes que el año lectivo.");
         if (a.fechaFin && d.fechaFin > a.fechaFin) throw new Rechazo("El periodo termina después que el año lectivo.");
-        const [{ ultimo }] = await tx.select({ ultimo: max(periods.numero) }).from(periods).where(eq(periods.academicYearId, a.id));
+        const [{ ultimo }] = await tx
+          .select({ ultimo: max(periods.numero) })
+          .from(periods)
+          .where(eq(periods.academicYearId, a.id));
         const numero = (ultimo ?? 0) + 1;
         if (numero > 6) throw new Rechazo("Un año lectivo tiene como máximo 6 periodos.");
         await tx.insert(periods).values({

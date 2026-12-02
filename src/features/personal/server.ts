@@ -4,8 +4,8 @@ import { withTenant } from "@/db/client";
 import { academicYears, groups, teacherAssignments, users } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
 
-export { ROLES_PERSONAL, ROL_PERSONAL_LABEL, type RolPersonal, type Miembro } from "./tipos";
-import { ROLES_PERSONAL, type Miembro, type RolPersonal } from "./tipos";
+export { ROLES_PERSONAL, ROL_PERSONAL_LABEL, type RolPersonal, type Miembro } from "./types";
+import { ROLES_PERSONAL, type Miembro, type RolPersonal } from "./types";
 
 /** Personal del colegio (todo lo que no es estudiante ni acudiente), con su carga del año activo. */
 export async function listarPersonal(session: Session): Promise<Miembro[]> {

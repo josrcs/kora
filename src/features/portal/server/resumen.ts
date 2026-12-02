@@ -3,8 +3,8 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { withTenant } from "@/db/client";
 import { convivenciaGrades, grades, improvementPlans, studentObserver } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
-import { desempenoDe, reprueba, type DesempenoCodigo, type Escala } from "@/lib/grading/calc";
+import { leerEscala } from "@/lib/notas/escala";
+import { desempenoDe, reprueba, type DesempenoCodigo, type Escala } from "@/lib/notas/calc";
 import { estudiantesDelPortal } from "./acceso";
 import { contextoEstudiante } from "./consultas";
 
@@ -57,8 +57,23 @@ export async function getResumenAcudiente(session: Session): Promise<ResumenAcud
       const ctx = await contextoEstudiante(tx, session, e.id);
       if (!ctx) {
         hijos.push({
-          id: e.id, nombre: e.nombre, grupo: e.grupo, grado: null, director: null, periodo: null, promedio: null, desempeno: null,
-          tendencia: null, enBajo: 0, asignaturas: 0, convivencia: null, fallasAnio: 0, porFirmar: 0, procesosAbiertos: 0, planesPendientes: 0, historial: [],
+          id: e.id,
+          nombre: e.nombre,
+          grupo: e.grupo,
+          grado: null,
+          director: null,
+          periodo: null,
+          promedio: null,
+          desempeno: null,
+          tendencia: null,
+          enBajo: 0,
+          asignaturas: 0,
+          convivencia: null,
+          fallasAnio: 0,
+          porFirmar: 0,
+          procesosAbiertos: 0,
+          planesPendientes: 0,
+          historial: [],
           periodoEnCurso: null,
         });
         continue;
@@ -68,7 +83,15 @@ export async function getResumenAcudiente(session: Session): Promise<ResumenAcud
       const notas = await tx
         .select({ periodId: grades.periodId, nota: grades.notaFinal, fallas: grades.fallas })
         .from(grades)
-        .where(and(eq(grades.enrollmentId, ctx.enrollmentId), inArray(grades.periodId, ctx.periodos.map((p) => p.id))));
+        .where(
+          and(
+            eq(grades.enrollmentId, ctx.enrollmentId),
+            inArray(
+              grades.periodId,
+              ctx.periodos.map((p) => p.id),
+            ),
+          ),
+        );
 
       const historial = cerrados.map((p) => ({
         numero: p.numero,
@@ -124,4 +147,3 @@ export async function getResumenAcudiente(session: Session): Promise<ResumenAcud
     return { hijos, escala };
   });
 }
-

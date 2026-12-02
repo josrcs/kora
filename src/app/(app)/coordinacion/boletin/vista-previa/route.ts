@@ -6,8 +6,9 @@ import { ROLES_COORDINACION, sessionParaAccion } from "@/lib/auth/session";
 import { getBoletin } from "@/features/portal/server/consultas";
 import { renderBoletinPdf } from "@/features/portal/pdf/boletin-pdf";
 import { disenoBoletinSchema } from "@/features/documentos/boletin";
-import { logoPdf } from "@/features/documentos/logo-pdf";
+import { logoPdf } from "@/features/documentos/imagenes-pdf";
 import { leerArchivo } from "@/features/documentos/server";
+import { desdeBase64Url } from "@/lib/texto";
 
 /**
  * GET /coordinacion/boletin/vista-previa?diseno=<base64url JSON>
@@ -21,8 +22,7 @@ export async function GET(request: NextRequest) {
   let diseno;
   try {
     const crudo = request.nextUrl.searchParams.get("diseno") ?? "";
-    const json = Buffer.from(crudo, "base64url").toString("utf8");
-    const p = disenoBoletinSchema.safeParse(JSON.parse(json));
+    const p = disenoBoletinSchema.safeParse(desdeBase64Url(crudo));
     if (!p.success) return new Response(`Diseño inválido: ${p.error.issues[0].message}`, { status: 400 });
     diseno = p.data;
   } catch {

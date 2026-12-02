@@ -111,7 +111,13 @@ export async function guardarAsistencia(input: z.input<typeof guardarSchema>): P
           .select({ studentId: enrollments.studentId })
           .from(enrollments)
           .where(and(inArray(enrollments.id, nuevosAusentes), eq(enrollments.institutionId, session.institutionId)));
-        await notificarAusencias(tx, session.institutionId, estudiantes.map((e) => e.studentId), a.asignatura, d.fecha);
+        await notificarAusencias(
+          tx,
+          session.institutionId,
+          estudiantes.map((e) => e.studentId),
+          a.asignatura,
+          d.fecha,
+        );
       }
 
       const ausentes = d.registros.filter((r) => r.estado === "AUSENTE").length;

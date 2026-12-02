@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { BotonConfirmado, Resultado, btnPrimario } from "@/features/admin/components/ui";
+import { BotonConfirmado, Resultado, btnPrimario } from "@/components/formularios";
 import { quitarArchivo, subirArchivo } from "../actions";
 
 /** Subir o reemplazar el logo o la hoja membreteada (PNG o JPG, máx. 2 MB), con vista previa. */

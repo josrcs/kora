@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TIPOS_DOCUMENTO } from "@/features/admin/types";
-import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion } from "@/features/admin/components/ui";
+import { TIPOS_DOCUMENTO } from "@/lib/etiquetas";
+import { BotonConfirmado, campo, Desplegable, etiqueta, FormAccion } from "@/components/formularios";
 import { cambiarEstadoMiembro, crearMiembro, editarMiembro, restablecerClaveMiembro } from "../actions";
-import { ROL_PERSONAL_LABEL, type Miembro, type RolPersonal } from "../tipos";
+import { ROL_PERSONAL_LABEL, type Miembro, type RolPersonal } from "../types";
+import { sinTildes } from "@/lib/texto";
 
 const ROLES: RolPersonal[] = ["TEACHER", "COORDINATOR", "RECTOR", "ADMIN"];
 
@@ -15,7 +16,6 @@ const ESTILO_ROL: Record<RolPersonal, string> = {
   ADMIN: "border-line-strong bg-canvas text-ink-soft",
 };
 
-const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const fecha = (d: Date | null) =>
   d ? new Date(d).toLocaleDateString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", year: "numeric" }) : "Nunca";
 
@@ -110,8 +110,7 @@ export function PersonalAdmin({ miembros, yoId, puedeDirectivos }: { miembros: M
           </div>
           <CamposDatos puedeDirectivos={puedeDirectivos} />
           <p className="text-xs text-muted">
-            Se crea con una clave temporal que se muestra una sola vez. En su primer ingreso la persona debe aceptar la política de
-            datos y cambiar la clave.
+            Se crea con una clave temporal que se muestra una sola vez. En su primer ingreso la persona debe aceptar la política de datos y cambiar la clave.
           </p>
         </FormAccion>
       </Desplegable>
@@ -182,7 +181,9 @@ export function PersonalAdmin({ miembros, yoId, puedeDirectivos }: { miembros: M
                     )}
                   </td>
                   <td className="px-3 py-3">
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ESTILO_ROL[m.rol]}`}>{ROL_PERSONAL_LABEL[m.rol]}</span>
+                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ESTILO_ROL[m.rol]}`}>
+                      {ROL_PERSONAL_LABEL[m.rol]}
+                    </span>
                     {!m.activo && <span className="mt-1 block text-[11px] font-semibold text-bad">Desactivado</span>}
                     {m.activo && m.debeCambiarPassword && <span className="mt-1 block text-[11px] text-warn">Clave temporal</span>}
                   </td>

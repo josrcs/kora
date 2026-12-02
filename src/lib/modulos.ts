@@ -31,8 +31,6 @@ export const PLANES = {
 } as const;
 export type PlanId = keyof typeof PLANES;
 
-export const NOMBRE_MODULO = Object.fromEntries(MODULOS.map((m) => [m.id, m.nombre])) as Record<ModuloId, string>;
-
 /** Deja solo módulos conocidos, sin repetir, en el orden del catálogo. */
 export function normalizarModulos(lista: readonly string[]): ModuloId[] {
   const set = new Set(lista);

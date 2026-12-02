@@ -236,7 +236,10 @@ async function BarraUsuario() {
         </Link>
         {/* POST nativo a /salir (no Server Action): recarga completa, no deja páginas del usuario en memoria. */}
         <form action="/salir" method="post">
-          <button type="submit" className="btn-kora rounded-lg border border-bad-line bg-bad-soft px-3 py-1.5 text-xs font-semibold text-bad hover:border-bad hover:bg-bad hover:text-white">
+          <button
+            type="submit"
+            className="btn-kora rounded-lg border border-bad-line bg-bad-soft px-3 py-1.5 text-xs font-semibold text-bad hover:border-bad hover:bg-bad hover:text-white"
+          >
             Salir
           </button>
         </form>

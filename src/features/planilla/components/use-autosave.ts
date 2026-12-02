@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { guardarCambiosPlanilla } from "@/app/(app)/docente/planilla/actions";
+import { guardarCambiosPlanilla } from "@/features/planilla/actions";
 import { claveBorrador, guardarBorrador, leerBorrador } from "../borrador";
 import type { Cambio, GuardarResultado } from "../types";
 

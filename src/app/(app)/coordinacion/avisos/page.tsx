@@ -16,8 +16,8 @@ export default function AvisosCoordinacionPage() {
           <Formulario />
         </Suspense>
         <p className="px-1 text-xs leading-5 text-muted">
-          Los avisos aparecen en el portal de cada estudiante y acudiente. Los urgentes y fijados se muestran también al abrir el boletín.
-          No incluya datos personales ni de convivencia de un estudiante en un aviso general.
+          Los avisos aparecen en el portal de cada estudiante y acudiente. Los urgentes y fijados se muestran también al abrir el boletín. No incluya datos
+          personales ni de convivencia de un estudiante en un aviso general.
         </p>
       </div>
       <Suspense fallback={<Cargando />}>

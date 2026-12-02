@@ -6,12 +6,19 @@ import { requireSession } from "@/lib/auth/session";
 import type { ModuloId } from "@/lib/modulos";
 import { IconLock } from "@/components/icons";
 import { estudiantesDelPortal } from "@/features/portal/server/acceso";
-import { getAsistencia, getBoletin, getConvivenciaPortal, getInformePreventivo, getObservador, getRegistroAsistencia } from "@/features/portal/server/consultas";
+import {
+  getAsistencia,
+  getBoletin,
+  getConvivenciaPortal,
+  getInformePreventivo,
+  getObservador,
+  getRegistroAsistencia,
+} from "@/features/portal/server/consultas";
 import { RegistroAsistencia } from "@/features/portal/components/registro-asistencia";
 import { ConvivenciaPortal } from "@/features/portal/components/convivencia-portal";
 import { AvisosDestacados } from "@/features/avisos/components/avisos-destacados";
 import { DesempenoBadge } from "@/components/desempeno-badge";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { BoletinDocumento } from "@/features/portal/components/boletin-documento";
 import { AsistenciaTabla } from "@/features/portal/components/asistencia-tabla";
 import { ObservadorLista } from "@/features/portal/components/observador-lista";
@@ -190,7 +197,9 @@ async function VistaPreventivo({ session, estudianteId }: { session: Session; es
   const r = await getInformePreventivo(session, estudianteId);
   if (r === null) return <p className="text-muted">No tiene acceso a la información de este estudiante.</p>;
   if (r === "sin-corte") {
-    return <p className="max-w-xl rounded-sm border border-line bg-surface px-4 py-3 text-ink-soft">Coordinación aún no ha hecho el corte preventivo de este año.</p>;
+    return (
+      <p className="max-w-xl rounded-sm border border-line bg-surface px-4 py-3 text-ink-soft">Coordinación aún no ha hecho el corte preventivo de este año.</p>
+    );
   }
   const enBajo = r.filas.filter((f) => f.nota !== null && f.nota < r.aprobatoria);
   return (
@@ -200,9 +209,7 @@ async function VistaPreventivo({ session, estudianteId }: { session: Session; es
           Corte preventivo de {r.periodo.nombre.toLowerCase()} ·{" "}
           {enBajo.length ? `${enBajo.length} asignatura${enBajo.length === 1 ? "" : "s"} en riesgo` : "sin asignaturas en riesgo"}
         </p>
-        <p className="text-xs">
-          Notas parciales a mitad de periodo (corte del {fechaHora(r.realizadoAt)}). No son definitivas: sirven para mejorar a tiempo.
-        </p>
+        <p className="text-xs">Notas parciales a mitad de periodo (corte del {fechaHora(r.realizadoAt)}). No son definitivas: sirven para mejorar a tiempo.</p>
       </div>
       <table className="w-full overflow-hidden rounded-xl border border-line bg-surface text-left">
         <thead className="text-xs text-muted">

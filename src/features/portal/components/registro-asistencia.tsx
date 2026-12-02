@@ -20,7 +20,9 @@ export function RegistroAsistencia({ filas }: { filas: Fila[] }) {
       </h2>
       <p className="text-xs text-muted">Clases en las que faltó, llegó tarde o presentó excusa, según la lista que pasa cada docente.</p>
       {dias.length === 0 ? (
-        <p className="mt-3 rounded-2xl border border-ok-line bg-ok-soft px-4 py-3 text-sm text-ok">¡Asistencia perfecta! No hay ausencias ni tardanzas registradas.</p>
+        <p className="mt-3 rounded-2xl border border-ok-line bg-ok-soft px-4 py-3 text-sm text-ok">
+          ¡Asistencia perfecta! No hay ausencias ni tardanzas registradas.
+        </p>
       ) : (
         <ol className="anim-escalonado mt-3 space-y-2">
           {dias.map(([dia, clases]) => (

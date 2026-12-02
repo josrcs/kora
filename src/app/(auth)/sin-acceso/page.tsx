@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Tarjeta } from "@/features/auth/components/tarjeta";
+import { Tarjeta } from "@/features/ingreso/components/tarjeta";
 import { MODULOS } from "@/lib/modulos";
 
 export const metadata: Metadata = { title: "Sin acceso" };
@@ -28,8 +28,8 @@ function Mensaje({ modulo }: { modulo: string | null }) {
     <Tarjeta titulo={modulo ? "Módulo no incluido en su plan" : "Sin acceso a esta sección"}>
       {modulo ? (
         <p className="text-muted">
-          <strong className="text-ink">{modulo}</strong> no está incluido en el plan de su colegio. Si lo necesita, la rectoría puede solicitarlo al
-          equipo de Kora.
+          <strong className="text-ink">{modulo}</strong> no está incluido en el plan de su colegio. Si lo necesita, la rectoría puede solicitarlo al equipo de
+          Kora.
         </p>
       ) : (
         <p className="text-muted">Su perfil no tiene permiso para ver esta sección.</p>

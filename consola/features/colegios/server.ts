@@ -48,11 +48,17 @@ async function cifras(institutionId: string) {
 }
 
 export async function listarColegios(q: string): Promise<ResumenColegio[]> {
-  const texto = q.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const texto = q
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   const filas = await db
     .select()
     .from(institutions)
-    .where(texto ? sql`(${institutions.busqueda} like ${"%" + texto.replace(/[%_\\]/g, "") + "%"} or ${institutions.codigoDane} like ${texto + "%"})` : undefined)
+    .where(
+      texto ? sql`(${institutions.busqueda} like ${"%" + texto.replace(/[%_\\]/g, "") + "%"} or ${institutions.codigoDane} like ${texto + "%"})` : undefined,
+    )
     .orderBy(asc(institutions.nombre))
     .limit(200);
   return Promise.all(

@@ -4,8 +4,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { withTenant } from "@/db/client";
 import { academicYears, enrollments, grades, improvementPlans, periods, subjects, teacherAssignments, users, type EstadoPlan } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
-import { reprueba, type Escala } from "@/lib/grading/calc";
+import { leerEscala } from "@/lib/notas/escala";
+import { reprueba, type Escala } from "@/lib/notas/calc";
 import { puedeVerEstudiante } from "@/features/portal/server/acceso";
 import type { OpcionAsignacion, OpcionPeriodo } from "@/features/planilla/types";
 
@@ -56,7 +56,11 @@ export async function getPlanesDocente(session: Session, asignacion: OpcionAsign
       .leftJoin(grades, and(eq(grades.enrollmentId, enrollments.id), eq(grades.teacherAssignmentId, asignacion.id), eq(grades.periodId, periodo.id)))
       .leftJoin(
         improvementPlans,
-        and(eq(improvementPlans.enrollmentId, enrollments.id), eq(improvementPlans.teacherAssignmentId, asignacion.id), eq(improvementPlans.periodId, periodo.id)),
+        and(
+          eq(improvementPlans.enrollmentId, enrollments.id),
+          eq(improvementPlans.teacherAssignmentId, asignacion.id),
+          eq(improvementPlans.periodId, periodo.id),
+        ),
       )
       .where(and(eq(enrollments.institutionId, session.institutionId), eq(enrollments.groupId, asignacion.groupId), eq(enrollments.estado, "ACTIVA")))
       .orderBy(asc(users.nombreCompleto));
@@ -120,7 +124,12 @@ export async function getPlanesPortal(session: Session, studentId: string): Prom
       .innerJoin(subjects, eq(subjects.id, teacherAssignments.subjectId))
       .innerJoin(docente, eq(docente.id, teacherAssignments.teacherId))
       .innerJoin(periods, eq(periods.id, improvementPlans.periodId))
-      .where(inArray(improvementPlans.enrollmentId, matriculas.map((m) => m.id)))
+      .where(
+        inArray(
+          improvementPlans.enrollmentId,
+          matriculas.map((m) => m.id),
+        ),
+      )
       .orderBy(desc(periods.numero), asc(improvementPlans.fechaEntrega), asc(subjects.nombre));
     return filas.map((f) => ({
       id: f.plan.id,

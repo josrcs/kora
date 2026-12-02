@@ -3,16 +3,7 @@
 import { and, eq } from "drizzle-orm";
 import { withTenant, type Tx } from "@/db/client";
 import { areas, gradeLevels, subjects } from "@/db/schema";
-import {
-  areaSchema,
-  asignaturaSchema,
-  editarAreaSchema,
-  editarAsignaturaSchema,
-  GRADOS_ESTANDAR,
-  gradoSchema,
-  idSchema,
-  type EstadoForm,
-} from "../types";
+import { areaSchema, asignaturaSchema, editarAreaSchema, editarAsignaturaSchema, GRADOS_ESTANDAR, gradoSchema, idSchema, type EstadoForm } from "../types";
 import { ejecutar, parsear, Rechazo } from "../server/comun";
 
 /* ---------------- Grados ---------------- */
@@ -23,9 +14,7 @@ export async function crearGrado(_prev: EstadoForm, formData: FormData): Promise
       const { codigo } = parsear(gradoSchema, formData);
       const g = GRADOS_ESTANDAR.find((x) => x.codigo === codigo);
       if (!g) throw new Rechazo("Grado inválido.");
-      await withTenant(session, (tx) =>
-        tx.insert(gradeLevels).values({ institutionId: session.institutionId, codigo, nombre: g.nombre, nivel: g.nivel }),
-      );
+      await withTenant(session, (tx) => tx.insert(gradeLevels).values({ institutionId: session.institutionId, codigo, nombre: g.nombre, nivel: g.nivel }));
       return `Grado ${g.nombre} agregado.`;
     },
     { duplicado: "Ese grado ya existe." },
@@ -102,7 +91,10 @@ export async function eliminarArea(_prev: EstadoForm, formData: FormData): Promi
 
 /* ---------------- Asignaturas ---------------- */
 async function areaDelColegio(institutionId: string, areaId: string, tx: Tx) {
-  const [a] = await tx.select({ id: areas.id }).from(areas).where(and(eq(areas.id, areaId), eq(areas.institutionId, institutionId)));
+  const [a] = await tx
+    .select({ id: areas.id })
+    .from(areas)
+    .where(and(eq(areas.id, areaId), eq(areas.institutionId, institutionId)));
   if (!a) throw new Rechazo("El área no existe.");
 }
 

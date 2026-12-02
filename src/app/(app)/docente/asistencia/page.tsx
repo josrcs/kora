@@ -84,7 +84,9 @@ async function Contenido({ searchParams }: Pick<PageProps<"/docente/asistencia">
       <aside className="space-y-3 lg:sticky lg:top-20">
         <section className="rounded-2xl border border-line bg-surface p-4 shadow-tarjeta">
           <h2 className="font-bold">Clases del periodo</h2>
-          <p className="text-xs text-muted">{lista.historial.length} registrada(s){lista.periodo ? ` en ${lista.periodo.nombre}` : ""}</p>
+          <p className="text-xs text-muted">
+            {lista.historial.length} registrada(s){lista.periodo ? ` en ${lista.periodo.nombre}` : ""}
+          </p>
           {lista.historial.length === 0 ? (
             <p className="mt-3 text-sm text-muted">Todavía no hay clases registradas.</p>
           ) : (

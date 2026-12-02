@@ -39,7 +39,12 @@ export async function getCargaAcademica(session: Session, groupId?: string): Pro
             intensidadHoraria: teacherAssignments.intensidadHoraria,
           })
           .from(teacherAssignments)
-          .where(inArray(teacherAssignments.groupId, gruposBase.map((g) => g.id)))
+          .where(
+            inArray(
+              teacherAssignments.groupId,
+              gruposBase.map((g) => g.id),
+            ),
+          )
       : [];
 
     const docentes: DocenteOpcion[] = (
@@ -70,7 +75,12 @@ export async function getCargaAcademica(session: Session, groupId?: string): Pro
         ? await tx
             .select({ assignmentId: grades.teacherAssignmentId, n: count() })
             .from(grades)
-            .where(inArray(grades.teacherAssignmentId, delGrupo.map((a) => a.id)))
+            .where(
+              inArray(
+                grades.teacherAssignmentId,
+                delGrupo.map((a) => a.id),
+              ),
+            )
             .groupBy(grades.teacherAssignmentId)
         : [];
       filas = materias.map((m) => {

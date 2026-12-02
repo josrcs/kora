@@ -73,16 +73,10 @@ export const IconChecklist = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-export const IconDocument =(p: SVGProps<SVGSVGElement>) => (
+export const IconDocument = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <path d="M4 1.75h5.5L12.5 5v9.25H4Z" />
     <path d="M9.5 1.75V5h3M6 8h4.5M6 10.5h4.5" />
-  </svg>
-);
-
-export const IconChevron =(p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}>
-    <path d="m6 4 4 4-4 4" />
   </svg>
 );
 

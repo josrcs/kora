@@ -4,7 +4,7 @@ import Link from "next/link";
 import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { getComision } from "@/features/comision/server";
 import { FormActa, FormCriterio, TablaComision } from "@/features/comision/components/comision";
-import { DECISION_LABEL } from "@/features/comision/tipos";
+import { DECISION_LABEL } from "@/features/comision/types";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
 
 export const metadata: Metadata = { title: "Comisión de evaluación y promoción" };
@@ -32,15 +32,19 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/comisio
       <div>
         <h1 className="text-lg font-bold">Comisión de evaluación y promoción {data.anio}</h1>
         <p className="text-xs text-muted">
-          Decreto 1290 de 2009, art. 11. Kora calcula el acumulado anual (ponderado por periodo, igual que el boletín) y sugiere la decisión
-          según el criterio del SIEE; la comisión decide.
+          Decreto 1290 de 2009, art. 11. Kora calcula el acumulado anual (ponderado por periodo, igual que el boletín) y sugiere la decisión según el criterio
+          del SIEE; la comisión decide.
         </p>
       </div>
 
       {!data.definitivo && (
         <p className="rounded-xl border border-warn-line bg-warn-soft px-4 py-2.5 text-xs text-warn">
-          Hay periodos abiertos ({data.periodos.filter((p) => !p.cerrado).map((p) => p.nombre).join(", ")}): el acumulado es{" "}
-          <strong>provisional</strong>. Cierre todos los periodos antes de la reunión definitiva de la comisión.
+          Hay periodos abiertos (
+          {data.periodos
+            .filter((p) => !p.cerrado)
+            .map((p) => p.nombre)
+            .join(", ")}
+          ): el acumulado es <strong>provisional</strong>. Cierre todos los periodos antes de la reunión definitiva de la comisión.
         </p>
       )}
 

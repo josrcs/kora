@@ -38,8 +38,8 @@ async function Contenido() {
           </p>
           <h1 className="mt-1 text-lg font-bold">Plantillas de certificados</h1>
           <p className="text-xs text-muted">
-            Cree los documentos que expide el colegio (constancias, certificados, paz y salvo, buena conducta…) con su propio texto. Las plantillas
-            originales de Kora no se modifican: duplíquelas para empezar. Cada documento expedido guarda una copia de su plantilla.
+            Cree los documentos que expide el colegio (constancias, certificados, paz y salvo, buena conducta…) con su propio texto. Las plantillas originales
+            de Kora no se modifican: duplíquelas para empezar. Cada documento expedido guarda una copia de su plantilla.
           </p>
         </div>
         <EditorPlantillas plantillas={plantillas} hayMembrete={!!archivos.MEMBRETE} />
@@ -52,7 +52,12 @@ async function Contenido() {
           actual={archivos.MEMBRETE ?? null}
           alto="h-72"
         />
-        <SubirImagen tipo="LOGO" titulo="Logo del colegio" ayuda="Se usa en las plantillas sin hoja membreteada y en el boletín." actual={archivos.LOGO ?? null} />
+        <SubirImagen
+          tipo="LOGO"
+          titulo="Logo del colegio"
+          ayuda="Se usa en las plantillas sin hoja membreteada y en el boletín."
+          actual={archivos.LOGO ?? null}
+        />
       </aside>
     </div>
   );

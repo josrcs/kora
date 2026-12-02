@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { IconCheck, IconLock } from "@/components/icons";
 import { diasEntre, fechaCorta, porcentajeAvance, relativoDias } from "@/lib/fechas";
-import { fechaHora } from "@/features/portal/formato";
+import { fechaHora } from "@/lib/fechas";
 import { actualizarFechas, cerrarPeriodo, reabrirPeriodo } from "../actions";
 import { estadoInicial, type EstadoAccion, type PeriodoGestion } from "../types";
 import { BarraAvance } from "./barra-avance";
@@ -145,17 +145,7 @@ function EstadoPeriodo({ cerrado, enCurso, futuro }: { cerrado: boolean; enCurso
   );
 }
 
-function Boton({
-  children,
-  onClick,
-  activo,
-  primario,
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  activo: boolean;
-  primario?: boolean;
-}) {
+function Boton({ children, onClick, activo, primario }: { children: React.ReactNode; onClick: () => void; activo: boolean; primario?: boolean }) {
   return (
     <button
       type="button"
@@ -201,7 +191,7 @@ function Hecho({ estado, onCerrar }: { estado: EstadoAccion; onCerrar: () => voi
   );
 }
 
-const panelClase ="space-y-3 border-t border-line bg-canvas px-4 py-3";
+const panelClase = "space-y-3 border-t border-line bg-canvas px-4 py-3";
 const btnPrimario = "h-8 rounded-sm bg-brand px-3 font-medium text-white hover:bg-brand-hover disabled:opacity-50";
 const btnPeligro = "h-8 rounded-sm bg-bad px-3 font-medium text-white hover:bg-red-800 disabled:opacity-50";
 const btnTexto = "h-8 px-3 font-medium text-muted hover:text-ink";
@@ -216,8 +206,8 @@ function CerrarForm({ periodo: p, anteriorAbierto, onCancelar }: { periodo: Peri
     return (
       <div className={panelClase}>
         <p>
-          Para cerrar {p.nombre.toLowerCase()} primero debe cerrar <strong>{anteriorAbierto}</strong>: los periodos se cierran en orden
-          para que el acumulado del boletín no quede incompleto.
+          Para cerrar {p.nombre.toLowerCase()} primero debe cerrar <strong>{anteriorAbierto}</strong>: los periodos se cierran en orden para que el acumulado
+          del boletín no quede incompleto.
         </p>
         <button type="button" onClick={onCancelar} className={btnTexto}>
           Entendido
@@ -231,8 +221,8 @@ function CerrarForm({ periodo: p, anteriorAbierto, onCancelar }: { periodo: Peri
       <input type="hidden" name="periodId" value={p.id} />
       <input type="hidden" name="pendientesVistos" value={faltan} />
       <p>
-        Al cerrar {p.nombre.toLowerCase()}, los docentes ya no podrán modificar sus planillas y el boletín quedará{" "}
-        <strong>publicado</strong> para estudiantes y acudientes.
+        Al cerrar {p.nombre.toLowerCase()}, los docentes ya no podrán modificar sus planillas y el boletín quedará <strong>publicado</strong> para estudiantes y
+        acudientes.
       </p>
       {faltan > 0 ? (
         <label className="flex items-start gap-2 rounded-sm border border-warn-line bg-warn-soft px-3 py-2 text-warn">
@@ -244,8 +234,8 @@ function CerrarForm({ periodo: p, anteriorAbierto, onCancelar }: { periodo: Peri
             className="mt-0.5 accent-current"
           />
           <span>
-            Faltan <strong>{faltan.toLocaleString("es-CO")} calificaciones</strong> por digitar. Entiendo que esos estudiantes verán la
-            asignatura sin nota en el boletín.{" "}
+            Faltan <strong>{faltan.toLocaleString("es-CO")} calificaciones</strong> por digitar. Entiendo que esos estudiantes verán la asignatura sin nota en
+            el boletín.{" "}
             <Link href={`/coordinacion/seguimiento?periodo=${p.id}`} className="font-medium underline">
               Ver quién falta
             </Link>
@@ -277,8 +267,8 @@ function ReabrirForm({ periodo: p, onCancelar }: { periodo: PeriodoGestion; onCa
     <form action={accion} className={panelClase}>
       <input type="hidden" name="periodId" value={p.id} />
       <p>
-        Reabrir {p.nombre.toLowerCase()} permite a los docentes corregir calificaciones y <strong>retira su boletín del portal</strong>{" "}
-        hasta que se vuelva a cerrar. Úselo solo para correcciones; el motivo queda en el historial.
+        Reabrir {p.nombre.toLowerCase()} permite a los docentes corregir calificaciones y <strong>retira su boletín del portal</strong> hasta que se vuelva a
+        cerrar. Úselo solo para correcciones; el motivo queda en el historial.
       </p>
       <div>
         <label htmlFor={`motivo-${p.id}`} className="block text-xs font-medium text-ink-soft">
@@ -315,7 +305,8 @@ function FechasForm({ periodo: p, onCancelar }: { periodo: PeriodoGestion; onCan
   const [inicio, setInicio] = useState(p.fechaInicio);
   const [fin, setFin] = useState(p.fechaFin);
   const [limite, setLimite] = useState(p.fechaLimiteNotas ?? "");
-  const campo = "mt-1 block h-8 rounded-sm border border-line-strong bg-surface px-2 outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20";
+  const campo =
+    "mt-1 block h-8 rounded-sm border border-line-strong bg-surface px-2 outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20";
   return (
     <form action={accion} className={panelClase}>
       <input type="hidden" name="periodId" value={p.id} />

@@ -65,7 +65,11 @@ export async function notificarBoletin(tx: Tx, institutionId: string, periodo: s
     .innerJoin(academicYears, and(eq(academicYears.id, enrollments.academicYearId), eq(academicYears.activo, true)))
     .where(and(eq(enrollments.institutionId, institutionId), eq(enrollments.estado, "ACTIVA")));
   const colegio = await nombreColegio(tx, institutionId);
-  const destinatarios = await acudientesDe(tx, institutionId, activos.map((a) => a.id));
+  const destinatarios = await acudientesDe(
+    tx,
+    institutionId,
+    activos.map((a) => a.id),
+  );
   return encolarCorreos(
     tx,
     destinatarios.map((d) => ({

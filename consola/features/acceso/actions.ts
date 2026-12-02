@@ -21,7 +21,13 @@ async function fallos(campo: "email" | "ip", valor: string) {
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(operatorLoginAttempts)
-    .where(and(campo === "email" ? eq(operatorLoginAttempts.email, valor) : sql`${operatorLoginAttempts.ip} = ${valor}::inet`, eq(operatorLoginAttempts.exitoso, false), gt(operatorLoginAttempts.createdAt, VENTANA)));
+    .where(
+      and(
+        campo === "email" ? eq(operatorLoginAttempts.email, valor) : sql`${operatorLoginAttempts.ip} = ${valor}::inet`,
+        eq(operatorLoginAttempts.exitoso, false),
+        gt(operatorLoginAttempts.createdAt, VENTANA),
+      ),
+    );
   return n;
 }
 
@@ -37,7 +43,13 @@ export async function iniciarSesion(_prev: EstadoAcceso, formData: FormData): Pr
     return { error: "Demasiados intentos fallidos. Espere 15 minutos." };
   }
   const [op] = await db
-    .select({ id: operators.id, hash: operators.passwordHash, activo: operators.activo, sesionVersion: operators.sesionVersion, totpActivo: operators.totpActivo })
+    .select({
+      id: operators.id,
+      hash: operators.passwordHash,
+      activo: operators.activo,
+      sesionVersion: operators.sesionVersion,
+      totpActivo: operators.totpActivo,
+    })
     .from(operators)
     .where(eq(operators.email, email));
   // bcrypt corre igual aunque el correo no exista (no revela qué cuentas hay).
@@ -60,7 +72,10 @@ export async function verificarSegundoFactor(_prev: EstadoAcceso, formData: Form
     return { error: "Demasiados códigos incorrectos. Vuelva a ingresar en 15 minutos." };
   }
   const p = codigoSchema.safeParse(Object.fromEntries(formData));
-  const [fila] = await db.select({ secreto: operators.totpSecreto, ultimo: operators.totpUltimoPaso, sv: operators.sesionVersion }).from(operators).where(eq(operators.id, op.id));
+  const [fila] = await db
+    .select({ secreto: operators.totpSecreto, ultimo: operators.totpUltimoPaso, sv: operators.sesionVersion })
+    .from(operators)
+    .where(eq(operators.id, op.id));
   const paso = p.success && fila?.secreto ? verificarCodigo(fila.secreto, p.data.codigo, fila.ultimo) : null;
   await db.insert(operatorLoginAttempts).values({ email: marca, ip: await ipCliente(), exitoso: paso !== null });
   if (paso === null) return { error: "Código incorrecto o vencido. Use el código que muestra ahora la aplicación." };

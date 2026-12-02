@@ -1,19 +1,13 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { BotonConfirmado, btnPrimario, btnSecundario, btnTexto, campo, etiqueta, Resultado } from "@/features/admin/components/ui";
+import { BotonConfirmado, btnPrimario, btnSecundario, btnTexto, campo, etiqueta, Resultado } from "@/components/formularios";
 import { BASES, MARCADORES, marcadoresDesconocidos, type ContenidoPlantilla, type PlantillaCompleta } from "../plantillas";
-import { cambiarActivaPlantilla, eliminarPlantilla, guardarPlantilla, type EstadoPlantilla } from "../plantillas-actions";
+import { cambiarActivaPlantilla, eliminarPlantilla, guardarPlantilla, type EstadoPlantilla } from "../actions/plantillas";
+import { aBase64Url } from "@/lib/texto";
 
 type Borrador = { id?: string; nombre: string; base: PlantillaCompleta["base"]; soloVigentes: boolean; contenido: ContenidoPlantilla };
 type CampoTexto = "titulo" | "encabezado" | "verbo" | "cuerpo" | "cierre";
-
-function enUrl(v: unknown) {
-  const bytes = new TextEncoder().encode(JSON.stringify(v));
-  let bin = "";
-  bytes.forEach((b) => (bin += String.fromCharCode(b)));
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
 
 export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: PlantillaCompleta[]; hayMembrete: boolean }) {
   const [borrador, setBorrador] = useState<Borrador | null>(null);
@@ -33,7 +27,8 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
     });
   };
 
-  const setC = <K extends keyof ContenidoPlantilla>(k: K, v: ContenidoPlantilla[K]) => setBorrador((b) => (b ? { ...b, contenido: { ...b.contenido, [k]: v } } : b));
+  const setC = <K extends keyof ContenidoPlantilla>(k: K, v: ContenidoPlantilla[K]) =>
+    setBorrador((b) => (b ? { ...b, contenido: { ...b.contenido, [k]: v } } : b));
 
   const insertar = (marcador: string) => {
     const f = foco.current;
@@ -77,9 +72,14 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
   const desconocidos = borrador
     ? [
         ...new Set(
-          [borrador.contenido.titulo, borrador.contenido.encabezado, borrador.contenido.verbo, borrador.contenido.cuerpo, borrador.contenido.cierre, ...borrador.contenido.firmas.flatMap((f) => [f.cargo, f.nombre])].flatMap(
-            marcadoresDesconocidos,
-          ),
+          [
+            borrador.contenido.titulo,
+            borrador.contenido.encabezado,
+            borrador.contenido.verbo,
+            borrador.contenido.cuerpo,
+            borrador.contenido.cierre,
+            ...borrador.contenido.firmas.flatMap((f) => [f.cargo, f.nombre]),
+          ].flatMap(marcadoresDesconocidos),
         ),
       ]
     : [];
@@ -113,7 +113,14 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
                       pregunta={p.activo ? "¿No ofrecerla al expedir?" : "¿Ofrecerla al expedir?"}
                       confirmar={p.activo ? "Desactivar" : "Activar"}
                     />
-                    <BotonConfirmado accion={eliminarPlantilla} campos={{ id: p.id }} texto="Eliminar" pregunta="¿Eliminar la plantilla?" confirmar="Eliminar" peligro />
+                    <BotonConfirmado
+                      accion={eliminarPlantilla}
+                      campos={{ id: p.id }}
+                      texto="Eliminar"
+                      pregunta="¿Eliminar la plantilla?"
+                      confirmar="Eliminar"
+                      peligro
+                    />
                   </>
                 ) : null}
                 <button type="button" onClick={() => abrir(p, true)} className={btnTexto}>
@@ -137,7 +144,13 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={etiqueta}>
               Nombre de la plantilla
-              <input value={borrador.nombre} maxLength={80} onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })} className={campo} placeholder="Constancia de buena conducta" />
+              <input
+                value={borrador.nombre}
+                maxLength={80}
+                onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })}
+                className={campo}
+                placeholder="Constancia de buena conducta"
+              />
             </label>
             <label className={etiqueta}>
               Tipo
@@ -151,7 +164,12 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
             </label>
           </div>
           <label className="flex items-center gap-2 text-[13px]">
-            <input type="checkbox" checked={borrador.soloVigentes} onChange={(e) => setBorrador({ ...borrador, soloVigentes: e.target.checked })} className="size-4 accent-brand" />
+            <input
+              type="checkbox"
+              checked={borrador.soloVigentes}
+              onChange={(e) => setBorrador({ ...borrador, soloVigentes: e.target.checked })}
+              className="size-4 accent-brand"
+            />
             Solo para estudiantes con matrícula vigente este año
           </label>
 
@@ -184,19 +202,41 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
           </label>
           <label className={etiqueta}>
             Encabezado (quién certifica)
-            <textarea value={borrador.contenido.encabezado} maxLength={600} rows={2} onChange={(e) => setC("encabezado", e.target.value)} data-campo="encabezado" className={`${campo} h-auto py-1.5 leading-5`} />
+            <textarea
+              value={borrador.contenido.encabezado}
+              maxLength={600}
+              rows={2}
+              onChange={(e) => setC("encabezado", e.target.value)}
+              data-campo="encabezado"
+              className={`${campo} h-auto py-1.5 leading-5`}
+            />
           </label>
           <label className={`${etiqueta} max-w-xs`}>
             Palabra central (HACE CONSTAR, CERTIFICA…)
             <input value={borrador.contenido.verbo} maxLength={40} onChange={(e) => setC("verbo", e.target.value)} data-campo="verbo" className={campo} />
           </label>
           <label className={etiqueta}>
-            Cuerpo {borrador.base === "CERTIFICADO_NOTAS" && <span className="font-normal text-muted">(la tabla de valoraciones va después de este texto)</span>}
-            <textarea value={borrador.contenido.cuerpo} maxLength={4000} rows={6} onChange={(e) => setC("cuerpo", e.target.value)} data-campo="cuerpo" className={`${campo} h-auto py-1.5 leading-5`} />
+            Cuerpo{" "}
+            {borrador.base === "CERTIFICADO_NOTAS" && <span className="font-normal text-muted">(la tabla de valoraciones va después de este texto)</span>}
+            <textarea
+              value={borrador.contenido.cuerpo}
+              maxLength={4000}
+              rows={6}
+              onChange={(e) => setC("cuerpo", e.target.value)}
+              data-campo="cuerpo"
+              className={`${campo} h-auto py-1.5 leading-5`}
+            />
           </label>
           <label className={etiqueta}>
             Cierre
-            <textarea value={borrador.contenido.cierre} maxLength={800} rows={2} onChange={(e) => setC("cierre", e.target.value)} data-campo="cierre" className={`${campo} h-auto py-1.5 leading-5`} />
+            <textarea
+              value={borrador.contenido.cierre}
+              maxLength={800}
+              rows={2}
+              onChange={(e) => setC("cierre", e.target.value)}
+              data-campo="cierre"
+              className={`${campo} h-auto py-1.5 leading-5`}
+            />
           </label>
 
           <fieldset className="space-y-2">
@@ -207,7 +247,12 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
                   aria-label={`Cargo de la firma ${i + 1}`}
                   value={f.cargo}
                   maxLength={60}
-                  onChange={(e) => setC("firmas", borrador.contenido.firmas.map((x, j) => (j === i ? { ...x, cargo: e.target.value } : x)))}
+                  onChange={(e) =>
+                    setC(
+                      "firmas",
+                      borrador.contenido.firmas.map((x, j) => (j === i ? { ...x, cargo: e.target.value } : x)),
+                    )
+                  }
                   data-campo={`firma-${i}-cargo`}
                   className={campo}
                   placeholder="Cargo"
@@ -216,18 +261,36 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
                   aria-label={`Nombre de la firma ${i + 1}`}
                   value={f.nombre}
                   maxLength={80}
-                  onChange={(e) => setC("firmas", borrador.contenido.firmas.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)))}
+                  onChange={(e) =>
+                    setC(
+                      "firmas",
+                      borrador.contenido.firmas.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)),
+                    )
+                  }
                   data-campo={`firma-${i}-nombre`}
                   className={campo}
                   placeholder="Nombre o {{rector}}"
                 />
-                <button type="button" onClick={() => setC("firmas", borrador.contenido.firmas.filter((_, j) => j !== i))} className={`${btnTexto} hover:text-bad`}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setC(
+                      "firmas",
+                      borrador.contenido.firmas.filter((_, j) => j !== i),
+                    )
+                  }
+                  className={`${btnTexto} hover:text-bad`}
+                >
                   Quitar
                 </button>
               </div>
             ))}
             {borrador.contenido.firmas.length < 3 && (
-              <button type="button" onClick={() => setC("firmas", [...borrador.contenido.firmas, { cargo: "Secretaría académica", nombre: "{{emisor}}" }])} className={btnSecundario}>
+              <button
+                type="button"
+                onClick={() => setC("firmas", [...borrador.contenido.firmas, { cargo: "Secretaría académica", nombre: "{{emisor}}" }])}
+                className={btnSecundario}
+              >
                 + Agregar firma
               </button>
             )}
@@ -248,13 +311,29 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
               <div className="grid gap-2 sm:grid-cols-2">
                 <label className={etiqueta}>
                   Espacio para el encabezado de la hoja (puntos)
-                  <input type="number" min={30} max={320} value={borrador.contenido.margenSuperior} onChange={(e) => setC("margenSuperior", Number(e.target.value))} className={campo} />
+                  <input
+                    type="number"
+                    min={30}
+                    max={320}
+                    value={borrador.contenido.margenSuperior}
+                    onChange={(e) => setC("margenSuperior", Number(e.target.value))}
+                    className={campo}
+                  />
                 </label>
                 <label className={etiqueta}>
                   Espacio para el pie de la hoja (puntos)
-                  <input type="number" min={30} max={260} value={borrador.contenido.margenInferior} onChange={(e) => setC("margenInferior", Number(e.target.value))} className={campo} />
+                  <input
+                    type="number"
+                    min={30}
+                    max={260}
+                    value={borrador.contenido.margenInferior}
+                    onChange={(e) => setC("margenInferior", Number(e.target.value))}
+                    className={campo}
+                  />
                 </label>
-                <p className="text-[11px] text-muted sm:col-span-2">72 puntos = 1 pulgada (2,54 cm). Ajústelos con la vista previa hasta que el texto no pise el membrete.</p>
+                <p className="text-[11px] text-muted sm:col-span-2">
+                  72 puntos = 1 pulgada (2,54 cm). Ajústelos con la vista previa hasta que el texto no pise el membrete.
+                </p>
               </div>
             )}
           </fieldset>
@@ -269,7 +348,7 @@ export function EditorPlantillas({ plantillas, hayMembrete }: { plantillas: Plan
               {pendiente ? "Guardando…" : borrador.id ? "Guardar cambios" : "Crear plantilla"}
             </button>
             <a
-              href={`/admin/certificados/plantillas/vista-previa?p=${enUrl({ nombre: borrador.nombre, base: borrador.base, contenido: borrador.contenido })}`}
+              href={`/admin/certificados/plantillas/vista-previa?p=${aBase64Url({ nombre: borrador.nombre, base: borrador.base, contenido: borrador.contenido })}`}
               target="_blank"
               rel="noopener"
               className={`${btnSecundario} inline-flex items-center`}

@@ -28,7 +28,7 @@ export function dividirEnDos(texto: string): [string, string] {
 export function mayusculasSimat(texto: string): string {
   return texto
     .normalize("NFD")
-    .replace(/(?!̃)[̀-ͯ]/g, "")
+    .replace(/(?!\u0303)[\u0300-\u036f]/g, "")
     .normalize("NFC")
     .toUpperCase();
 }

@@ -54,7 +54,12 @@ export async function getPeriodosGestion(session: Session): Promise<{ anio: Anio
           })
           .from(periodEvents)
           .innerJoin(users, eq(users.id, periodEvents.actorId))
-          .where(inArray(periodEvents.periodId, filas.map((f) => f.p.id)))
+          .where(
+            inArray(
+              periodEvents.periodId,
+              filas.map((f) => f.p.id),
+            ),
+          )
           .orderBy(desc(periodEvents.createdAt))
       : [];
 

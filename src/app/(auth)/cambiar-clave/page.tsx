@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth/session";
-import { CambiarClaveForm } from "@/features/auth/components/cambiar-clave-form";
+import { CambiarClaveForm } from "@/features/ingreso/components/cambiar-clave-form";
 
 export const metadata: Metadata = { title: "Cambiar contraseña" };
 

@@ -9,7 +9,10 @@ test("las plantillas de Kora son válidas", () => {
 });
 
 test("rellena los datos automáticos y deja vacíos los que no tienen valor", () => {
-  assert.equal(rellenar("Que {{estudiante}}, {{ documento }}, {{curso}}.", { estudiante: "Ana Pérez", documento: "T.I. No. 123" }), "Que Ana Pérez, T.I. No. 123, .");
+  assert.equal(
+    rellenar("Que {{estudiante}}, {{ documento }}, {{curso}}.", { estudiante: "Ana Pérez", documento: "T.I. No. 123" }),
+    "Que Ana Pérez, T.I. No. 123, .",
+  );
   assert.equal(rellenar("{{ESTUDIANTE}}", { estudiante: "Ana" }), "Ana");
 });
 

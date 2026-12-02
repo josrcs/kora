@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { withTenant } from "@/db/client";
 import { academicYears } from "@/db/schema";
 import type { Session } from "@/lib/auth/session";
@@ -81,15 +81,4 @@ export async function getAnios(session: Session): Promise<AnioAdmin[]> {
         })),
     }));
   });
-}
-
-/** Años del colegio (para selectores), el activo primero. */
-export async function opcionesAnios(session: Session) {
-  return withTenant(session, (tx) =>
-    tx
-      .select({ id: academicYears.id, anio: academicYears.anio, activo: academicYears.activo })
-      .from(academicYears)
-      .where(and(eq(academicYears.institutionId, session.institutionId)))
-      .orderBy(desc(academicYears.activo), desc(academicYears.anio)),
-  );
 }

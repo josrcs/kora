@@ -23,22 +23,28 @@ async function Contenido() {
     <div className="max-w-4xl space-y-4 px-4 py-5 lg:px-6">
       <div>
         <h1 className="text-lg font-bold">Exportar a SIMAT y Excel</h1>
-        <p className="text-xs text-muted">Descargue la información del año activo sin transcribirla a mano. Los archivos contienen datos personales de menores: guárdelos solo el tiempo necesario.</p>
+        <p className="text-xs text-muted">
+          Descargue la información del año activo sin transcribirla a mano. Los archivos contienen datos personales de menores: guárdelos solo el tiempo
+          necesario.
+        </p>
       </div>
 
       <div className="anim-escalonado grid gap-3 md:grid-cols-2">
         <section className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-sm">
           <h2 className="font-semibold">Cruce con el SIMAT</h2>
           <p className="mt-1 text-xs leading-5 text-muted">
-            Una fila por matrícula: documento, apellidos y nombres separados en mayúsculas sin tildes, código de grado del SIMAT, curso, jornada y
-            novedad (matriculado, retirado o trasladado con su fecha). Para conciliar la matrícula y reportar retiros; los campos que Kora no registra
-            (fecha de nacimiento, sexo, estrato, SISBÉN…) se completan en la plantilla de la Secretaría de Educación.
+            Una fila por matrícula: documento, apellidos y nombres separados en mayúsculas sin tildes, código de grado del SIMAT, curso, jornada y novedad
+            (matriculado, retirado o trasladado con su fecha). Para conciliar la matrícula y reportar retiros; los campos que Kora no registra (fecha de
+            nacimiento, sexo, estrato, SISBÉN…) se completan en la plantilla de la Secretaría de Educación.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <a href="/admin/exportar/simat" className={`${boton} bg-brand text-white hover:bg-brand-hover`}>
               Excel (.xlsx)
             </a>
-            <a href="/admin/exportar/simat?formato=csv" className={`${boton} border border-line-strong bg-surface text-ink-soft hover:border-cielo hover:text-brand`}>
+            <a
+              href="/admin/exportar/simat?formato=csv"
+              className={`${boton} border border-line-strong bg-surface text-ink-soft hover:border-cielo hover:text-brand`}
+            >
               CSV (separado por ;)
             </a>
           </div>
@@ -59,7 +65,9 @@ async function Contenido() {
         {session.rol === "COORDINATOR" && (
           <section className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-sm">
             <h2 className="font-semibold">Consolidado de notas</h2>
-            <p className="mt-1 text-xs leading-5 text-muted">Sábana estudiantes × asignaturas de un periodo, un curso por hoja. Se descarga desde el consolidado, eligiendo el periodo.</p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              Sábana estudiantes × asignaturas de un periodo, un curso por hoja. Se descarga desde el consolidado, eligiendo el periodo.
+            </p>
             <div className="mt-3">
               <Link href="/coordinacion/notas" className={`${boton} border border-line-strong bg-surface text-ink-soft hover:border-cielo hover:text-brand`}>
                 Ir al consolidado

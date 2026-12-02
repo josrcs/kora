@@ -1,6 +1,6 @@
 import { DesempenoBadge } from "@/components/desempeno-badge";
 import { IconLock } from "@/components/icons";
-import { formatNota, type Escala } from "@/lib/grading/calc";
+import { formatNota, type Escala } from "@/lib/notas/calc";
 import type { NotaConvivenciaPortal } from "@/features/convivencia/server/notas";
 
 /** Anillo de progreso con la nota (0 → máximo de la escala). */
@@ -47,7 +47,9 @@ export function ConvivenciaPortal({ filas, escala }: { filas: NotaConvivenciaPor
             <>
               <div className="relative">
                 <Anillo nota={ultima.nota!} escala={escala} />
-                <span className="absolute inset-0 grid place-items-center font-display text-2xl font-extrabold">{formatNota(ultima.nota, escala.decimales)}</span>
+                <span className="absolute inset-0 grid place-items-center font-display text-2xl font-extrabold">
+                  {formatNota(ultima.nota, escala.decimales)}
+                </span>
               </div>
               <div>
                 <p className="text-xs font-semibold tracking-[0.14em] text-blue-200/80 uppercase">Convivencia · {ultima.periodo}</p>
@@ -67,15 +69,18 @@ export function ConvivenciaPortal({ filas, escala }: { filas: NotaConvivenciaPor
           <p className="text-xs text-muted">Promedio de convivencia del año</p>
           <p className="font-display text-3xl font-extrabold text-brand">{promedio === null ? "—" : formatNota(promedio, escala.decimales)}</p>
           <p className="mt-2 text-[13px] leading-5 text-ink-soft">
-            La nota de convivencia valora el cumplimiento del Manual de Convivencia, el respeto y la participación. La registra tu director de
-            grupo o coordinación.
+            La nota de convivencia valora el cumplimiento del Manual de Convivencia, el respeto y la participación. La registra tu director de grupo o
+            coordinación.
           </p>
         </div>
       </div>
 
       <ol className="anim-escalonado space-y-2">
         {filas.map((f) => (
-          <li key={f.numero} className="tarjeta-viva flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface px-5 py-3.5 shadow-tarjeta">
+          <li
+            key={f.numero}
+            className="tarjeta-viva flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface px-5 py-3.5 shadow-tarjeta"
+          >
             <span className="grid size-10 place-items-center rounded-xl bg-brand-soft font-display font-bold text-brand">{f.numero}</span>
             <div className="min-w-40 flex-1">
               <p className="font-semibold text-ink">{f.periodo}</p>
@@ -86,7 +91,9 @@ export function ConvivenciaPortal({ filas, escala }: { filas: NotaConvivenciaPor
                 <span className="text-xs text-muted">Sin nota registrada</span>
               ) : (
                 <>
-                  <span className={`font-mono text-lg font-bold ${f.nota < escala.aprobatoria ? "text-bad" : "text-ink"}`}>{formatNota(f.nota, escala.decimales)}</span>
+                  <span className={`font-mono text-lg font-bold ${f.nota < escala.aprobatoria ? "text-bad" : "text-ink"}`}>
+                    {formatNota(f.nota, escala.decimales)}
+                  </span>
                   <DesempenoBadge desempeno={f.desempeno} />
                 </>
               )

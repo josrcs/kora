@@ -77,7 +77,10 @@ function PorGrupo({ data }: { data: CargaAcademica }) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div>
             <h2 className="font-semibold tracking-tight">
-              Grupo {grupo.codigo} <span className="font-normal text-muted">· {grupo.grado} · {grupo.estudiantes} estudiantes</span>
+              Grupo {grupo.codigo}{" "}
+              <span className="font-normal text-muted">
+                · {grupo.grado} · {grupo.estudiantes} estudiantes
+              </span>
             </h2>
             <p className="text-xs text-muted tabular-nums">
               {horas} horas semanales
@@ -90,9 +93,15 @@ function PorGrupo({ data }: { data: CargaAcademica }) {
           <caption className="sr-only">Asignaturas y docentes del grupo {grupo.codigo}</caption>
           <thead className="text-xs text-muted max-sm:hidden">
             <tr>
-              <th scope="col" className="px-4 py-1.5 font-medium">Asignatura</th>
-              <th scope="col" className="px-2 py-1.5 font-medium" colSpan={3}>Docente e intensidad horaria</th>
-              <th scope="col" className="px-4 py-1.5"><span className="sr-only">Quitar</span></th>
+              <th scope="col" className="px-4 py-1.5 font-medium">
+                Asignatura
+              </th>
+              <th scope="col" className="px-2 py-1.5 font-medium" colSpan={3}>
+                Docente e intensidad horaria
+              </th>
+              <th scope="col" className="px-4 py-1.5">
+                <span className="sr-only">Quitar</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -113,11 +122,21 @@ function PorDocente({ data }: { data: CargaAcademica }) {
         <caption className="sr-only">Carga académica por docente</caption>
         <thead className="border-b border-line text-xs text-muted">
           <tr>
-            <th scope="col" className="px-4 py-2 font-medium">Docente</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Horas/sem</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Asignaciones</th>
-            <th scope="col" className="px-2 py-2 font-medium">Grupos</th>
-            <th scope="col" className="px-4 py-2 font-medium">Director de</th>
+            <th scope="col" className="px-4 py-2 font-medium">
+              Docente
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Horas/sem
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Asignaciones
+            </th>
+            <th scope="col" className="px-2 py-2 font-medium">
+              Grupos
+            </th>
+            <th scope="col" className="px-4 py-2 font-medium">
+              Director de
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -126,9 +145,7 @@ function PorDocente({ data }: { data: CargaAcademica }) {
               <td className="px-4 py-2 font-medium">{d.nombre}</td>
               <td className="px-2 py-2 text-right tabular-nums">{d.horas || <span className="text-muted">—</span>}</td>
               <td className="px-2 py-2 text-right tabular-nums">{d.asignaciones || <span className="text-muted">—</span>}</td>
-              <td className="px-2 py-2 tabular-nums">
-                {d.grupos.length ? d.grupos.join(", ") : <span className="text-warn">Sin carga asignada</span>}
-              </td>
+              <td className="px-2 py-2 tabular-nums">{d.grupos.length ? d.grupos.join(", ") : <span className="text-warn">Sin carga asignada</span>}</td>
               <td className="px-4 py-2 tabular-nums">{d.esDirectorDe.join(", ") || <span className="text-muted">—</span>}</td>
             </tr>
           ))}

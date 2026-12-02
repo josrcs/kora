@@ -16,7 +16,11 @@ export function GenerarCorte({ periodId, rehacer }: { periodId: string; rehacer:
       className="flex flex-col items-end gap-1"
     >
       <input type="hidden" name="periodId" value={periodId} />
-      <button type="submit" disabled={pendiente} className="rounded-xl bg-petroleo px-4 py-2 text-sm font-semibold text-white hover:bg-petroleo-hover disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={pendiente}
+        className="rounded-xl bg-petroleo px-4 py-2 text-sm font-semibold text-white hover:bg-petroleo-hover disabled:opacity-60"
+      >
         {pendiente ? "Generando…" : rehacer ? "Rehacer corte preventivo" : "Generar corte preventivo"}
       </button>
       {estado.error && (

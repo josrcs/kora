@@ -2,9 +2,9 @@
 
 import { useActionState, useState, useTransition } from "react";
 import type { DecisionPromocion } from "@/db/schema";
-import { formatNota } from "@/lib/grading/calc";
+import { formatNota } from "@/lib/notas/calc";
 import { aplicarSugerencias, guardarActa, guardarCriterio, guardarDecision, type EstadoComision } from "../actions";
-import { DECISION_ESTILO, DECISION_LABEL, DECISIONES, type ResultadoEstudiante } from "../tipos";
+import { DECISION_ESTILO, DECISION_LABEL, DECISIONES, type ResultadoEstudiante } from "../types";
 
 const inicial: EstadoComision = { ok: false, error: null };
 const campo =
@@ -56,7 +56,9 @@ function Fila({ e, decimales }: { e: ResultadoEstudiante; decimales: 1 | 2 }) {
         {e.sinNota > 0 && <p className="mt-0.5 text-[11px] text-warn">{e.sinNota} sin nota</p>}
       </td>
       <td className="px-3 py-2.5">
-        <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${DECISION_ESTILO[e.sugerencia]}`}>{DECISION_LABEL[e.sugerencia]}</span>
+        <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${DECISION_ESTILO[e.sugerencia]}`}>
+          {DECISION_LABEL[e.sugerencia]}
+        </span>
       </td>
       <td className="min-w-56 px-3 py-2.5">
         <select
@@ -163,7 +165,11 @@ export function FormActa({ gradeLevelId, acta }: { gradeLevelId: string; acta: {
       </label>
       {estado.error && <p className="text-sm text-bad">{estado.error}</p>}
       {estado.ok && <p className="anim-pop text-sm font-semibold text-ok">{estado.mensaje}</p>}
-      <button type="submit" disabled={pendiente} className="btn-kora h-9 rounded-xl bg-gradient-to-r from-petroleo to-brand px-4 text-sm font-semibold text-white disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={pendiente}
+        className="btn-kora h-9 rounded-xl bg-gradient-to-r from-petroleo to-brand px-4 text-sm font-semibold text-white disabled:opacity-60"
+      >
         {pendiente ? "Guardando…" : acta ? "Actualizar acta" : "Guardar acta"}
       </button>
     </form>
@@ -177,11 +183,22 @@ export function FormCriterio({ max }: { max: number }) {
       <label className="text-xs font-medium text-ink-soft">
         Criterio del SIEE: se promueve con plan de apoyo hasta
         <span className="mt-1 flex items-center gap-2">
-          <input type="number" name="max" min={0} max={10} defaultValue={max} className="h-9 w-20 rounded-lg border border-line bg-surface px-2 text-center font-mono" />
+          <input
+            type="number"
+            name="max"
+            min={0}
+            max={10}
+            defaultValue={max}
+            className="h-9 w-20 rounded-lg border border-line bg-surface px-2 text-center font-mono"
+          />
           <span className="text-[13px] text-ink">asignatura(s) perdida(s)</span>
         </span>
       </label>
-      <button type="submit" disabled={pendiente} className="h-9 rounded-lg border border-line-strong px-3 text-xs font-semibold text-ink-soft hover:border-cielo hover:text-brand">
+      <button
+        type="submit"
+        disabled={pendiente}
+        className="h-9 rounded-lg border border-line-strong px-3 text-xs font-semibold text-ink-soft hover:border-cielo hover:text-brand"
+      >
         {pendiente ? "…" : "Guardar criterio"}
       </button>
       {estado.error && <p className="w-full text-xs text-bad">{estado.error}</p>}

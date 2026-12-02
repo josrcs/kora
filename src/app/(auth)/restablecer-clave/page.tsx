@@ -31,9 +31,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/restablecer-clave">,
         <>
           <div>
             <h1 className="text-xl font-bold">Cree su nueva contraseña</h1>
-            <p className="mt-1 text-sm text-ink-soft">
-              Hola, {enlace.nombres}. Al guardarla se cerrarán las sesiones abiertas en otros equipos.
-            </p>
+            <p className="mt-1 text-sm text-ink-soft">Hola, {enlace.nombres}. Al guardarla se cerrarán las sesiones abiertas en otros equipos.</p>
           </div>
           <FormNuevaClave slug={slug} token={token} />
         </>

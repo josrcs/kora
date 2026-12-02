@@ -1,11 +1,13 @@
 import "server-only";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { DESEMPENO_LABEL, formatNota, reprueba } from "@/lib/grading/calc";
-import { fechaHora, fechaLarga, TIPO_DOCUMENTO } from "../formato";
+import { DESEMPENO_LABEL, formatNota, reprueba } from "@/lib/notas/calc";
+import { fechaHora, fechaLarga } from "@/lib/fechas";
+import { TIPO_DOCUMENTO } from "@/lib/etiquetas";
 import type { BoletinData, FilaBoletin } from "../types";
 import { nombreFirma } from "@/features/documentos/boletin";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { inicialesColegio } from "@/lib/texto";
 
 /** Logo de Kora para el pie del boletín (PNG: react-pdf no lee WebP). */
 const LOGO_KORA = { data: readFileSync(path.join(process.cwd(), "public", "kora-logo-pdf.png")), format: "png" as const };
@@ -82,18 +84,6 @@ const s = StyleSheet.create({
   },
 });
 
-function iniciales(nombre: string) {
-  return (
-    nombre
-      .replace(/\b(Institución|Educativa|Distrital|Departamental|Técnica|Colegio|IED|IE|de|del|la|las|los|y)\b/gi, "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p[0].toUpperCase())
-      .join("") || "IE"
-  );
-}
-
 export type LogoPdf = { data: Buffer; format: "png" | "jpg" };
 
 function BoletinPdf({ data, logo }: { data: BoletinData; logo: LogoPdf | null }) {
@@ -162,7 +152,7 @@ function BoletinPdf({ data, logo }: { data: BoletinData; logo: LogoPdf | null })
             <Image src={membrete.logoUrl} style={{ width: 44, height: 44, objectFit: "contain" }} />
           ) : (
             <View style={s.sello}>
-              <Text style={[s.selloTexto, { color }]}>{iniciales(membrete.nombre)}</Text>
+              <Text style={[s.selloTexto, { color }]}>{inicialesColegio(membrete.nombre)}</Text>
             </View>
           )}
           <View style={{ flex: 1 }}>

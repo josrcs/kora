@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { FormVerificar, MarcoVerificacion, ResultadoVerificacion, VolverIngreso } from "@/features/certificados/verificacion";
+import { FormVerificar, MarcoVerificacion, ResultadoVerificacion, VolverIngreso } from "@/features/certificados/components/verificacion";
 
-export const metadata: Metadata = { title: "Verificar certificado", description: "Verifique la autenticidad de una constancia o un certificado de estudios expedido con Kora." };
+export const metadata: Metadata = {
+  title: "Verificar certificado",
+  description: "Verifique la autenticidad de una constancia o un certificado de estudios expedido con Kora.",
+};
 
 /** Página pública: /verificar?codigo=… (el formulario envía por GET). */
 export default function VerificarPage({ searchParams }: PageProps<"/verificar">) {

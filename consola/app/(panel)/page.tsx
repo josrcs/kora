@@ -90,7 +90,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/">, "searchParams">)
                     <td className="px-2 py-2.5 text-right">{c.docentes}</td>
                     <td className="px-2 py-2.5 text-xs">
                       {c.contratoHasta ? (
-                        <span className={vence !== null && vence < 0 ? "font-semibold text-bad" : vence !== null && vence <= 30 ? "font-semibold text-warn" : "text-ink-soft"}>
+                        <span
+                          className={
+                            vence !== null && vence < 0 ? "font-semibold text-bad" : vence !== null && vence <= 30 ? "font-semibold text-warn" : "text-ink-soft"
+                          }
+                        >
                           {vence !== null && vence < 0 ? "Venció el " : "Hasta el "}
                           {fecha(c.contratoHasta)}
                         </span>
@@ -99,7 +103,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/">, "searchParams">)
                       )}
                     </td>
                     <td className="px-5 py-2.5">
-                      {c.activo ? <span className="text-xs font-semibold text-ok">Activo</span> : <span className="text-xs font-semibold text-bad">Suspendido</span>}
+                      {c.activo ? (
+                        <span className="text-xs font-semibold text-ok">Activo</span>
+                      ) : (
+                        <span className="text-xs font-semibold text-bad">Suspendido</span>
+                      )}
                       {c.directivos === 0 && <p className="text-[11px] text-warn">Sin directivos</p>}
                     </td>
                   </tr>

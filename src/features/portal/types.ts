@@ -1,6 +1,6 @@
-import type { DesempenoCodigo as Desempeno } from "@/lib/grading/calc";
+import type { DesempenoCodigo as Desempeno } from "@/lib/notas/calc";
 import type { DisenoBoletin } from "@/features/documentos/boletin";
-import type { DesempenoCodigo, Escala } from "@/lib/grading/calc";
+import type { DesempenoCodigo, Escala } from "@/lib/notas/calc";
 
 export type EstudianteOpcion = {
   id: string;

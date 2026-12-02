@@ -1,7 +1,8 @@
 import { type NextRequest } from "next/server";
 import { ROLES_ADMINISTRACION, sessionParaAccion } from "@/lib/auth/session";
 import { COLUMNAS_SIMAT, filasSimat } from "@/features/exportar/server";
-import { crearCsv, crearXlsx, nombreArchivo, respuestaXlsx } from "@/lib/xlsx";
+import { crearCsv, crearXlsx, respuestaXlsx } from "@/lib/xlsx";
+import { nombreArchivo } from "@/lib/texto";
 
 /**
  * GET /admin/exportar/simat?formato=xlsx|csv · archivo de cruce con el SIMAT.
@@ -39,7 +40,9 @@ export async function GET(request: NextRequest) {
           ["Hoja SIMAT: una fila por matrícula del año, en mayúsculas sin tildes, con apellidos y nombres separados."],
           ["GRADO usa la codificación del SIMAT: -2 prejardín, -1 jardín, 0 transición, 1 a 11, 12 y 13 ciclos complementarios."],
           ["NOVEDAD: MATRICULADO (activo), RETIRADO o TRASLADADO, con fecha y motivo de retiro. La hoja Novedades trae solo los retiros y traslados."],
-          ["Úselo para conciliar la matrícula del SIMAT y reportar novedades. Para un cargue masivo (Anexo 6A / 5A), copie estas columnas en la plantilla vigente de su Secretaría de Educación."],
+          [
+            "Úselo para conciliar la matrícula del SIMAT y reportar novedades. Para un cargue masivo (Anexo 6A / 5A), copie estas columnas en la plantilla vigente de su Secretaría de Educación.",
+          ],
           ["Kora no registra fecha de nacimiento, sexo, dirección, estrato, SISBÉN, etnia ni discapacidad: esos campos se completan en la plantilla oficial."],
           ["Contiene datos personales de menores (Ley 1581 de 2012): no lo comparta por canales abiertos y bórrelo cuando termine el reporte."],
         ],

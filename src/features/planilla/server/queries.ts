@@ -20,7 +20,7 @@ import {
   users,
 } from "@/db/schema";
 import { ROLES_PLANILLA, type Session } from "@/lib/auth/session";
-import { leerEscala } from "@/lib/grading/escala.server";
+import { leerEscala } from "@/lib/notas/escala";
 import type { ActividadPlanilla, FilaPlanilla, LogroPlanilla, ModoPlanilla, OpcionAsignacion, OpcionPeriodo, PlanillaData } from "../types";
 
 /** Quién abre planillas: el docente (solo las suyas) y coordinación (todas). */
@@ -187,7 +187,12 @@ export async function getPlanilla(session: Session, asignacion: OpcionAsignacion
         ? await tx
             .select({ enrollmentId: activityScores.enrollmentId, activityId: activityScores.activityId, nota: activityScores.nota })
             .from(activityScores)
-            .where(inArray(activityScores.activityId, actividades.map((a) => a.id)))
+            .where(
+              inArray(
+                activityScores.activityId,
+                actividades.map((a) => a.id),
+              ),
+            )
         : [];
     const definitivas = await tx
       .select({
@@ -213,7 +218,18 @@ export async function getPlanilla(session: Session, asignacion: OpcionAsignacion
     const porFila = new Map<string, FilaPlanilla>(
       estudiantes.map((e) => [
         e.enrollmentId,
-        { enrollmentId: e.enrollmentId, studentId: e.studentId, documento: e.documento, nombre: e.nombre ?? "", notas: {}, nota: null, notaRecuperacion: null, fallas: 0, observacion: "", corte: null },
+        {
+          enrollmentId: e.enrollmentId,
+          studentId: e.studentId,
+          documento: e.documento,
+          nombre: e.nombre ?? "",
+          notas: {},
+          nota: null,
+          notaRecuperacion: null,
+          fallas: 0,
+          observacion: "",
+          corte: null,
+        },
       ]),
     );
     for (const p of notasActividad) {

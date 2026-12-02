@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { IconCheck } from "@/components/icons";
-import { expedirCertificado } from "../actions";
+import { expedirCertificado } from "../actions/expedir";
 import type { EstudianteBuscado } from "../server";
 
 const ESTADO: Record<string, string> = { ACTIVA: "vigente", RETIRADA: "retirado(a)", TRASLADADA: "trasladado(a)" };
@@ -89,7 +89,12 @@ export function TarjetaEstudiante({ e, plantillas }: { e: EstudianteBuscado; pla
                 <span className="w-12 font-semibold tabular-nums">{m.anio}</span>
                 <span className="min-w-40 flex-1 text-[13px]">
                   {m.grado} · {m.grupo} <span className="text-muted">· {ESTADO[m.estado]}</span>
-                  {m.anioActivo && <span className="text-muted"> · año en curso ({m.periodosCerrados}/{m.periodos} periodos cerrados)</span>}
+                  {m.anioActivo && (
+                    <span className="text-muted">
+                      {" "}
+                      · año en curso ({m.periodosCerrados}/{m.periodos} periodos cerrados)
+                    </span>
+                  )}
                   {motivo && <span className="block text-[11px] text-muted">{motivo}</span>}
                 </span>
                 <button
