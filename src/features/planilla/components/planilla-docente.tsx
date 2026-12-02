@@ -84,9 +84,9 @@ function parsear(col: Columna, raw: string, escala: Escala, tope: number): Parse
 /* ------------------------------------------------------------------ */
 /*  Componente principal                                               */
 /* ------------------------------------------------------------------ */
-type Props = { data: PlanillaData; asignaciones: OpcionAsignacion[]; periodos: OpcionPeriodo[]; esCoordinacion: boolean; usuarioId: string };
+type Props = { data: PlanillaData; asignaciones: OpcionAsignacion[]; periodos: OpcionPeriodo[]; esCoordinacion: boolean; usuarioId: string; sinConexion: boolean };
 
-export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, usuarioId }: Props) {
+export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, usuarioId, sinConexion }: Props) {
   const router = useRouter();
   const [navegando, startTransition] = useTransition();
   const { escala, actividades, asignacion, periodo, topeRecuperacion } = data;
@@ -188,6 +188,7 @@ export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, 
     assignmentId: asignacion.id,
     periodId: periodo.id,
     editable: data.modo !== "lectura",
+    borradorLocal: sinConexion,
     onGuardado,
     onBloqueo: setBloqueo,
     onRestaurar,

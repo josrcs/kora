@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { getComision } from "@/features/comision/server";
 import { FormActa, FormCriterio, TablaComision } from "@/features/comision/components/comision";
 import { DECISION_LABEL } from "@/features/comision/tipos";
@@ -19,6 +19,7 @@ export default function ComisionPage({ searchParams }: PageProps<"/coordinacion/
 
 async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/comision">, "searchParams">) {
   const session = await requireSession(ROLES_COORDINACION);
+  exigirModulo(session, "comision");
   const params = await searchParams;
   const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const data = await getComision(session, uno(params.grado));

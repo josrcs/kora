@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { avisosDeCoordinacion, opcionesAlcance } from "@/features/avisos/server";
 import { AvisoTarjeta } from "@/features/avisos/components/aviso-tarjeta";
 import { AccionesAviso, FormAviso } from "@/features/avisos/components/form-aviso";
@@ -29,6 +29,7 @@ export default function AvisosCoordinacionPage() {
 
 async function Formulario() {
   const session = await requireSession(ROLES_COORDINACION);
+  exigirModulo(session, "avisos");
   return <FormAviso grados={await opcionesAlcance(session)} />;
 }
 

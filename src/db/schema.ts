@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  customType,
   char,
   date,
   inet,
@@ -75,6 +76,12 @@ export const institutions = pgTable("institutions", {
   notaMaxRecuperacion: nota("nota_max_recuperacion").notNull(),
   /** 0010: asignaturas que se pueden perder y aun ser promovido (con plan de apoyo). */
   maxAsignaturasPerdidas: smallint("max_asignaturas_perdidas").notNull().default(2),
+  /** 0014: plan contratado (lo configura la consola de Kora, nunca el colegio). */
+  plan: varchar("plan", { length: 20 }).notNull().default("COMPLETO"),
+  modulos: text("modulos").array().notNull(),
+  maxEstudiantes: integer("max_estudiantes"),
+  contratoHasta: date("contrato_hasta"),
+  notasInternas: varchar("notas_internas", { length: 2000 }),
   activo: boolean("activo").notNull().default(true),
   /** Generada: nombre + municipio + departamento en minúsculas y sin tildes. */
   busqueda: text("busqueda").generatedAlwaysAs(
@@ -619,8 +626,104 @@ export const issuedCertificates = pgTable("issued_certificates", {
   codigo: char("codigo", { length: 10 }).notNull().unique(),
   destino: varchar("destino", { length: 120 }).notNull().default("A quien interese"),
   emitidoPor: uuid("emitido_por").notNull(),
+  /** 0014: plantilla usada y copia de su contenido (null = plantilla original de Kora). */
+  plantillaId: uuid("plantilla_id"),
+  plantilla: jsonb("plantilla"),
   createdAt: createdAt(),
 });
+
+/* ------------------------------------------------------------------ */
+/*  0014 · Consola de operadores, archivos y documentos editables      */
+/* ------------------------------------------------------------------ */
+export const rolOperador = pgEnum("rol_operador", ["DUENO", "INGENIERO"]);
+export type RolOperador = (typeof rolOperador.enumValues)[number];
+
+export const operators = pgTable("operators", {
+  id: id(),
+  email: varchar("email", { length: 160 }).notNull().unique(),
+  nombre: varchar("nombre", { length: 120 }).notNull(),
+  passwordHash: text("password_hash").notNull(),
+  rol: rolOperador("rol").notNull().default("INGENIERO"),
+  activo: boolean("activo").notNull().default(true),
+  debeCambiarPassword: boolean("debe_cambiar_password").notNull().default(true),
+  totpSecreto: varchar("totp_secreto", { length: 64 }),
+  totpActivo: boolean("totp_activo").notNull().default(false),
+  totpUltimoPaso: bigint("totp_ultimo_paso", { mode: "number" }),
+  sesionVersion: integer("sesion_version").notNull().default(1),
+  ultimoAccesoAt: timestamp("ultimo_acceso_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const operatorLoginAttempts = pgTable("operator_login_attempts", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  email: varchar("email", { length: 160 }).notNull(),
+  ip: inet("ip"),
+  exitoso: boolean("exitoso").notNull(),
+  createdAt: createdAt(),
+});
+
+export const operatorAudit = pgTable("operator_audit", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  operatorId: uuid("operator_id"),
+  accion: varchar("accion", { length: 60 }).notNull(),
+  institutionId: uuid("institution_id"),
+  detalle: jsonb("detalle"),
+  ip: inet("ip"),
+  createdAt: createdAt(),
+});
+
+export const tipoArchivo = pgEnum("tipo_archivo", ["LOGO", "MEMBRETE"]);
+export type TipoArchivo = (typeof tipoArchivo.enumValues)[number];
+
+/** bytea ↔ Buffer. */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+export const institutionFiles = pgTable(
+  "institution_files",
+  {
+    id: id(),
+    institutionId: tenant(),
+    tipo: tipoArchivo("tipo").notNull(),
+    mime: varchar("mime", { length: 20 }).notNull(),
+    nombre: varchar("nombre", { length: 200 }).notNull(),
+    tamano: integer("tamano").notNull(),
+    datos: bytea("datos").notNull(),
+    subidoPor: uuid("subido_por").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("institution_files_tipo_uq").on(t.institutionId, t.tipo)],
+);
+
+export const documentSettings = pgTable(
+  "document_settings",
+  {
+    institutionId: tenant(),
+    tipo: varchar("tipo", { length: 20 }).notNull(),
+    config: jsonb("config").notNull(),
+    updatedBy: uuid("updated_by").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.institutionId, t.tipo] })],
+);
+
+export const certificateTemplates = pgTable(
+  "certificate_templates",
+  {
+    id: id(),
+    institutionId: tenant(),
+    nombre: varchar("nombre", { length: 80 }).notNull(),
+    base: tipoCertificado("base").notNull(),
+    soloVigentes: boolean("solo_vigentes").notNull().default(false),
+    contenido: jsonb("contenido").notNull(),
+    activo: boolean("activo").notNull().default(true),
+    createdBy: uuid("created_by").notNull(),
+    updatedBy: uuid("updated_by").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("certificate_templates_nombre_uq").on(t.institutionId, t.nombre)],
+);
 
 export const passwordResets = pgTable("password_resets", {
   id: id(),

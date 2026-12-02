@@ -7,11 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "test": "tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p consola",
+    "test": "tsx --test \"src/**/*.test.ts\" \"consola/**/*.test.ts\"",
     "db:migrate": "tsx --env-file=.env.local scripts/migrate.ts",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
     "db:reset": "tsx --env-file=.env.local scripts/migrate.ts --reset && tsx --env-file=.env.local scripts/seed.ts",
+    "consola:dev": "node scripts/consola.mjs dev consola --port 3300",
+    "consola:build": "node scripts/consola.mjs build consola",
+    "consola:start": "node scripts/consola.mjs start consola --port 3300",
+    "consola:operador": "tsx --env-file=.env.local scripts/crear-operador.ts",
     "demo:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts"
   },
   "dependencies": {

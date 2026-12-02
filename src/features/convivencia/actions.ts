@@ -26,7 +26,7 @@ function fallo(err: unknown, contexto: string): EstadoConvivencia {
  * coordinación abre un proceso disciplinario (la base lo exige también).
  */
 export async function crearAnotacion(_prev: EstadoConvivencia, formData: FormData): Promise<EstadoConvivencia> {
-  const session = await sessionParaAccion(ROLES_ANOTACIONES);
+  const session = await sessionParaAccion(ROLES_ANOTACIONES, "convivencia");
   if (!session) return { ok: false, error: "Su rol no permite registrar anotaciones." };
   const parsed = anotacionSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -88,7 +88,7 @@ export async function crearAnotacion(_prev: EstadoConvivencia, formData: FormDat
 
 /** Cierra un proceso disciplinario con su conclusión (solo coordinación / administración). */
 export async function cerrarProceso(_prev: EstadoConvivencia, formData: FormData): Promise<EstadoConvivencia> {
-  const session = await sessionParaAccion(ROLES_PROCESOS);
+  const session = await sessionParaAccion(ROLES_PROCESOS, "convivencia");
   if (!session) return { ok: false, error: "Solo coordinación puede cerrar procesos disciplinarios." };
   const parsed = cerrarProcesoSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };

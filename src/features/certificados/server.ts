@@ -1,10 +1,11 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { db, withTenant } from "@/db/client";
+import { db, withTenant, type Tx } from "@/db/client";
 import {
   academicYears,
   areas,
+  certificateTemplates,
   enrollments,
   gradeLevels,
   grades,
@@ -23,6 +24,9 @@ import type { Session } from "@/lib/auth/session";
 import { leerEscala } from "@/lib/grading/escala.server";
 import { calcularDefinitiva, desempenoDe, type DesempenoCodigo, type Escala } from "@/lib/grading/calc";
 import type { Membrete } from "@/features/portal/types";
+import { fechaLarga, TIPO_DOCUMENTO } from "@/features/portal/formato";
+import { archivosDelColegio, nombresDirectivos } from "@/features/documentos/server";
+import { contenidoSchema, PLANTILLAS_KORA, plantillaKoraDe, type ContenidoPlantilla, type Marcador, type PlantillaCompleta } from "./plantillas";
 
 export type MatriculaBuscada = {
   enrollmentId: string;
@@ -159,6 +163,9 @@ export async function certificadosRecientes(session: Session): Promise<Certifica
 
 export type FilaCertificado = { asignatura: string; intensidadHoraria: number; nota: number | null; desempeno: DesempenoCodigo | null };
 
+/** Copia de la plantilla con la que se expidió (o se previsualiza) un documento. */
+export type PlantillaCopia = { nombre: string; base: TipoCertificado; contenido: ContenidoPlantilla };
+
 export type DatosCertificado = {
   tipo: TipoCertificado;
   numero: string;
@@ -171,6 +178,12 @@ export type DatosCertificado = {
   anioActivo: boolean;
   rector: string | null;
   emisor: { nombre: string; rol: string };
+  plantilla: PlantillaCopia;
+  /** Valores de los datos automáticos ({{estudiante}}…) para este documento. */
+  valores: Record<Marcador, string>;
+  /** Imágenes del colegio disponibles (módulo «documentos»). */
+  hayLogo: boolean;
+  hayMembrete: boolean;
   /** Solo en el certificado de notas. */
   notas: {
     escala: Escala;
@@ -182,133 +195,257 @@ export type DatosCertificado = {
   } | null;
 };
 
+const JORNADA_TEXTO: Record<string, string> = { MANANA: "mañana", TARDE: "tarde", NOCHE: "noche", UNICA: "única", FIN_DE_SEMANA: "fin de semana" };
+const CARGO: Record<string, string> = { ADMIN: "Secretaría académica", COORDINATOR: "Coordinación académica", RECTOR: "Rectoría" };
+
+/** "a los 15 días del mes de marzo de 2026" (forma usual de los certificados colombianos). */
+export function fechaExpedicion(iso: string) {
+  const f = new Date(iso);
+  const dia = Number(f.toLocaleDateString("en-US", { day: "numeric", timeZone: "America/Bogota" }));
+  const mes = f.toLocaleDateString("es-CO", { month: "long", timeZone: "America/Bogota" });
+  const anio = f.toLocaleDateString("en-US", { year: "numeric", timeZone: "America/Bogota" });
+  return `${dia === 1 ? "al primer día" : `a los ${dia} días`} del mes de ${mes} de ${anio}`;
+}
+
+/** La copia guardada, validada; si no hay (certificados de antes de las plantillas) o no es válida, la de Kora. */
+export function plantillaDeCopia(copia: unknown, tipo: TipoCertificado): PlantillaCopia {
+  const c = copia as Partial<PlantillaCopia> | null;
+  const contenido = contenidoSchema.safeParse(c?.contenido);
+  if (c && contenido.success && (c.base === "CONSTANCIA" || c.base === "CERTIFICADO_NOTAS")) {
+    return { nombre: String(c.nombre ?? ""), base: c.base, contenido: contenido.data };
+  }
+  const k = plantillaKoraDe(tipo);
+  return { nombre: k.nombre, base: k.base, contenido: k.contenido };
+}
+
+type Emision = { tipo: TipoCertificado; numero: string; codigo: string; destino: string; expedido: string; emisor: { nombre: string; rol: string }; plantilla: PlantillaCopia };
+
+/** Arma todo lo que lleva el PDF a partir de la matrícula y de los datos de la emisión. */
+async function armarDatos(tx: Tx, session: Session, enrollmentId: string, e: Emision): Promise<DatosCertificado | null> {
+  const estudiante = alias(users, "estudiante_cert");
+  const [m] = await tx
+    .select({
+      estudianteNombre: sql<string>`${estudiante.nombres} || ' ' || ${estudiante.apellidos}`,
+      tipoDocumento: estudiante.tipoDocumento,
+      documento: estudiante.documentoIdentidad,
+      groupId: enrollments.groupId,
+      academicYearId: enrollments.academicYearId,
+      estado: enrollments.estado,
+      fechaMatricula: enrollments.fechaMatricula,
+      fechaRetiro: enrollments.fechaRetiro,
+      grado: gradeLevels.nombre,
+      grupo: groups.codigo,
+      jornada: groups.jornada,
+      anio: academicYears.anio,
+      anioActivo: academicYears.activo,
+    })
+    .from(enrollments)
+    .innerJoin(estudiante, eq(estudiante.id, enrollments.studentId))
+    .innerJoin(groups, eq(groups.id, enrollments.groupId))
+    .innerJoin(gradeLevels, eq(gradeLevels.id, groups.gradeLevelId))
+    .innerJoin(academicYears, eq(academicYears.id, enrollments.academicYearId))
+    .where(and(eq(enrollments.id, enrollmentId), eq(enrollments.institutionId, session.institutionId)));
+  if (!m) return null;
+
+  const [membrete] = await tx
+    .select({
+      nombre: institutions.nombre,
+      codigoDane: institutions.codigoDane,
+      nit: institutions.nit,
+      municipio: institutions.municipio,
+      departamento: institutions.departamento,
+      direccion: institutions.direccion,
+      telefono: institutions.telefono,
+      resolucion: institutions.resolucion,
+      logoUrl: institutions.logoUrl,
+    })
+    .from(institutions)
+    .where(eq(institutions.id, session.institutionId));
+  const directivos = await nombresDirectivos(tx, session.institutionId);
+  const archivos = session.modulos.includes("documentos") ? await archivosDelColegio(tx, session.institutionId) : {};
+
+  let notas: DatosCertificado["notas"] = null;
+  if (e.plantilla.base === "CERTIFICADO_NOTAS") {
+    const escala = await leerEscala(tx, session.institutionId);
+    const pers = await tx
+      .select({ id: periods.id, numero: periods.numero, nombre: periods.nombre, porcentaje: periods.porcentaje, cerrado: periods.cerrado })
+      .from(periods)
+      .where(eq(periods.academicYearId, m.academicYearId))
+      .orderBy(asc(periods.numero));
+    const cerrados = pers.filter((p) => p.cerrado);
+    const carga = await tx
+      .select({ id: teacherAssignments.id, asignatura: subjects.nombre, area: areas.nombre, ih: teacherAssignments.intensidadHoraria })
+      .from(teacherAssignments)
+      .innerJoin(subjects, eq(subjects.id, teacherAssignments.subjectId))
+      .innerJoin(areas, eq(areas.id, subjects.areaId))
+      .where(eq(teacherAssignments.groupId, m.groupId))
+      .orderBy(asc(areas.orden), asc(subjects.nombre));
+    const cal = cerrados.length
+      ? await tx
+          .select({ asignacion: grades.teacherAssignmentId, periodId: grades.periodId, nota: grades.notaFinal })
+          .from(grades)
+          .where(and(eq(grades.enrollmentId, enrollmentId), inArray(grades.periodId, cerrados.map((p) => p.id))))
+      : [];
+    const porArea = new Map<string, FilaCertificado[]>();
+    const finales: number[] = [];
+    for (const a of carga) {
+      const deEsta = Object.fromEntries(cal.filter((x) => x.asignacion === a.id).map((x) => [x.periodId, x.nota]));
+      const r = calcularDefinitiva(cerrados, deEsta, escala.decimales);
+      const nota = r.nota ?? r.parcial;
+      if (nota !== null) finales.push(nota);
+      porArea.set(a.area, [...(porArea.get(a.area) ?? []), { asignatura: a.asignatura, intensidadHoraria: a.ih, nota, desempeno: desempenoDe(nota, escala) }]);
+    }
+    const [dec] = await tx.select({ decision: promotionDecisions.decision }).from(promotionDecisions).where(eq(promotionDecisions.enrollmentId, enrollmentId));
+    notas = {
+      escala,
+      areas: [...porArea.entries()].map(([nombre, filas]) => ({ nombre, filas })),
+      periodosCerrados: cerrados.map((p) => ({ numero: p.numero, nombre: p.nombre })),
+      periodosTotales: pers.length,
+      decision: dec?.decision ?? null,
+      promedio: finales.length ? Math.round((finales.reduce((s, n) => s + n, 0) / finales.length) * 100) / 100 : null,
+    };
+  }
+
+  const enCurso = notas ? notas.periodosCerrados.length < notas.periodosTotales : m.anioActivo;
+  const aQuienInteresa = /^a quien interese$/i.test(e.destino.trim());
+  const valores: Record<Marcador, string> = {
+    estudiante: m.estudianteNombre.toUpperCase(),
+    documento: `${TIPO_DOCUMENTO[m.tipoDocumento] ?? m.tipoDocumento} No. ${m.documento}`,
+    grado: m.grado,
+    curso: m.grupo,
+    jornada: JORNADA_TEXTO[m.jornada] ?? m.jornada.toLowerCase(),
+    anio: String(m.anio),
+    fecha_matricula: fechaLarga(m.fechaMatricula),
+    colegio: membrete.nombre,
+    dane: membrete.codigoDane,
+    municipio: membrete.municipio,
+    departamento: membrete.departamento,
+    fecha_expedicion: fechaExpedicion(e.expedido),
+    destino_frase: aQuienInteresa ? "a quien interese" : `con destino a ${e.destino}`,
+    destino: e.destino,
+    rector: directivos.rector ?? "",
+    coordinador: directivos.coordinador ?? "",
+    emisor: e.emisor.nombre,
+    cargo_emisor: CARGO[e.emisor.rol] ?? "",
+    cursa_o_curso: enCurso ? "cursa" : "cursó",
+    alcance_valoraciones: notas && enCurso ? `acumuladas a la fecha (${notas.periodosCerrados.map((p) => p.nombre).join(", ")} de ${notas.periodosTotales} periodos)` : "finales",
+    nota_retiro: m.estado === "RETIRADA" && m.fechaRetiro ? `, hasta su retiro el ${fechaLarga(m.fechaRetiro)}` : "",
+  };
+
+  return {
+    tipo: e.tipo,
+    numero: e.numero,
+    codigo: e.codigo,
+    destino: e.destino,
+    expedido: e.expedido,
+    membrete,
+    estudiante: {
+      nombre: m.estudianteNombre,
+      tipoDocumento: m.tipoDocumento,
+      documento: m.documento,
+      grado: m.grado,
+      grupo: m.grupo,
+      jornada: m.jornada,
+      estado: m.estado,
+      fechaMatricula: m.fechaMatricula,
+      fechaRetiro: m.fechaRetiro,
+    },
+    anio: m.anio,
+    anioActivo: m.anioActivo,
+    rector: directivos.rector,
+    emisor: e.emisor,
+    plantilla: e.plantilla,
+    valores,
+    hayLogo: !!archivos.LOGO,
+    hayMembrete: !!archivos.MEMBRETE,
+    notas,
+  };
+}
+
 /** Todo lo que lleva el PDF de un certificado ya expedido (se puede volver a descargar idéntico). */
 export async function datosCertificado(session: Session, certificadoId: string): Promise<DatosCertificado | null> {
   return withTenant(session, async (tx) => {
-    const estudiante = alias(users, "estudiante_cert");
     const emisor = alias(users, "emisor_cert");
     const [c] = await tx
       .select({
         tipo: issuedCertificates.tipo,
+        enrollmentId: issuedCertificates.enrollmentId,
         anioEmision: issuedCertificates.anioEmision,
         consecutivo: issuedCertificates.consecutivo,
         codigo: issuedCertificates.codigo,
         destino: issuedCertificates.destino,
         createdAt: issuedCertificates.createdAt,
-        estudianteNombre: sql<string>`${estudiante.nombres} || ' ' || ${estudiante.apellidos}`,
-        tipoDocumento: estudiante.tipoDocumento,
-        documento: estudiante.documentoIdentidad,
-        enrollmentId: enrollments.id,
-        groupId: enrollments.groupId,
-        academicYearId: enrollments.academicYearId,
-        estado: enrollments.estado,
-        fechaMatricula: enrollments.fechaMatricula,
-        fechaRetiro: enrollments.fechaRetiro,
-        grado: gradeLevels.nombre,
-        grupo: groups.codigo,
-        jornada: groups.jornada,
-        anio: academicYears.anio,
-        anioActivo: academicYears.activo,
+        plantilla: issuedCertificates.plantilla,
         emisorNombre: sql<string>`${emisor.nombres} || ' ' || ${emisor.apellidos}`,
         emisorRol: emisor.rol,
       })
       .from(issuedCertificates)
-      .innerJoin(enrollments, eq(enrollments.id, issuedCertificates.enrollmentId))
-      .innerJoin(estudiante, eq(estudiante.id, enrollments.studentId))
-      .innerJoin(groups, eq(groups.id, enrollments.groupId))
-      .innerJoin(gradeLevels, eq(gradeLevels.id, groups.gradeLevelId))
-      .innerJoin(academicYears, eq(academicYears.id, enrollments.academicYearId))
       .innerJoin(emisor, eq(emisor.id, issuedCertificates.emitidoPor))
       .where(and(eq(issuedCertificates.id, certificadoId), eq(issuedCertificates.institutionId, session.institutionId)));
     if (!c) return null;
-
-    const [membrete] = await tx
-      .select({
-        nombre: institutions.nombre,
-        codigoDane: institutions.codigoDane,
-        nit: institutions.nit,
-        municipio: institutions.municipio,
-        departamento: institutions.departamento,
-        direccion: institutions.direccion,
-        telefono: institutions.telefono,
-        resolucion: institutions.resolucion,
-        logoUrl: institutions.logoUrl,
-      })
-      .from(institutions)
-      .where(eq(institutions.id, session.institutionId));
-    const [rector] = await tx
-      .select({ nombre: sql<string>`${users.nombres} || ' ' || ${users.apellidos}` })
-      .from(users)
-      .where(and(eq(users.institutionId, session.institutionId), eq(users.rol, "RECTOR"), eq(users.activo, true)))
-      .limit(1);
-
-    let notas: DatosCertificado["notas"] = null;
-    if (c.tipo === "CERTIFICADO_NOTAS") {
-      const escala = await leerEscala(tx, session.institutionId);
-      const pers = await tx
-        .select({ id: periods.id, numero: periods.numero, nombre: periods.nombre, porcentaje: periods.porcentaje, cerrado: periods.cerrado })
-        .from(periods)
-        .where(eq(periods.academicYearId, c.academicYearId))
-        .orderBy(asc(periods.numero));
-      const cerrados = pers.filter((p) => p.cerrado);
-      const carga = await tx
-        .select({ id: teacherAssignments.id, asignatura: subjects.nombre, area: areas.nombre, ih: teacherAssignments.intensidadHoraria })
-        .from(teacherAssignments)
-        .innerJoin(subjects, eq(subjects.id, teacherAssignments.subjectId))
-        .innerJoin(areas, eq(areas.id, subjects.areaId))
-        .where(eq(teacherAssignments.groupId, c.groupId))
-        .orderBy(asc(areas.orden), asc(subjects.nombre));
-      const cal = cerrados.length
-        ? await tx
-            .select({ asignacion: grades.teacherAssignmentId, periodId: grades.periodId, nota: grades.notaFinal })
-            .from(grades)
-            .where(and(eq(grades.enrollmentId, c.enrollmentId), inArray(grades.periodId, cerrados.map((p) => p.id))))
-        : [];
-      const porArea = new Map<string, FilaCertificado[]>();
-      const finales: number[] = [];
-      for (const a of carga) {
-        const deEsta = Object.fromEntries(cal.filter((x) => x.asignacion === a.id).map((x) => [x.periodId, x.nota]));
-        const r = calcularDefinitiva(cerrados, deEsta, escala.decimales);
-        const nota = r.nota ?? r.parcial;
-        if (nota !== null) finales.push(nota);
-        porArea.set(a.area, [...(porArea.get(a.area) ?? []), { asignatura: a.asignatura, intensidadHoraria: a.ih, nota, desempeno: desempenoDe(nota, escala) }]);
-      }
-      const [dec] = await tx.select({ decision: promotionDecisions.decision }).from(promotionDecisions).where(eq(promotionDecisions.enrollmentId, c.enrollmentId));
-      notas = {
-        escala,
-        areas: [...porArea.entries()].map(([nombre, filas]) => ({ nombre, filas })),
-        periodosCerrados: cerrados.map((p) => ({ numero: p.numero, nombre: p.nombre })),
-        periodosTotales: pers.length,
-        decision: dec?.decision ?? null,
-        promedio: finales.length ? Math.round((finales.reduce((s, n) => s + n, 0) / finales.length) * 100) / 100 : null,
-      };
-    }
-
-    return {
+    return armarDatos(tx, session, c.enrollmentId, {
       tipo: c.tipo,
       numero: numeroCertificado(c.anioEmision, c.consecutivo),
       codigo: c.codigo,
       destino: c.destino,
       expedido: c.createdAt.toISOString(),
-      membrete,
-      estudiante: {
-        nombre: c.estudianteNombre,
-        tipoDocumento: c.tipoDocumento,
-        documento: c.documento,
-        grado: c.grado,
-        grupo: c.grupo,
-        jornada: c.jornada,
-        estado: c.estado,
-        fechaMatricula: c.fechaMatricula,
-        fechaRetiro: c.fechaRetiro,
-      },
-      anio: c.anio,
-      anioActivo: c.anioActivo,
-      rector: rector?.nombre ?? null,
       emisor: { nombre: c.emisorNombre, rol: c.emisorRol },
-      notas,
-    };
+      plantilla: plantillaDeCopia(c.plantilla, c.tipo),
+    });
   });
+}
+
+/** Documento de muestra (sin consecutivo ni registro) para la vista previa de una plantilla. */
+export async function datosMuestra(session: Session, enrollmentId: string, plantilla: PlantillaCopia): Promise<DatosCertificado | null> {
+  return withTenant(session, async (tx) => {
+    const [yo] = await tx
+      .select({ nombre: sql<string>`${users.nombres} || ' ' || ${users.apellidos}`, rol: users.rol })
+      .from(users)
+      .where(eq(users.id, session.userId));
+    return armarDatos(tx, session, enrollmentId, {
+      tipo: plantilla.base,
+      numero: `${new Date().getFullYear()}-MUESTRA`,
+      codigo: "MUESTRA000",
+      destino: "A quien interese",
+      expedido: new Date().toISOString(),
+      emisor: { nombre: yo?.nombre ?? "", rol: yo?.rol ?? "ADMIN" },
+      plantilla,
+    });
+  });
+}
+
+/** Una matrícula para la vista previa: la primera vigente del año activo (con periodos cerrados si la plantilla lleva notas). */
+export async function matriculaDeMuestra(session: Session): Promise<string | null> {
+  const [m] = await withTenant(session, (tx) =>
+    tx
+      .select({ id: enrollments.id })
+      .from(enrollments)
+      .innerJoin(academicYears, and(eq(academicYears.id, enrollments.academicYearId), eq(academicYears.activo, true)))
+      .innerJoin(groups, eq(groups.id, enrollments.groupId))
+      .innerJoin(gradeLevels, eq(gradeLevels.id, groups.gradeLevelId))
+      .where(and(eq(enrollments.institutionId, session.institutionId), eq(enrollments.estado, "ACTIVA")))
+      .orderBy(asc(gradeLevels.codigo), asc(groups.codigo))
+      .limit(1),
+  );
+  return m?.id ?? null;
+}
+
+/** Plantillas para expedir: las de Kora y, con el módulo «documentos», las del colegio. */
+export async function listarPlantillas(session: Session, { incluirInactivas = false } = {}): Promise<PlantillaCompleta[]> {
+  if (!session.modulos.includes("documentos")) return PLANTILLAS_KORA;
+  const filas = await withTenant(session, (tx) =>
+    tx
+      .select()
+      .from(certificateTemplates)
+      .where(and(eq(certificateTemplates.institutionId, session.institutionId), incluirInactivas ? undefined : eq(certificateTemplates.activo, true)))
+      .orderBy(asc(certificateTemplates.nombre)),
+  );
+  const propias: PlantillaCompleta[] = [];
+  for (const f of filas) {
+    const c = contenidoSchema.safeParse(f.contenido);
+    if (c.success) propias.push({ id: f.id, nombre: f.nombre, base: f.base, soloVigentes: f.soloVigentes, contenido: c.data, propia: true, activo: f.activo });
+  }
+  return [...PLANTILLAS_KORA, ...propias];
 }
 
 export type Verificacion = {

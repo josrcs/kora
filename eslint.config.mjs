@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Consola de operadores (aplicación aparte en consola/).
+    "consola/.next/**",
+    "consola/next-env.d.ts",
   ]),
 ]);
 

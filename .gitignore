@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# consola de operadores
+/consola/.next/
+/consola/next-env.d.ts

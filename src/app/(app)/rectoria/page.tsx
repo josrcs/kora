@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconLock } from "@/components/icons";
 import { withTenant } from "@/db/client";
-import { requireSession, ROLES_RECTORIA } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_RECTORIA } from "@/lib/auth/session";
 import { leerEscala } from "@/lib/grading/escala.server";
 import { getRectoria } from "@/features/rectoria/server/rectoria";
 import { PromediosCursos } from "@/features/rectoria/components/promedios-cursos";
@@ -27,6 +27,7 @@ export default function RectoriaPage() {
 
 async function Panel() {
   const session = await requireSession(ROLES_RECTORIA);
+  exigirModulo(session, "rectoria");
   const data = await getRectoria(session);
   if (!data) return <SinAnioActivo />;
   const escala = await withTenant(session, (tx) => leerEscala(tx, session.institutionId));

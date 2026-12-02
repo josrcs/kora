@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconLock } from "@/components/icons";
 import { SelectorGrupo } from "@/components/selector-grupo";
-import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { fechaCorta } from "@/lib/fechas";
 import { fechaHora } from "@/features/portal/formato";
 import { getCorte } from "@/features/corte/server/corte";
@@ -22,6 +22,7 @@ export default function CortePage({ searchParams }: PageProps<"/coordinacion/cor
 
 async function Corte({ searchParams }: Pick<PageProps<"/coordinacion/corte">, "searchParams">) {
   const session = await requireSession(ROLES_COORDINACION);
+  exigirModulo(session, "corte");
   const params = await searchParams;
   const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const data = await getCorte(session, uno(params.periodo), uno(params.grupo));

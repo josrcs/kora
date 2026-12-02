@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_COORDINACION } from "@/lib/auth/session";
 import { fechaCorta, hoyISO } from "@/lib/fechas";
 import { getReporteAusentes, UMBRALES, type Contacto } from "@/features/ausentes/server";
 import { filtrosAusentes } from "@/features/ausentes/filtros";
@@ -29,6 +29,7 @@ function moverDia(iso: string, dias: number) {
 
 async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/ausentes">, "searchParams">) {
   const session = await requireSession(ROLES_COORDINACION);
+  exigirModulo(session, "asistencia");
   const f = filtrosAusentes(await searchParams);
   const data = await getReporteAusentes(session, f.fecha, f.alcance, f.umbral);
   if (!data) return <SinAnioActivo />;

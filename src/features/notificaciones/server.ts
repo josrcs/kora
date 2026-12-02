@@ -45,6 +45,12 @@ async function acudientesDe(tx: Tx, institutionId: string, studentIds: string[])
   return filas.map((f) => ({ ...f, email: f.email!, estudiante: f.estudiante }));
 }
 
+/** Módulo "correos a las familias" del plan del colegio (los de seguridad no pasan por aquí). */
+async function correoActivo(tx: Tx, institutionId: string) {
+  const [i] = await tx.select({ modulos: institutions.modulos }).from(institutions).where(eq(institutions.id, institutionId));
+  return !!i?.modulos.includes("correo");
+}
+
 async function nombreColegio(tx: Tx, institutionId: string) {
   const [i] = await tx.select({ nombre: institutions.nombre }).from(institutions).where(eq(institutions.id, institutionId));
   return i?.nombre ?? "su colegio";
@@ -52,6 +58,7 @@ async function nombreColegio(tx: Tx, institutionId: string) {
 
 /** Boletín publicado: a los acudientes de todos los estudiantes con matrícula activa del año activo. */
 export async function notificarBoletin(tx: Tx, institutionId: string, periodo: string) {
+  if (!(await correoActivo(tx, institutionId))) return 0;
   const activos = await tx
     .select({ id: enrollments.studentId })
     .from(enrollments)
@@ -74,6 +81,7 @@ export async function notificarBoletin(tx: Tx, institutionId: string, periodo: s
 
 /** Inasistencias de una clase: solo por los estudiantes que quedaron como ausentes en este guardado. */
 export async function notificarAusencias(tx: Tx, institutionId: string, studentIds: string[], asignatura: string, fecha: string) {
+  if (!(await correoActivo(tx, institutionId))) return 0;
   const destinatarios = await acudientesDe(tx, institutionId, studentIds);
   const dia = new Date(`${fecha}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
   return encolarCorreos(
@@ -91,6 +99,7 @@ export async function notificarAusencias(tx: Tx, institutionId: string, studentI
 
 /** Nueva anotación en el observador: sin contenido (dato de convivencia de un menor), solo la invitación a leerla y firmarla. */
 export async function notificarAnotacion(tx: Tx, institutionId: string, studentId: string) {
+  if (!(await correoActivo(tx, institutionId))) return 0;
   const destinatarios = await acudientesDe(tx, institutionId, [studentId]);
   const colegio = await nombreColegio(tx, institutionId);
   return encolarCorreos(
@@ -108,6 +117,7 @@ export async function notificarAnotacion(tx: Tx, institutionId: string, studentI
 
 /** Plan de mejoramiento nuevo: sin la asignatura ni la nota (dato académico de un menor), solo la fecha de entrega. */
 export async function notificarPlan(tx: Tx, institutionId: string, studentId: string, fechaEntrega: string) {
+  if (!(await correoActivo(tx, institutionId))) return 0;
   const destinatarios = await acudientesDe(tx, institutionId, [studentId]);
   const colegio = await nombreColegio(tx, institutionId);
   const fecha = new Date(`${fechaEntrega}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
@@ -130,6 +140,7 @@ export async function notificarAviso(
   institutionId: string,
   aviso: { titulo: string; cuerpo: string; audiencia: AudienciaAviso; gradeLevelId: string | null; groupId: string | null },
 ) {
+  if (!(await correoActivo(tx, institutionId))) return 0;
   const matriculas = await tx
     .select({ studentId: enrollments.studentId })
     .from(enrollments)

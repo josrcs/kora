@@ -1,0 +1,4 @@
+/* Mismos tokens visuales de Kora (colores, tipografías, botones). */
+@import "../../src/app/globals.css";
+/* Tailwind también debe leer las clases de la consola. */
+@source "../";

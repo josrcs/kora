@@ -9,7 +9,7 @@ import { crearCsv, crearXlsx, nombreArchivo, respuestaXlsx } from "@/lib/xlsx";
  * novedades y de instrucciones.
  */
 export async function GET(request: NextRequest) {
-  const session = await sessionParaAccion(ROLES_ADMINISTRACION);
+  const session = await sessionParaAccion(ROLES_ADMINISTRACION, "exportaciones");
   if (!session) return new Response("No autorizado", { status: 403 });
   const r = await filasSimat(session);
   if (!r) return new Response("No hay un año lectivo activo", { status: 404 });

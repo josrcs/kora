@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { tieneModulo } from "@/lib/auth/session";
 import { withTenant } from "@/db/client";
 import { academicYears, enrollments } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -18,6 +19,7 @@ const schema = z.object({ anioDestinoId: z.uuid({ error: "Seleccione el año des
  */
 export async function ejecutarPromocion(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
   return ejecutar("promoción de año", async (session) => {
+    if (!tieneModulo(session, "comision")) throw new Rechazo("El plan del colegio no incluye la comisión y promoción.");
     const d = parsear(schema, formData);
     return withTenant(session, async (tx) => {
       const plan = await planPromocion(tx, session.institutionId, d.anioDestinoId);

@@ -36,7 +36,7 @@ export type ResultadoAsistencia = { ok: true; mensaje: string } | { ok: false; e
  * la planilla se recalculan en la base (trigger) con cada registro.
  */
 export async function guardarAsistencia(input: z.input<typeof guardarSchema>): Promise<ResultadoAsistencia> {
-  const session = await sessionParaAccion(ROLES_PLANILLA);
+  const session = await sessionParaAccion(ROLES_PLANILLA, "asistencia");
   if (!session) return { ok: false, error: "Su rol no permite pasar lista." };
   const parsed = guardarSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -136,7 +136,7 @@ export async function guardarAsistencia(input: z.input<typeof guardarSchema>): P
 
 /** Borra una clase registrada por error (y sus registros); las fallas se recalculan. */
 export async function eliminarClase(sessionId: string): Promise<ResultadoAsistencia> {
-  const session = await sessionParaAccion(ROLES_PLANILLA);
+  const session = await sessionParaAccion(ROLES_PLANILLA, "asistencia");
   if (!session) return { ok: false, error: "Sin permiso." };
   if (!z.uuid().safeParse(sessionId).success) return { ok: false, error: "Clase inválida." };
   try {

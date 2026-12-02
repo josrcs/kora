@@ -6,7 +6,7 @@ import { crearXlsx, respuestaXlsx } from "@/lib/xlsx";
 
 /** GET /coordinacion/notas/excel?periodo=<uuid>&grupo=<uuid opcional> · consolidado en Excel (un curso o todo el colegio). */
 export async function GET(request: NextRequest) {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "exportaciones");
   if (!session) return new Response("No autorizado", { status: 403 });
   const p = request.nextUrl.searchParams;
   const periodo = z.uuid().optional().safeParse(p.get("periodo") ?? undefined);

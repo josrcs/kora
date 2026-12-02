@@ -1,4 +1,5 @@
 import type { DesempenoCodigo as Desempeno } from "@/lib/grading/calc";
+import type { DisenoBoletin } from "@/features/documentos/boletin";
 import type { DesempenoCodigo, Escala } from "@/lib/grading/calc";
 
 export type EstudianteOpcion = {
@@ -69,6 +70,10 @@ export type BoletinData = {
   /** Nota de convivencia del periodo (0007). */
   convivencia: { nota: number | null; desempeno: Desempeno | null; observacion: string | null };
   generadoEn: string;
+  /** 0014: diseño del colegio (o el de Kora), si hay logo propio y nombres para las firmas. */
+  diseno: DisenoBoletin;
+  logoPropio: boolean;
+  directivos: { rector: string | null; coordinador: string | null };
 };
 
 export type AsistenciaData = {

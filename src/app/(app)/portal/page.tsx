@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { withTenant } from "@/db/client";
 import { requireSession } from "@/lib/auth/session";
+import type { ModuloId } from "@/lib/modulos";
 import { IconLock } from "@/components/icons";
 import { estudiantesDelPortal } from "@/features/portal/server/acceso";
 import { getAsistencia, getBoletin, getConvivenciaPortal, getInformePreventivo, getObservador, getRegistroAsistencia } from "@/features/portal/server/consultas";
@@ -21,12 +22,12 @@ export const metadata: Metadata = { title: "Portal académico" };
 
 const VISTAS = [
   { id: "boletin", texto: "Boletín" },
-  { id: "preventivo", texto: "Informe preventivo" },
-  { id: "convivencia", texto: "Convivencia" },
-  { id: "asistencia", texto: "Asistencia" },
-  { id: "planes", texto: "Planes de mejoramiento" },
-  { id: "observador", texto: "Observador" },
-] as const;
+  { id: "preventivo", texto: "Informe preventivo", modulo: "corte" },
+  { id: "convivencia", texto: "Convivencia", modulo: "convivencia" },
+  { id: "asistencia", texto: "Asistencia", modulo: "asistencia" },
+  { id: "planes", texto: "Planes de mejoramiento", modulo: "planes" },
+  { id: "observador", texto: "Observador", modulo: "convivencia" },
+] as const satisfies readonly { id: string; texto: string; modulo?: ModuloId }[];
 type Vista = (typeof VISTAS)[number]["id"];
 
 export default function PortalPage({ searchParams }: PageProps<"/portal">) {
@@ -53,7 +54,9 @@ async function Portal({ searchParams }: Pick<PageProps<"/portal">, "searchParams
   }
 
   const estudiante = estudiantes.find((e) => e.id === uno(params.estudiante)) ?? estudiantes[0];
-  const vista: Vista = VISTAS.some((v) => v.id === uno(params.vista)) ? (uno(params.vista) as Vista) : "boletin";
+  // Solo las pestañas de los módulos del plan del colegio.
+  const vistas = VISTAS.filter((v) => !("modulo" in v) || session.modulos.includes(v.modulo));
+  const vista: Vista = vistas.some((v) => v.id === uno(params.vista)) ? (uno(params.vista) as Vista) : "boletin";
   const periodoId = uno(params.periodo);
   const href = (cambios: { estudiante?: string; vista?: Vista; periodo?: string }) => {
     const q = new URLSearchParams();
@@ -93,7 +96,7 @@ async function Portal({ searchParams }: Pick<PageProps<"/portal">, "searchParams
         )}
 
         <nav aria-label="Secciones" className="-mx-4 mt-3 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0">
-          {VISTAS.map((v) => (
+          {vistas.map((v) => (
             <Link
               key={v.id}
               href={href({ vista: v.id })}

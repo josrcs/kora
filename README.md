@@ -26,6 +26,8 @@ npm run dev
 | `npm run db:seed` | Carga el colegio de prueba (no corre en producción) |
 | `npm run db:reset` | Borra `DB_SCHEMA` y lo recrea (solo desarrollo, nunca sobre `public`) |
 | `npm test` | Pruebas (cálculo de notas, borrador sin conexión, nombres para el SIMAT) |
+| `npm run consola:dev` | Consola de operadores en el puerto 3300 (ver CONSOLA.md) |
+| `npm run consola:operador` | Crea un operador de la consola (el primero, con `--rol DUENO`) |
 | `npm run demo:reset` | Reinicia la demostración pública (`KORA_DEMO=1`, ver DEMO.md) |
 | `npm run typecheck` | TypeScript estricto |
 
@@ -156,6 +158,19 @@ La IP solo se toma de `X-Forwarded-For` con `KORA_CONFIAR_PROXY=1` detrás de un
   `features/planilla/borrador.ts`.
 - **Demostración pública** (`KORA_DEMO=1`): ver [DEMO.md](DEMO.md).
 
+## Consola de operadores, planes y documentos del colegio
+
+- **Consola** (`consola/`, aplicación aparte, ver [CONSOLA.md](CONSOLA.md)): el equipo de Kora da de alta cada colegio con el
+  plan contratado (módulos, tope de estudiantes, vigencia) y crea las cuentas de sus directivos. Doble factor obligatorio y
+  bitácora inmutable. `npm run consola:dev` (puerto 3300).
+- **Módulos por plan** (`src/lib/modulos.ts`, migración 0014): lo que el colegio no contrató desaparece del menú y se rechaza
+  en el servidor; matricular respeta el tope de estudiantes.
+- **Diseño del boletín** (`/coordinacion/boletin`): coordinación ajusta título, color, papel, logo, secciones, firmas y un
+  mensaje final, con vista previa en PDF. Por defecto, la plantilla original de Kora.
+- **Plantillas de certificados** (`/admin/certificados/plantillas`): la secretaría crea sus documentos (constancias, paz y
+  salvo, buena conducta…) con texto libre y datos automáticos, o usa su hoja membreteada como fondo. Las plantillas de Kora
+  se conservan; cada documento expedido guarda una copia de la suya.
+
 ## Estructura
 
 ```
@@ -174,7 +189,8 @@ kora/
 │       ├── 0010_comision_promocion.sql  comisión de evaluación y promoción: actas y decisiones
 │       ├── 0011_correo_recuperacion.sql  bandeja de correo saliente y recuperación de contraseña
 │       ├── 0012_planes_mejoramiento.sql  planes de mejoramiento por estudiante, asignatura y periodo
-│       └── 0013_certificados.sql    certificados expedidos (inmutables) y verificación pública
+│       ├── 0013_certificados.sql    certificados expedidos (inmutables) y verificación pública
+│       └── 0014_consola_plantillas.sql  plan por colegio, operadores, archivos, diseño del boletín y plantillas
 ├── scripts/
 │   ├── migrate.ts                   aplica migraciones en orden (tabla schema_migrations)
 │   └── seed.ts                      colegios de prueba ficticios (SIEE de ejemplo)

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireSession, ROLES_PLANILLA } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_PLANILLA } from "@/lib/auth/session";
 import { getCargaDocente } from "@/features/planilla/server/queries";
 import { getPlanesDocente } from "@/features/planes/server";
 import { PlanesDocenteLista, SelectorPlanes } from "@/features/planes/components/planes-docente";
@@ -28,6 +28,7 @@ export default function PlanesPage({ searchParams }: PageProps<"/docente/planes"
 
 async function Contenido({ searchParams }: Pick<PageProps<"/docente/planes">, "searchParams">) {
   const session = await requireSession(ROLES_PLANILLA);
+  exigirModulo(session, "planes");
   const params = await searchParams;
   const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const { asignaciones, periodos } = await getCargaDocente(session);

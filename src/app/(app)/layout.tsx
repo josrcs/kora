@@ -22,6 +22,7 @@ import {
   IconUsers,
 } from "@/components/icons";
 import type { Rol } from "@/db/schema";
+import type { ModuloId } from "@/lib/modulos";
 
 const ROL_LABEL: Record<Rol, string> = {
   ADMIN: "Secretaría",
@@ -32,7 +33,16 @@ const ROL_LABEL: Record<Rol, string> = {
   GUARDIAN: "Acudiente",
 };
 
-type Item = { href: string; texto: string; icono: ReactNode; exacta?: boolean; /** Si se da, restringe el ítem dentro de la sección. */ roles?: Rol[] };
+type Item = {
+  href: string;
+  texto: string;
+  icono: ReactNode;
+  exacta?: boolean;
+  /** Si se da, restringe el ítem dentro de la sección. */
+  roles?: Rol[];
+  /** Módulo del plan que lo habilita (sin él, es del núcleo). */
+  modulo?: ModuloId;
+};
 type Seccion = { seccion: string; roles: Rol[]; items: Item[] };
 
 /** Menú por rol. La autorización real está en cada página y acción (ver la matriz en lib/auth/session.ts). */
@@ -40,7 +50,7 @@ const MENU: Seccion[] = [
   {
     seccion: "Rectoría",
     roles: ["RECTOR", "COORDINATOR"],
-    items: [{ href: "/rectoria", texto: "Resultados por curso", icono: <IconChart /> }],
+    items: [{ href: "/rectoria", texto: "Resultados por curso", icono: <IconChart />, modulo: "rectoria" }],
   },
   {
     seccion: "Coordinación",
@@ -49,20 +59,21 @@ const MENU: Seccion[] = [
       { href: "/coordinacion", texto: "Resumen", icono: <IconChart />, exacta: true },
       { href: "/coordinacion/periodos", texto: "Periodos", icono: <IconCalendar /> },
       { href: "/coordinacion/seguimiento", texto: "Seguimiento de notas", icono: <IconChecklist /> },
-      { href: "/coordinacion/ausentes", texto: "Ausentes del día", icono: <IconCalendar /> },
-      { href: "/coordinacion/corte", texto: "Corte preventivo", icono: <IconAlert /> },
+      { href: "/coordinacion/ausentes", texto: "Ausentes del día", icono: <IconCalendar />, modulo: "asistencia" },
+      { href: "/coordinacion/corte", texto: "Corte preventivo", icono: <IconAlert />, modulo: "corte" },
       { href: "/coordinacion/carga", texto: "Carga académica", icono: <IconUsers /> },
       { href: "/coordinacion/notas", texto: "Consolidado de notas", icono: <IconConsolidado /> },
-      { href: "/coordinacion/avisos", texto: "Avisos y comunicados", icono: <IconMegafono /> },
-      { href: "/coordinacion/comision", texto: "Comisión de promoción", icono: <IconEscudo /> },
+      { href: "/coordinacion/avisos", texto: "Avisos y comunicados", icono: <IconMegafono />, modulo: "avisos" },
+      { href: "/coordinacion/comision", texto: "Comisión de promoción", icono: <IconEscudo />, modulo: "comision" },
+      { href: "/coordinacion/boletin", texto: "Diseño del boletín", icono: <IconDocument />, modulo: "documentos" },
     ],
   },
   {
     seccion: "Convivencia",
     roles: ["RECTOR", "COORDINATOR", "TEACHER"],
     items: [
-      { href: "/convivencia", texto: "Observador y procesos", icono: <IconAlert />, exacta: true, roles: ["RECTOR", "COORDINATOR"] },
-      { href: "/convivencia/notas", texto: "Nota de convivencia", icono: <IconEstrella /> },
+      { href: "/convivencia", texto: "Observador y procesos", icono: <IconAlert />, exacta: true, roles: ["RECTOR", "COORDINATOR"], modulo: "convivencia" },
+      { href: "/convivencia/notas", texto: "Nota de convivencia", icono: <IconEstrella />, modulo: "convivencia" },
     ],
   },
   {
@@ -74,9 +85,9 @@ const MENU: Seccion[] = [
       { href: "/admin/grupos", texto: "Grupos", icono: <IconGrid /> },
       { href: "/admin/estructura", texto: "Grados y asignaturas", icono: <IconBook /> },
       { href: "/admin/anios", texto: "Años y periodos", icono: <IconCalendar /> },
-      { href: "/admin/promocion", texto: "Promoción de año", icono: <IconChart /> },
-      { href: "/admin/certificados", texto: "Certificados y constancias", icono: <IconDocument /> },
-      { href: "/admin/exportar", texto: "Exportar a SIMAT y Excel", icono: <IconConsolidado /> },
+      { href: "/admin/promocion", texto: "Promoción de año", icono: <IconChart />, modulo: "comision" },
+      { href: "/admin/certificados", texto: "Certificados y constancias", icono: <IconDocument />, modulo: "certificados" },
+      { href: "/admin/exportar", texto: "Exportar a SIMAT y Excel", icono: <IconConsolidado />, modulo: "exportaciones" },
     ],
   },
   {
@@ -84,8 +95,8 @@ const MENU: Seccion[] = [
     roles: ["TEACHER", "COORDINATOR"],
     items: [
       { href: "/docente/planilla", texto: "Planilla de notas", icono: <IconTable /> },
-      { href: "/docente/asistencia", texto: "Asistencia diaria", icono: <IconChecklist /> },
-      { href: "/docente/planes", texto: "Planes de mejoramiento", icono: <IconBook /> },
+      { href: "/docente/asistencia", texto: "Asistencia diaria", icono: <IconChecklist />, modulo: "asistencia" },
+      { href: "/docente/planes", texto: "Planes de mejoramiento", icono: <IconBook />, modulo: "planes" },
     ],
   },
   {
@@ -94,14 +105,14 @@ const MENU: Seccion[] = [
     items: [
       { href: "/portal/resumen", texto: "Resumen de mis hijos", icono: <IconChart />, roles: ["GUARDIAN"] },
       { href: "/portal", texto: "Portal académico", icono: <IconDocument />, exacta: true },
-      { href: "/portal/avisos", texto: "Avisos del colegio", icono: <IconMegafono /> },
+      { href: "/portal/avisos", texto: "Avisos del colegio", icono: <IconMegafono />, modulo: "avisos" },
     ],
   },
 ];
 
-function menuDe(rol: Rol): Seccion[] {
+function menuDe(rol: Rol, modulos: readonly ModuloId[]): Seccion[] {
   return MENU.filter((m) => m.roles.includes(rol))
-    .map((m) => ({ ...m, items: m.items.filter((i) => !i.roles || i.roles.includes(rol)) }))
+    .map((m) => ({ ...m, items: m.items.filter((i) => (!i.roles || i.roles.includes(rol)) && (!i.modulo || modulos.includes(i.modulo))) }))
     .filter((m) => m.items.length > 0);
 }
 
@@ -162,7 +173,7 @@ function Secciones({ secciones }: { secciones: Seccion[] }) {
 
 async function MenuLateral() {
   const session = await getSession();
-  const secciones = session ? menuDe(session.rol) : [];
+  const secciones = session ? menuDe(session.rol, session.modulos) : [];
   return (
     <>
       <Secciones secciones={secciones} />
@@ -179,7 +190,7 @@ async function MenuLateral() {
 async function BarraUsuario() {
   const session = await getSession();
   if (!session) return null;
-  const secciones = menuDe(session.rol);
+  const secciones = menuDe(session.rol, session.modulos);
   const e = await getEncabezado(session);
   return (
     <>
