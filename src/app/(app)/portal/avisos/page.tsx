@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { requireSession } from "@/lib/auth/session";
+import { exigirModulo, requireSession } from "@/lib/auth/session";
 import { IconMegafono } from "@/components/icons";
 import { avisosParaUsuario, marcarLeidos } from "@/features/avisos/server";
 import { AvisoTarjeta } from "@/features/avisos/components/aviso-tarjeta";
@@ -31,6 +31,7 @@ export default function AvisosPortalPage() {
 
 async function Lista() {
   const session = await requireSession(["STUDENT", "GUARDIAN"]);
+  exigirModulo(session, "avisos");
   const avisos = await avisosParaUsuario(session);
   // Acuse de lectura: al abrir esta página quedan leídos (la marca "Nuevo" se muestra esta vez).
   await marcarLeidos(session, avisos.filter((a) => !a.leido).map((a) => a.id));

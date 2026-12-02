@@ -26,6 +26,8 @@ type Opciones = {
   periodId: string;
   /** false en solo lectura: no se restaura ni se guarda borrador. */
   editable: boolean;
+  /** Módulo "planilla sin conexión" del plan: guardar lo pendiente en este equipo. */
+  borradorLocal: boolean;
   onGuardado: (definitivas: Record<string, number | null>) => void;
   onBloqueo: (mensaje: string) => void;
   /** Cambios que quedaron en este equipo sin sincronizar (se aplican a la grilla y se reenvían). */
@@ -46,7 +48,7 @@ const sinRed = () => typeof navigator !== "undefined" && navigator.onLine === fa
  *    (el borrador se conserva: no se pierde lo digitado);
  *  - guarda al ocultar la pestaña y avisa antes de cerrarla con cambios pendientes.
  */
-export function useAutosave({ usuarioId, assignmentId, periodId, editable, onGuardado, onBloqueo, onRestaurar }: Opciones) {
+export function useAutosave({ usuarioId, assignmentId, periodId, editable, borradorLocal, onGuardado, onBloqueo, onRestaurar }: Opciones) {
   const [estado, setEstado] = useState<EstadoGuardado>({ tipo: "inicial" });
 
   const pendientes = useRef(new Map<string, Cambio>());
@@ -65,8 +67,12 @@ export function useAutosave({ usuarioId, assignmentId, periodId, editable, onGua
 
   /** Lo que aún no confirma el servidor: el lote en vuelo + lo encolado después (gana lo más reciente). */
   const persistir = useCallback(() => {
+    if (!borradorLocal) {
+      enEquipo.current = false;
+      return;
+    }
     enEquipo.current = guardarBorrador(clave, new Map([...lote.current, ...pendientes.current]));
-  }, [clave]);
+  }, [clave, borradorLocal]);
 
   const marcarSinConexion = useCallback(() => {
     const n = new Set([...lote.current.keys(), ...pendientes.current.keys()]).size;
@@ -172,14 +178,14 @@ export function useAutosave({ usuarioId, assignmentId, periodId, editable, onGua
 
   // Al abrir la planilla: recuperar lo que quedó en este equipo sin sincronizar y reenviarlo.
   useEffect(() => {
-    if (!editable) return;
+    if (!editable || !borradorLocal) return;
     const b = leerBorrador(clave);
     if (!b) return;
     for (const [k, c] of b.cambios) pendientes.current.set(k, c);
     callbacks.current.onRestaurar([...b.cambios.values()], b.guardadoEn);
     if (sinRed()) marcarSinConexion();
     else void guardarAhora();
-  }, [clave, editable, guardarAhora, marcarSinConexion]);
+  }, [clave, editable, borradorLocal, guardarAhora, marcarSinConexion]);
 
   useEffect(() => {
     const alOcultar = () => {

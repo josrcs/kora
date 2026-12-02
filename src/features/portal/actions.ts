@@ -19,7 +19,7 @@ const id = z.uuid();
  */
 export async function firmarAnotacion(_prev: EstadoAccion, formData: FormData): Promise<EstadoAccion> {
   // sessionParaAccion exige además la política de datos aceptada y la clave definitiva.
-  const session = await sessionParaAccion(["GUARDIAN"]);
+  const session = await sessionParaAccion(["GUARDIAN"], "convivencia");
   if (!session) {
     return { ok: false, error: "Solo el acudiente puede firmar la anotación." };
   }
@@ -61,7 +61,7 @@ const descargosSchema = z.object({
 
 /** El estudiante presenta su versión de los hechos (una sola vez, no se edita después). */
 export async function presentarDescargos(_prev: EstadoAccion, formData: FormData): Promise<EstadoAccion> {
-  const session = await sessionParaAccion(["STUDENT"]);
+  const session = await sessionParaAccion(["STUDENT"], "convivencia");
   if (!session) {
     return { ok: false, error: "Solo el estudiante puede presentar descargos." };
   }

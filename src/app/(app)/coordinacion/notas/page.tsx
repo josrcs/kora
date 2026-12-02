@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SelectorGrupo } from "@/components/selector-grupo";
 import { IconLock } from "@/components/icons";
-import { requireSession, ROLES_RECTORIA } from "@/lib/auth/session";
+import { requireSession, ROLES_RECTORIA, tieneModulo } from "@/lib/auth/session";
 import { desempenoDe, formatNota, reprueba } from "@/lib/grading/calc";
 import { getConsolidado } from "@/features/consolidado/server";
 import { Cargando, SinAnioActivo } from "@/features/periodos/components/estados";
@@ -72,7 +72,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/notas">
             <span className="font-normal opacity-75">· {p.cerrado ? "cerrado" : "abierto"}</span>
           </Link>
         ))}
-        {periodo && (
+        {periodo && session.rol === "COORDINATOR" && tieneModulo(session, "exportaciones") && (
           <span className="ml-auto flex flex-wrap gap-1.5">
             {grupo && (
               <a

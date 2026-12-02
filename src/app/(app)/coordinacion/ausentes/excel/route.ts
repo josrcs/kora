@@ -7,7 +7,7 @@ import { crearXlsx, respuestaXlsx } from "@/lib/xlsx";
 /** GET /coordinacion/ausentes/excel?fecha=&alcance=&umbral= · la misma lista de la pantalla, para llamar a las casas. */
 export async function GET(request: NextRequest) {
   const session = await getSession();
-  if (!session || session.debeCambiarPassword || !session.politicaAceptada || !(ROLES_COORDINACION as readonly string[]).includes(session.rol)) {
+  if (!session || session.debeCambiarPassword || !session.politicaAceptada || !(ROLES_COORDINACION as readonly string[]).includes(session.rol) || !session.modulos.includes("asistencia")) {
     return new Response("No autorizado", { status: 403 });
   }
   const f = filtrosAusentes(request.nextUrl.searchParams);

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
 import { Cargando } from "@/features/periodos/components/estados";
 
 export const metadata: Metadata = { title: "Exportar a SIMAT y Excel" };
@@ -18,6 +18,7 @@ const boton = "btn-kora inline-flex h-9 items-center rounded-lg px-3 text-xs fon
 
 async function Contenido() {
   const session = await requireSession(ROLES_ADMINISTRACION);
+  exigirModulo(session, "exportaciones");
   return (
     <div className="max-w-4xl space-y-4 px-4 py-5 lg:px-6">
       <div>

@@ -26,7 +26,7 @@ const avisoSchema = z.object({
 
 /** Publica un aviso o comunicado para estudiantes y/o acudientes (solo coordinación). */
 export async function publicarAviso(_prev: EstadoAviso, formData: FormData): Promise<EstadoAviso> {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "avisos");
   if (!session) return { ok: false, error: "Solo coordinación publica avisos y comunicados." };
   const parsed = avisoSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -75,7 +75,7 @@ const idSchema = z.uuid();
 
 /** Archivar retira el aviso del portal (queda en el historial de coordinación); desarchivar lo vuelve a mostrar. */
 export async function archivarAviso(id: string, archivar: boolean) {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "avisos");
   if (!session || !idSchema.safeParse(id).success) return;
   await withTenant(session, (tx) =>
     tx
@@ -87,7 +87,7 @@ export async function archivarAviso(id: string, archivar: boolean) {
 }
 
 export async function fijarAviso(id: string, fijado: boolean) {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "avisos");
   if (!session || !idSchema.safeParse(id).success) return;
   await withTenant(session, (tx) =>
     tx

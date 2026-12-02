@@ -46,7 +46,7 @@ const decisionSchema = z.object({
 
 /** Registra la decisión de la comisión para un estudiante (el promedio y las perdidas se recalculan aquí). */
 export async function guardarDecision(input: z.input<typeof decisionSchema>): Promise<EstadoComision> {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "comision");
   if (!session) return SIN_PERMISO;
   const p = decisionSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "Datos inválidos." };
@@ -91,7 +91,7 @@ export async function guardarDecision(input: z.input<typeof decisionSchema>): Pr
 
 /** Aplica la sugerencia a los estudiantes del grado que aún no tienen decisión. */
 export async function aplicarSugerencias(gradeLevelId: string): Promise<EstadoComision> {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "comision");
   if (!session) return SIN_PERMISO;
   if (!z.uuid().safeParse(gradeLevelId).success) return { ok: false, error: "Grado inválido." };
   try {
@@ -144,7 +144,7 @@ const actaSchema = z.object({
 
 /** Acta de la comisión del grado (una por año). */
 export async function guardarActa(_prev: EstadoComision, formData: FormData): Promise<EstadoComision> {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "comision");
   if (!session) return SIN_PERMISO;
   const p = actaSchema.safeParse(Object.fromEntries(formData));
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
@@ -178,7 +178,7 @@ const criterioSchema = z.object({ max: z.coerce.number().int().min(0).max(10) })
 
 /** Criterio del SIEE: cuántas asignaturas perdidas admite la promoción con plan de apoyo. */
 export async function guardarCriterio(_prev: EstadoComision, formData: FormData): Promise<EstadoComision> {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "comision");
   if (!session) return SIN_PERMISO;
   const p = criterioSchema.safeParse(Object.fromEntries(formData));
   if (!p.success) return { ok: false, error: "Escriba un número entre 0 y 10." };

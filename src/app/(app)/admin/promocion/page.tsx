@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { withTenant } from "@/db/client";
-import { requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
 import { planPromocion, type MovimientoEstudiante } from "@/features/promocion/server";
 import { ejecutarPromocion } from "@/features/promocion/actions";
 import { FormAccion } from "@/features/admin/components/ui";
@@ -29,6 +29,7 @@ export default function PromocionPage({ searchParams }: PageProps<"/admin/promoc
 
 async function Contenido({ searchParams }: Pick<PageProps<"/admin/promocion">, "searchParams">) {
   const session = await requireSession(ROLES_ADMINISTRACION);
+  exigirModulo(session, "comision");
   const params = await searchParams;
   const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const plan = await withTenant(session, (tx) => planPromocion(tx, session.institutionId, uno(params.destino)));

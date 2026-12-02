@@ -27,7 +27,7 @@ const schema = z.object({
  * verificación) y devuelve su id para descargar el PDF. El registro es inmutable.
  */
 export async function expedirCertificado(input: z.input<typeof schema>): Promise<EstadoExpedir> {
-  const session = await sessionParaAccion(ROLES_ADMINISTRACION);
+  const session = await sessionParaAccion(ROLES_ADMINISTRACION, "certificados");
   if (!session) return { ok: false, error: "Solo la secretaría o coordinación expiden certificados." };
   const p = schema.safeParse(input);
   if (!p.success) return { ok: false, error: p.error.issues[0].message };

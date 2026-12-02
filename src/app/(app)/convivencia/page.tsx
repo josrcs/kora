@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SelectorGrupo } from "@/components/selector-grupo";
-import { requireSession, ROLES_CONVIVENCIA, ROLES_PROCESOS } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_CONVIVENCIA, ROLES_PROCESOS } from "@/lib/auth/session";
 import { fechaCorta } from "@/lib/fechas";
 import { SITUACION, TIPO_ANOTACION } from "@/features/portal/formato";
 import { getConvivencia } from "@/features/convivencia/server/queries";
@@ -27,6 +27,7 @@ export default function ConvivenciaPage({ searchParams }: PageProps<"/convivenci
 
 async function Convivencia({ searchParams }: Pick<PageProps<"/convivencia">, "searchParams">) {
   const session = await requireSession(ROLES_CONVIVENCIA);
+  exigirModulo(session, "convivencia");
   const params = await searchParams;
   const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const data = await getConvivencia(session, uno(params.grupo), uno(params.estudiante));

@@ -40,7 +40,7 @@ const planSchema = z.object({
 
 /** Crea o edita el plan de un estudiante en una asignatura y periodo. Avisa al acudiente solo al crearlo. */
 export async function guardarPlan(_prev: EstadoPlanForm, formData: FormData): Promise<EstadoPlanForm> {
-  const session = await sessionParaAccion(ROLES_PLANILLA);
+  const session = await sessionParaAccion(ROLES_PLANILLA, "planes");
   if (!session) return SIN_PERMISO;
   const p = planSchema.safeParse(Object.fromEntries(formData));
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
@@ -99,7 +99,7 @@ const estadoSchema = z.object({
 
 /** Registra la entrega o el resultado del plan. */
 export async function cambiarEstadoPlan(_prev: EstadoPlanForm, formData: FormData): Promise<EstadoPlanForm> {
-  const session = await sessionParaAccion(ROLES_PLANILLA);
+  const session = await sessionParaAccion(ROLES_PLANILLA, "planes");
   if (!session) return SIN_PERMISO;
   const p = estadoSchema.safeParse(Object.fromEntries(formData));
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
@@ -125,7 +125,7 @@ export async function cambiarEstadoPlan(_prev: EstadoPlanForm, formData: FormDat
 
 /** Elimina un plan que aún no se ha calificado (p. ej. asignado por error). */
 export async function eliminarPlan(_prev: EstadoPlanForm, formData: FormData): Promise<EstadoPlanForm> {
-  const session = await sessionParaAccion(ROLES_PLANILLA);
+  const session = await sessionParaAccion(ROLES_PLANILLA, "planes");
   if (!session) return SIN_PERMISO;
   const id = z.uuid().safeParse(formData.get("planId"));
   if (!id.success) return { ok: false, error: "Plan inválido." };

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
 import { buscarEstudiantes, certificadosRecientes } from "@/features/certificados/server";
 import { TarjetaEstudiante } from "@/features/certificados/components/expedir";
 import { fechaHora } from "@/features/portal/formato";
@@ -18,6 +18,7 @@ export default function CertificadosPage({ searchParams }: PageProps<"/admin/cer
 
 async function Contenido({ searchParams }: Pick<PageProps<"/admin/certificados">, "searchParams">) {
   const session = await requireSession(ROLES_ADMINISTRACION);
+  exigirModulo(session, "certificados");
   const v = (await searchParams).q;
   const q = ((Array.isArray(v) ? v[0] : v) ?? "").slice(0, 80);
   const [resultados, recientes] = await Promise.all([buscarEstudiantes(session, q), certificadosRecientes(session)]);

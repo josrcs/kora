@@ -2,7 +2,7 @@
 
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { withTenant, type Tx } from "@/db/client";
-import { enrollments, groups, studentGuardians, users } from "@/db/schema";
+import { enrollments, groups, institutions, studentGuardians, users } from "@/db/schema";
 import { ROLES_ADMINISTRACION, sessionParaAccion } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
@@ -86,6 +86,19 @@ export async function matricular(_prev: EstadoForm, formData: FormData): Promise
     const d = parsear(matriculaSchema, formData);
     return withTenant(session, async (tx) => {
       const grupo = await grupoDelAnioActivo(tx, session.institutionId, d.groupId);
+
+      // Tope de estudiantes del plan contratado (lo fija la consola de Kora).
+      const [inst] = await tx.select({ max: institutions.maxEstudiantes }).from(institutions).where(eq(institutions.id, session.institutionId));
+      if (inst?.max) {
+        const [{ n }] = await tx
+          .select({ n: sql<number>`count(*)::int` })
+          .from(enrollments)
+          .where(and(eq(enrollments.institutionId, session.institutionId), eq(enrollments.academicYearId, grupo.academicYearId), eq(enrollments.estado, "ACTIVA")));
+        if (n >= inst.max) {
+          throw new Rechazo(`El plan del colegio permite ${inst.max.toLocaleString("es-CO")} estudiantes y ya hay ${n.toLocaleString("es-CO")} matriculados. Para ampliarlo, la rectoría puede comunicarse con Kora.`);
+        }
+      }
+
       const est = await obtenerOCrear(tx, session.institutionId, "STUDENT", d);
 
       const [previa] = await tx

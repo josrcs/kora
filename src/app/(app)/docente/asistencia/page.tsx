@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconLock } from "@/components/icons";
-import { requireSession, ROLES_PLANILLA } from "@/lib/auth/session";
+import { exigirModulo, requireSession, ROLES_PLANILLA } from "@/lib/auth/session";
 import { hoyISO } from "@/lib/fechas";
 import { getCargaDocente } from "@/features/planilla/server/queries";
 import { getListaAsistencia } from "@/features/asistencia/server";
@@ -33,6 +33,7 @@ export default function AsistenciaPage({ searchParams }: PageProps<"/docente/asi
 
 async function Contenido({ searchParams }: Pick<PageProps<"/docente/asistencia">, "searchParams">) {
   const session = await requireSession(ROLES_PLANILLA);
+  exigirModulo(session, "asistencia");
   const params = await searchParams;
   const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 

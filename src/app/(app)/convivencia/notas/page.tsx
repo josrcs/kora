@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SelectorGrupo } from "@/components/selector-grupo";
 import { IconLock } from "@/components/icons";
-import { requireSession } from "@/lib/auth/session";
+import { exigirModulo, requireSession } from "@/lib/auth/session";
 import { formatNota } from "@/lib/grading/calc";
 import { getPlanillaConvivencia } from "@/features/convivencia/server/notas";
 import { TablaNotasConvivencia } from "@/features/convivencia/components/notas-convivencia";
@@ -30,6 +30,7 @@ export default function NotasConvivenciaPage({ searchParams }: PageProps<"/convi
 
 async function Contenido({ searchParams }: Pick<PageProps<"/convivencia/notas">, "searchParams">) {
   const session = await requireSession(["COORDINATOR", "TEACHER", "RECTOR"]);
+  exigirModulo(session, "convivencia");
   const params = await searchParams;
   const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const data = await getPlanillaConvivencia(session, uno(params.grupo), uno(params.periodo));

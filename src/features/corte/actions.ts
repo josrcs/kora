@@ -15,7 +15,7 @@ export type EstadoCorte = { ok: boolean; error: string | null; mensaje?: string 
  * rehacer; reemplaza la anterior). Lo hace coordinación a mitad de periodo.
  */
 export async function generarCorte(_prev: EstadoCorte, formData: FormData): Promise<EstadoCorte> {
-  const session = await sessionParaAccion(ROLES_COORDINACION);
+  const session = await sessionParaAccion(ROLES_COORDINACION, "corte");
   if (!session) return { ok: false, error: "Solo coordinación genera el corte preventivo." };
   const periodId = z.uuid().safeParse(formData.get("periodId"));
   if (!periodId.success) return { ok: false, error: "Periodo inválido." };

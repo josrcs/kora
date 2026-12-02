@@ -8,7 +8,7 @@ import { nombreArchivo } from "@/lib/xlsx";
 /** GET /admin/certificados/pdf?id=<uuid> · descarga un certificado ya expedido (siempre idéntico: mismos datos registrados). */
 export async function GET(request: NextRequest) {
   const session = await getSession();
-  if (!session || session.debeCambiarPassword || !session.politicaAceptada || !(ROLES_ADMINISTRACION as readonly string[]).includes(session.rol)) {
+  if (!session || session.debeCambiarPassword || !session.politicaAceptada || !(ROLES_ADMINISTRACION as readonly string[]).includes(session.rol) || !session.modulos.includes("certificados")) {
     return new Response("No autorizado", { status: 403 });
   }
   const id = z.uuid().safeParse(request.nextUrl.searchParams.get("id"));

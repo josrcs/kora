@@ -25,7 +25,7 @@ export type ResultadoNotaConvivencia = { ok: true } | { ok: false; error: string
  * grupo que dirige. La base lo vuelve a exigir y rechaza periodos cerrados.
  */
 export async function guardarNotaConvivencia(input: z.input<typeof schema>): Promise<ResultadoNotaConvivencia> {
-  const session = await sessionParaAccion(["COORDINATOR", "TEACHER"]);
+  const session = await sessionParaAccion(["COORDINATOR", "TEACHER"], "convivencia");
   if (!session) return { ok: false, error: "Su rol no permite registrar notas de convivencia." };
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Datos inválidos." };

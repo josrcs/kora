@@ -7,6 +7,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { withTenant, type TenantContext } from "@/db/client";
 import { institutions, users, type Rol } from "@/db/schema";
 import { VERSION_POLITICA } from "@/features/privacidad/politica";
+import { normalizarModulos, type ModuloId } from "@/lib/modulos";
 
 /**
  * Sesión firmada (JWT HS256) en cookie httpOnly. Solo guarda identificadores
@@ -26,6 +27,8 @@ export type Session = TenantContext & {
   /** Aceptó la versión vigente de la política de tratamiento de datos (Ley 1581). Sin esto no puede usar la cuenta. */
   politicaAceptada: boolean;
   institucion: { nombre: string; slug: string };
+  /** 0014: módulos del plan del colegio (el núcleo siempre está). */
+  modulos: ModuloId[];
 };
 
 function secret() {
@@ -97,6 +100,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
            order by dc.created_at desc limit 1), false)`,
         institucionNombre: institutions.nombre,
         slug: institutions.slug,
+        modulos: institutions.modulos,
       })
       .from(users)
       .innerJoin(institutions, eq(institutions.id, users.institutionId))
@@ -118,6 +122,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     debeCambiarPassword: row.debeCambiarPassword,
     politicaAceptada: row.politicaAceptada,
     institucion: { nombre: row.institucionNombre, slug: row.slug },
+    modulos: normalizarModulos(row.modulos ?? []),
   };
 });
 
@@ -173,10 +178,21 @@ export function rutaInicio(rol: Rol): string {
  * Para Server Actions: la sesión si existe, no debe cambiar la clave y su
  * rol está permitido; si no, null (la acción responde con un error, no redirige).
  */
-export async function sessionParaAccion(roles: readonly Rol[]): Promise<Session | null> {
+export async function sessionParaAccion(roles: readonly Rol[], modulo?: ModuloId): Promise<Session | null> {
   const session = await getSession();
   if (!session || !session.politicaAceptada || session.debeCambiarPassword || !roles.includes(session.rol)) return null;
+  if (modulo && !session.modulos.includes(modulo)) return null;
   return session;
+}
+
+/** El plan del colegio incluye el módulo. */
+export function tieneModulo(session: Pick<Session, "modulos">, modulo: ModuloId): boolean {
+  return session.modulos.includes(modulo);
+}
+
+/** Para páginas de un módulo opcional: si el plan no lo incluye, a "sin acceso" con la explicación. */
+export function exigirModulo(session: Session, modulo: ModuloId) {
+  if (!session.modulos.includes(modulo)) redirect(`/sin-acceso?modulo=${modulo}`);
 }
 
 /**
