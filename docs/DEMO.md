@@ -48,5 +48,5 @@ Revise los términos del plan gratuito: algunos (por ejemplo Vercel Hobby) no ad
 
 ## Cuentas
 
-Las mismas de la tabla *Usuarios de prueba* del README (fuente única: `src/features/auth/demo.ts`). Cada cuenta
+Las mismas de la tabla *Usuarios de prueba* del README principal (fuente única: `src/features/ingreso/demo.ts`). Cada cuenta
 acepta la política de datos en su primer ingreso; después del reinicio nocturno se vuelve a pedir.

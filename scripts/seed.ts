@@ -14,7 +14,7 @@
  *   - Ventana de recuperación abierta del periodo anterior, con algunas ya registradas.
  *   - Anotaciones en el observador y un proceso disciplinario abierto.
  *
- * Las cuentas de prueba (src/features/auth/demo.ts) entran con la clave de su rol
+ * Las cuentas de prueba (src/features/ingreso/demo.ts) entran con la clave de su rol
  * y sin cambio obligatorio. Los demás usuarios usan SEED_PASSWORD ("Kora.2026") y
  * deben cambiarla. Los colegios, sus códigos DANE, dominios y todas las personas son ficticios.
  *
