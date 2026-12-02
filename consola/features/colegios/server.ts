@@ -48,7 +48,11 @@ async function cifras(institutionId: string) {
 }
 
 export async function listarColegios(q: string): Promise<ResumenColegio[]> {
-  const texto = q.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const texto = q
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   const filas = await db
     .select()
     .from(institutions)

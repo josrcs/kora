@@ -5,7 +5,11 @@
 
 /** "Peña Ñáñez" → "pena nanez": minúsculas sin tildes, para buscar y comparar. */
 export function sinTildes(texto: string): string {
-  return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 }
 
 /** Palabras que no cuentan para las iniciales de un colegio. */
