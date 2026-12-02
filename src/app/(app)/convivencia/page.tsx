@@ -39,8 +39,7 @@ async function Convivencia({ searchParams }: Pick<PageProps<"/convivencia">, "se
     <div className="max-w-6xl space-y-4 px-4 py-5 lg:px-6">
       {session.rol === "RECTOR" && (
         <p className="rounded-sm border border-line bg-surface px-4 py-2 text-xs text-ink-soft">
-          Como rector puede registrar anotaciones en el observador. La apertura y el cierre de procesos disciplinarios corresponden a
-          coordinación.
+          Como rector puede registrar anotaciones en el observador. La apertura y el cierre de procesos disciplinarios corresponden a coordinación.
         </p>
       )}
 
@@ -73,7 +72,11 @@ async function Convivencia({ searchParams }: Pick<PageProps<"/convivencia">, "se
       </section>
 
       <SelectorGrupo
-        grupos={data.grupos.map((g) => ({ ...g, alerta: g.procesosAbiertos > 0, detalle: g.procesosAbiertos ? `· ${g.procesosAbiertos} abiertos` : undefined }))}
+        grupos={data.grupos.map((g) => ({
+          ...g,
+          alerta: g.procesosAbiertos > 0,
+          detalle: g.procesosAbiertos ? `· ${g.procesosAbiertos} abiertos` : undefined,
+        }))}
         actualId={grupo?.id ?? null}
         href={(id) => `/convivencia${id ? `?grupo=${id}` : ""}`}
       />
@@ -106,7 +109,9 @@ async function Convivencia({ searchParams }: Pick<PageProps<"/convivencia">, "se
                 <ListaAnotaciones anotaciones={data.anotaciones} puedeCerrar={puedeProcesos} />
               </>
             ) : (
-              <p className="rounded-sm border border-line bg-surface px-4 py-3 text-muted">Elija un estudiante para ver su observador o registrar una anotación.</p>
+              <p className="rounded-sm border border-line bg-surface px-4 py-3 text-muted">
+                Elija un estudiante para ver su observador o registrar una anotación.
+              </p>
             )}
           </div>
         </div>

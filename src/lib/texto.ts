@@ -5,11 +5,7 @@
 
 /** "Peña Ñáñez" → "pena nanez": minúsculas sin tildes, para buscar y comparar. */
 export function sinTildes(texto: string): string {
-  return texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .trim();
+  return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
 /** Palabras que no cuentan para las iniciales de un colegio. */
@@ -32,7 +28,7 @@ export function inicialesColegio(nombre: string): string {
 export function nombreArchivo(texto: string): string {
   return texto
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^A-Za-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();

@@ -19,10 +19,17 @@ export function SelectorClase({ asignaciones, actualId, fecha, hoy }: { asignaci
   const muestraDocente = new Set(asignaciones.map((a) => a.docente)).size > 1;
 
   return (
-    <div className={`flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4 shadow-tarjeta ${cargando ? "opacity-60" : ""}`} aria-busy={cargando}>
+    <div
+      className={`flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4 shadow-tarjeta ${cargando ? "opacity-60" : ""}`}
+      aria-busy={cargando}
+    >
       <label className="min-w-64 flex-1 text-xs font-medium text-ink-soft">
         Clase
-        <select value={actualId} onChange={(e) => ir(e.target.value, fecha)} className="mt-1 block h-10 w-full rounded-lg border border-line bg-surface px-2 text-[13px] font-medium text-ink">
+        <select
+          value={actualId}
+          onChange={(e) => ir(e.target.value, fecha)}
+          className="mt-1 block h-10 w-full rounded-lg border border-line bg-surface px-2 text-[13px] font-medium text-ink"
+        >
           {grados.map(([codigo, nombre]) => (
             <optgroup key={codigo} label={nombre}>
               {asignaciones
@@ -40,7 +47,12 @@ export function SelectorClase({ asignaciones, actualId, fecha, hoy }: { asignaci
       <div className="text-xs font-medium text-ink-soft">
         Fecha
         <div className="mt-1 flex items-center gap-1">
-          <button type="button" onClick={() => ir(actualId, dia(fecha, -1))} aria-label="Día anterior" className="grid size-10 place-items-center rounded-lg border border-line hover:border-cielo hover:text-brand">
+          <button
+            type="button"
+            onClick={() => ir(actualId, dia(fecha, -1))}
+            aria-label="Día anterior"
+            className="grid size-10 place-items-center rounded-lg border border-line hover:border-cielo hover:text-brand"
+          >
             ‹
           </button>
           <input

@@ -17,8 +17,14 @@ import { ROL_DIRECTIVO, ROLES_DIRECTIVOS, type RolDirectivo } from "./server";
 const SIN_SESION: Estado = { error: "Su sesión de la consola expiró. Ingrese de nuevo." };
 class Rechazo extends Error {}
 
-const opcional = (max: number) => z.string().trim().max(max).transform((v) => v || null);
-const texto = (campo: string, min: number, max: number) => z.string().trim().min(min, `${campo}: mínimo ${min} caracteres.`).max(max, `${campo}: máximo ${max} caracteres.`);
+const opcional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => v || null);
+const texto = (campo: string, min: number, max: number) =>
+  z.string().trim().min(min, `${campo}: mínimo ${min} caracteres.`).max(max, `${campo}: máximo ${max} caracteres.`);
 const documento = z
   .string()
   .transform((v) => v.replace(/[.\s]/g, "").toUpperCase())
@@ -28,7 +34,10 @@ const tipoDoc = z.enum(["CC", "CE", "PPT", "PA", "TI", "RC", "NUIP"]);
 
 const datosSchema = z.object({
   nombre: texto("Nombre del colegio", 5, 160),
-  codigoDane: z.string().trim().regex(/^\d{12}$/, "El código DANE tiene 12 dígitos."),
+  codigoDane: z
+    .string()
+    .trim()
+    .regex(/^\d{12}$/, "El código DANE tiene 12 dígitos."),
   nit: opcional(15),
   municipio: texto("Municipio", 2, 80),
   departamento: texto("Departamento", 2, 80),
@@ -118,7 +127,14 @@ export async function crearColegio(_prev: Estado, formData: FormData): Promise<E
   for (const rol of ROLES_DIRECTIVOS) {
     const f = (k: string) => String(crudo[`${rol}_${k}`] ?? "");
     if (!f("documento") && rol !== "COORDINATOR") continue;
-    const d = directivoSchema.safeParse({ rol, tipoDocumento: f("tipoDocumento") || "CC", documento: f("documento"), nombres: f("nombres"), apellidos: f("apellidos"), email: f("email") });
+    const d = directivoSchema.safeParse({
+      rol,
+      tipoDocumento: f("tipoDocumento") || "CC",
+      documento: f("documento"),
+      nombres: f("nombres"),
+      apellidos: f("apellidos"),
+      email: f("email"),
+    });
     if (!d.success) return { error: `${ROL_DIRECTIVO[rol]}: ${d.error.issues[0].message}` };
     directivos.push(d.data);
   }
@@ -157,7 +173,12 @@ export async function crearColegio(_prev: Estado, formData: FormData): Promise<E
       for (const d of directivos) s.push(await crearDirectivo(tx, col.id, d));
       return s;
     });
-    await registrar(op.id, "CREAR_COLEGIO", id, { nombre: datos.data.nombre, dane: datos.data.codigoDane, modulos: plan.data.modulos, directivos: directivos.map((d) => ({ rol: d.rol, documento: d.documento })) });
+    await registrar(op.id, "CREAR_COLEGIO", id, {
+      nombre: datos.data.nombre,
+      dane: datos.data.codigoDane,
+      modulos: plan.data.modulos,
+      directivos: directivos.map((d) => ({ rol: d.rol, documento: d.documento })),
+    });
     refresh();
     return { ok: true, error: null, mensaje: `Colegio creado con ${directivos.length} cuenta(s) directiva(s).`, secretos };
   } catch (err) {
@@ -194,11 +215,20 @@ export async function cambiarPlan(_prev: Estado, formData: FormData): Promise<Es
   const p = planSchema.safeParse(crudo);
   if (!ids.success) return { error: "Colegio inválido." };
   if (!p.success) return { error: p.error.issues[0].message };
-  const [antes] = await db.select({ modulos: institutions.modulos, max: institutions.maxEstudiantes }).from(institutions).where(eq(institutions.id, ids.data.institutionId));
+  const [antes] = await db
+    .select({ modulos: institutions.modulos, max: institutions.maxEstudiantes })
+    .from(institutions)
+    .where(eq(institutions.id, ids.data.institutionId));
   if (!antes) return { error: "El colegio no existe." };
   await db
     .update(institutions)
-    .set({ plan: planDeModulos(p.data.modulos), modulos: p.data.modulos, maxEstudiantes: p.data.maxEstudiantes, contratoHasta: p.data.contratoHasta, notasInternas: p.data.notasInternas })
+    .set({
+      plan: planDeModulos(p.data.modulos),
+      modulos: p.data.modulos,
+      maxEstudiantes: p.data.maxEstudiantes,
+      contratoHasta: p.data.contratoHasta,
+      notasInternas: p.data.notasInternas,
+    })
     .where(eq(institutions.id, ids.data.institutionId));
   await registrar(op.id, "CAMBIAR_PLAN", ids.data.institutionId, {
     antes: { modulos: antes.modulos, max: antes.max },
@@ -218,7 +248,11 @@ export async function cambiarEstadoColegio(_prev: Estado, formData: FormData): P
   await db.update(institutions).set({ activo }).where(eq(institutions.id, ids.data.institutionId));
   await registrar(op.id, activo ? "REACTIVAR_COLEGIO" : "SUSPENDER_COLEGIO", ids.data.institutionId);
   refresh();
-  return { ok: true, error: null, mensaje: activo ? "Colegio reactivado: sus usuarios ya pueden ingresar." : "Colegio suspendido: nadie puede ingresar hasta reactivarlo." };
+  return {
+    ok: true,
+    error: null,
+    mensaje: activo ? "Colegio reactivado: sus usuarios ya pueden ingresar." : "Colegio suspendido: nadie puede ingresar hasta reactivarlo.",
+  };
 }
 
 export async function agregarDirectivo(_prev: Estado, formData: FormData): Promise<Estado> {
@@ -290,7 +324,10 @@ export async function cambiarEstadoDirectivo(_prev: Estado, formData: FormData):
           .where(and(eq(users.institutionId, ids.data.institutionId), eq(users.rol, "COORDINATOR"), eq(users.activo, true), ne(users.id, u.id)));
         if (n === 0) throw new Rechazo("Debe quedar al menos una cuenta de coordinación activa: es quien configura el colegio.");
       }
-      await tx.update(users).set({ activo, sesionVersion: sql`${users.sesionVersion} + 1` }).where(eq(users.id, u.id));
+      await tx
+        .update(users)
+        .set({ activo, sesionVersion: sql`${users.sesionVersion} + 1` })
+        .where(eq(users.id, u.id));
       return u;
     });
     await registrar(op.id, activo ? "ACTIVAR_DIRECTIVO" : "DESACTIVAR_DIRECTIVO", ids.data.institutionId, { rol: u.rol, documento: u.documento });
@@ -300,4 +337,3 @@ export async function cambiarEstadoDirectivo(_prev: Estado, formData: FormData):
     return fallo(err, "estado directivo");
   }
 }
-

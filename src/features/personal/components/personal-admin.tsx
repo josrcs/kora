@@ -110,8 +110,7 @@ export function PersonalAdmin({ miembros, yoId, puedeDirectivos }: { miembros: M
           </div>
           <CamposDatos puedeDirectivos={puedeDirectivos} />
           <p className="text-xs text-muted">
-            Se crea con una clave temporal que se muestra una sola vez. En su primer ingreso la persona debe aceptar la política de
-            datos y cambiar la clave.
+            Se crea con una clave temporal que se muestra una sola vez. En su primer ingreso la persona debe aceptar la política de datos y cambiar la clave.
           </p>
         </FormAccion>
       </Desplegable>
@@ -182,7 +181,9 @@ export function PersonalAdmin({ miembros, yoId, puedeDirectivos }: { miembros: M
                     )}
                   </td>
                   <td className="px-3 py-3">
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ESTILO_ROL[m.rol]}`}>{ROL_PERSONAL_LABEL[m.rol]}</span>
+                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ESTILO_ROL[m.rol]}`}>
+                      {ROL_PERSONAL_LABEL[m.rol]}
+                    </span>
                     {!m.activo && <span className="mt-1 block text-[11px] font-semibold text-bad">Desactivado</span>}
                     {m.activo && m.debeCambiarPassword && <span className="mt-1 block text-[11px] text-warn">Clave temporal</span>}
                   </td>

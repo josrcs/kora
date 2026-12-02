@@ -13,7 +13,9 @@ const inicial: EstadoFormulario = { error: null };
 
 const ICONO_PERFIL: Record<PerfilId, React.ReactNode> = {
   ESTUDIANTE: <path d="M1.5 6 8 3l6.5 3L8 9 1.5 6Zm2.5 1.2v3.3C5 11.7 6.4 12.5 8 12.5s3-.8 4-2V7.2" />,
-  ACUDIENTE: <path d="M5.5 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm5.5 1a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2ZM1.5 13.5c0-2.2 1.8-4 4-4s4 1.8 4 4m1-4.5c1.9 0 3.5 1.5 3.5 3.5" />,
+  ACUDIENTE: (
+    <path d="M5.5 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm5.5 1a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2ZM1.5 13.5c0-2.2 1.8-4 4-4s4 1.8 4 4m1-4.5c1.9 0 3.5 1.5 3.5 3.5" />
+  ),
   DOCENTE: <path d="M6 6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 14c0-2.5 2-4.5 4.5-4.5 1 0 2 .3 2.7.9M10 11l1.5 1.5L14.5 9.5" />,
   COORDINADOR: <path d="M8 1.5 13.5 3.5v4c0 3.2-2.3 5.8-5.5 7-3.2-1.2-5.5-3.8-5.5-7v-4L8 1.5Zm-2.2 6.7L7.4 9.8l3-3" />,
   RECTOR: <path d="M2 12.5h12M2.5 12.5 1.5 4.5l3.5 3L8 2.5l3 5 3.5-3-1 8" />,
@@ -22,7 +24,16 @@ const ICONO_PERFIL: Record<PerfilId, React.ReactNode> = {
 
 function Icono({ children, className = "size-4" }: { children: React.ReactNode; className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 ${className}`}>
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={`shrink-0 ${className}`}
+    >
       {children}
     </svg>
   );
@@ -86,9 +97,7 @@ export function Ingreso({
 
   const visibles = consulta.trim().length >= 2 ? lista : instituciones;
   const perfilActual = PERFILES.find((p) => p.id === perfil)!;
-  const demoDelColegio = seleccion
-    ? cuentasDemo.filter((c) => c.slug === seleccion.slug && (perfilActual.roles as readonly string[]).includes(c.rol))
-    : [];
+  const demoDelColegio = seleccion ? cuentasDemo.filter((c) => c.slug === seleccion.slug && (perfilActual.roles as readonly string[]).includes(c.rol)) : [];
   const detectarMayusculas = (e: React.KeyboardEvent<HTMLInputElement>) => setMayusculas(e.getModifierState("CapsLock"));
 
   return (
@@ -104,7 +113,14 @@ export function Ingreso({
         </p>
 
         <div className="relative flex items-center gap-4 lg:mt-10 lg:flex-col lg:items-start">
-          <Image src="/kora-emblema-claro.png" alt="" width={160} height={160} priority className="anim-flotar size-14 drop-shadow-[0_10px_24px_rgb(47_127_234/0.3)] lg:size-32" />
+          <Image
+            src="/kora-emblema-claro.png"
+            alt=""
+            width={160}
+            height={160}
+            priority
+            className="anim-flotar size-14 drop-shadow-[0_10px_24px_rgb(47_127_234/0.3)] lg:size-32"
+          />
           <div className="anim-entrar">
             <Logotipo claro className="text-3xl lg:text-5xl" />
             <p className="mt-1.5 text-sm font-medium tracking-wide text-blue-200/90 lg:text-base">Plataforma de Gestión Académica</p>
@@ -115,8 +131,7 @@ export function Ingreso({
           Notas, convivencia y comunicados, <span className="bg-gradient-to-r from-cielo to-blue-300 bg-clip-text text-transparent">en un solo lugar</span>.
         </h1>
         <p className="relative mt-3 text-sm leading-6 text-blue-100/80 max-lg:hidden">
-          Cada colegio opera en un espacio aislado. Estudiantes y acudientes ven únicamente su propio boletín, asistencia, convivencia y
-          avisos del colegio.
+          Cada colegio opera en un espacio aislado. Estudiantes y acudientes ven únicamente su propio boletín, asistencia, convivencia y avisos del colegio.
         </p>
 
         <ul className="anim-escalonado relative mt-auto space-y-3 pt-8 text-sm leading-5 text-blue-50/90 max-lg:hidden">
@@ -166,9 +181,7 @@ export function Ingreso({
               1. Selecciona la institución educativa
             </h2>
             {seleccion && (
-              <span className="rounded-md border border-ok-line bg-ok-soft px-2.5 py-0.5 text-xs font-medium text-ok">
-                DANE {seleccion.codigoDane}
-              </span>
+              <span className="rounded-md border border-ok-line bg-ok-soft px-2.5 py-0.5 text-xs font-medium text-ok">DANE {seleccion.codigoDane}</span>
             )}
           </div>
           <label className="relative block">
@@ -207,7 +220,11 @@ export function Ingreso({
                   >
                     {inicialesColegio(i.nombre)}
                   </span>
-                  {activa && <span className="anim-pop absolute top-3 right-3 rounded-full bg-petroleo px-2 py-0.5 text-[11px] font-semibold text-white">Seleccionada</span>}
+                  {activa && (
+                    <span className="anim-pop absolute top-3 right-3 rounded-full bg-petroleo px-2 py-0.5 text-[11px] font-semibold text-white">
+                      Seleccionada
+                    </span>
+                  )}
                   <span className="mt-10 line-clamp-2 font-semibold leading-5 text-ink">{i.nombre}</span>
                   <span className="mt-0.5 text-xs text-muted">
                     {i.municipio}, {i.departamento}
@@ -215,9 +232,7 @@ export function Ingreso({
                 </button>
               );
             })}
-            {visibles.length === 0 && (
-              <p className="text-muted sm:col-span-3">{buscando ? "Buscando…" : "No encontramos colegios con esa búsqueda."}</p>
-            )}
+            {visibles.length === 0 && <p className="text-muted sm:col-span-3">{buscando ? "Buscando…" : "No encontramos colegios con esa búsqueda."}</p>}
           </div>
         </section>
 
@@ -236,7 +251,9 @@ export function Ingreso({
                   aria-checked={activo}
                   onClick={() => setPerfil(p.id)}
                   className={`btn-kora flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg border px-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                    activo ? "border-petroleo bg-petroleo text-white shadow-[0_6px_16px_-8px_rgb(18_58_156/0.7)]" : "border-line text-ink-soft hover:border-cielo/50 hover:bg-cielo-soft"
+                    activo
+                      ? "border-petroleo bg-petroleo text-white shadow-[0_6px_16px_-8px_rgb(18_58_156/0.7)]"
+                      : "border-line text-ink-soft hover:border-cielo/50 hover:bg-cielo-soft"
                   } ${estado.campo === "perfil" && !activo ? "border-warn-line" : ""}`}
                 >
                   <Icono>{ICONO_PERFIL[p.id]}</Icono>
@@ -305,8 +322,7 @@ export function Ingreso({
           {cuentasDemo.length > 0 && seleccion && (
             <div className="rounded-xl border border-warn-line bg-warn-soft/60 px-4 py-3">
               <p className="text-sm font-medium text-warn">
-                Cuentas de prueba · {perfilActual.texto.toLowerCase()} en {seleccion.nombre}{" "}
-                <span className="font-normal">(clic para autocompletar)</span>
+                Cuentas de prueba · {perfilActual.texto.toLowerCase()} en {seleccion.nombre} <span className="font-normal">(clic para autocompletar)</span>
               </p>
               {demoDelColegio.length === 0 ? (
                 <p className="mt-1 text-xs text-ink-soft">No hay cuenta de prueba para este perfil en este colegio.</p>

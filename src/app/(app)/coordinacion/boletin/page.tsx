@@ -26,8 +26,8 @@ async function Contenido() {
         <div>
           <h1 className="text-lg font-bold">Diseño del boletín</h1>
           <p className="text-xs text-muted">
-            Ajuste el boletín a la identidad del colegio. Se aplica a todos los boletines, en pantalla y en PDF, incluso a los de periodos ya
-            cerrados. La plantilla original de Kora siempre se puede restaurar.
+            Ajuste el boletín a la identidad del colegio. Se aplica a todos los boletines, en pantalla y en PDF, incluso a los de periodos ya cerrados. La
+            plantilla original de Kora siempre se puede restaurar.
           </p>
         </div>
         <DisenoBoletinForm inicial={diseno} hayLogo={!!archivos.LOGO} />

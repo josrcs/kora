@@ -67,7 +67,9 @@ async function Contenido({ searchParams }: Pick<PageProps<"/convivencia/notas">,
               href={href({ periodo: p.id })}
               aria-current={p.id === periodo?.id ? "page" : undefined}
               className={`btn-kora flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                p.id === periodo?.id ? "border-petroleo bg-petroleo text-white" : "border-line-strong bg-surface text-ink-soft hover:border-cielo hover:text-brand"
+                p.id === periodo?.id
+                  ? "border-petroleo bg-petroleo text-white"
+                  : "border-line-strong bg-surface text-ink-soft hover:border-cielo hover:text-brand"
               }`}
             >
               {p.cerrado && <IconLock className="size-3" />}

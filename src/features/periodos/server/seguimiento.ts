@@ -64,7 +64,16 @@ export async function getSeguimiento(session: Session, periodId?: string): Promi
     for (const f of filas) {
       const d =
         porDocente.get(f.teacherId) ??
-        ({ teacherId: f.teacherId, docente: f.docente, estudiantes: 0, conNota: 0, pendientes: 0, estado: "sin-estudiantes", ultimaEdicion: null, asignaciones: [] } satisfies AvanceDocente);
+        ({
+          teacherId: f.teacherId,
+          docente: f.docente,
+          estudiantes: 0,
+          conNota: 0,
+          pendientes: 0,
+          estado: "sin-estudiantes",
+          ultimaEdicion: null,
+          asignaciones: [],
+        } satisfies AvanceDocente);
       d.estudiantes += f.estudiantes;
       d.conNota += f.conNota;
       d.pendientes += f.pendientes;
@@ -75,7 +84,9 @@ export async function getSeguimiento(session: Session, periodId?: string): Promi
     const docentes = [...porDocente.values()].map((d) => ({
       ...d,
       estado: estadoAvance(d),
-      asignaciones: d.asignaciones.sort((a, b) => ORDEN_ESTADO[a.estado] - ORDEN_ESTADO[b.estado] || a.gradoCodigo - b.gradoCodigo || a.grupo.localeCompare(b.grupo)),
+      asignaciones: d.asignaciones.sort(
+        (a, b) => ORDEN_ESTADO[a.estado] - ORDEN_ESTADO[b.estado] || a.gradoCodigo - b.gradoCodigo || a.grupo.localeCompare(b.grupo),
+      ),
     }));
     docentes.sort((a, b) => ORDEN_ESTADO[a.estado] - ORDEN_ESTADO[b.estado] || b.pendientes - a.pendientes || a.docente.localeCompare(b.docente));
 

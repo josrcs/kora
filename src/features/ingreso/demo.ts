@@ -67,10 +67,42 @@ export const CUENTAS_DEMO: CuentaDemo[] = [
     docente: ["Andrés Felipe", "Sarmiento Orozco"],
     primaria: ["Gladys Esther", "Rada Pacheco"],
   }),
-  { slug: "ied-los-almendros", rol: "STUDENT", documento: "1100000001", nombres: "Valeria", apellidos: "Acosta Rada", detalle: "Estudiante de 9-A", grupo: "9-A" },
-  { slug: "ied-los-almendros", rol: "STUDENT", documento: "1100000002", nombres: "Mateo", apellidos: "Bolaño Rada", detalle: "Estudiante de 9-A (hermano de Valeria)", grupo: "9-A" },
-  { slug: "ied-los-almendros", rol: "STUDENT", documento: "1100000003", nombres: "Mariana", apellidos: "Cantillo Díaz", detalle: "Estudiante de 9-B", grupo: "9-B" },
-  { slug: "ied-los-almendros", rol: "GUARDIAN", documento: "52000001", nombres: "Luz Dary", apellidos: "Rada Fontalvo", detalle: "Madre de Valeria y Mateo", acudidos: ["1100000001", "1100000002"] },
+  {
+    slug: "ied-los-almendros",
+    rol: "STUDENT",
+    documento: "1100000001",
+    nombres: "Valeria",
+    apellidos: "Acosta Rada",
+    detalle: "Estudiante de 9-A",
+    grupo: "9-A",
+  },
+  {
+    slug: "ied-los-almendros",
+    rol: "STUDENT",
+    documento: "1100000002",
+    nombres: "Mateo",
+    apellidos: "Bolaño Rada",
+    detalle: "Estudiante de 9-A (hermano de Valeria)",
+    grupo: "9-A",
+  },
+  {
+    slug: "ied-los-almendros",
+    rol: "STUDENT",
+    documento: "1100000003",
+    nombres: "Mariana",
+    apellidos: "Cantillo Díaz",
+    detalle: "Estudiante de 9-B",
+    grupo: "9-B",
+  },
+  {
+    slug: "ied-los-almendros",
+    rol: "GUARDIAN",
+    documento: "52000001",
+    nombres: "Luz Dary",
+    apellidos: "Rada Fontalvo",
+    detalle: "Madre de Valeria y Mateo",
+    acudidos: ["1100000001", "1100000002"],
+  },
 
   // IED Los Corales · Cartagena
   ...personal("ied-los-corales", {
@@ -80,8 +112,24 @@ export const CUENTAS_DEMO: CuentaDemo[] = [
     docente: ["Wilfrido Antonio", "Herrera Blanco"],
     primaria: ["Eneida", "Caraballo Puello"],
   }),
-  { slug: "ied-los-corales", rol: "STUDENT", documento: "1200000001", nombres: "Sebastián", apellidos: "De la Rosa Pájaro", detalle: "Estudiante de 10-A", grupo: "10-A" },
-  { slug: "ied-los-corales", rol: "GUARDIAN", documento: "53000001", nombres: "Edilma", apellidos: "Pájaro Torres", detalle: "Madre de Sebastián", acudidos: ["1200000001"] },
+  {
+    slug: "ied-los-corales",
+    rol: "STUDENT",
+    documento: "1200000001",
+    nombres: "Sebastián",
+    apellidos: "De la Rosa Pájaro",
+    detalle: "Estudiante de 10-A",
+    grupo: "10-A",
+  },
+  {
+    slug: "ied-los-corales",
+    rol: "GUARDIAN",
+    documento: "53000001",
+    nombres: "Edilma",
+    apellidos: "Pájaro Torres",
+    detalle: "Madre de Sebastián",
+    acudidos: ["1200000001"],
+  },
 
   // IE Técnica Industrial Las Palmas · Soledad
   ...personal("ie-tecnica-las-palmas", {
@@ -91,8 +139,24 @@ export const CUENTAS_DEMO: CuentaDemo[] = [
     docente: ["Mónica Patricia", "Ariza Rada"],
     primaria: ["Ana Beatriz", "Molina Pertuz"],
   }),
-  { slug: "ie-tecnica-las-palmas", rol: "STUDENT", documento: "1300000001", nombres: "Valentina", apellidos: "Escorcia Navarro", detalle: "Estudiante de 11-A", grupo: "11-A" },
-  { slug: "ie-tecnica-las-palmas", rol: "GUARDIAN", documento: "54000001", nombres: "Carlos Mario", apellidos: "Escorcia Ruiz", detalle: "Padre de Valentina", acudidos: ["1300000001"] },
+  {
+    slug: "ie-tecnica-las-palmas",
+    rol: "STUDENT",
+    documento: "1300000001",
+    nombres: "Valentina",
+    apellidos: "Escorcia Navarro",
+    detalle: "Estudiante de 11-A",
+    grupo: "11-A",
+  },
+  {
+    slug: "ie-tecnica-las-palmas",
+    rol: "GUARDIAN",
+    documento: "54000001",
+    nombres: "Carlos Mario",
+    apellidos: "Escorcia Ruiz",
+    detalle: "Padre de Valentina",
+    acudidos: ["1300000001"],
+  },
 ];
 
 /** ¿Se muestran las cuentas de prueba en la pantalla de ingreso? */

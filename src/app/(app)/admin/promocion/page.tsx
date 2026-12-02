@@ -41,24 +41,37 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/promocion">, "
   return (
     <div className="max-w-6xl space-y-4 px-4 py-5 lg:px-6">
       <div>
-        <h1 className="text-lg font-bold">Promoción de {plan.anioOrigen.anio} a {anioDestino?.anio ?? "…"}</h1>
+        <h1 className="text-lg font-bold">
+          Promoción de {plan.anioOrigen.anio} a {anioDestino?.anio ?? "…"}
+        </h1>
         <p className="text-xs text-muted">
-          Matricula a cada estudiante en el año siguiente según la decisión de la Comisión de promoción: promovidos al grado siguiente (en el
-          curso con la misma letra), no promovidos al mismo grado y los de último grado promovidos se gradúan.
+          Matricula a cada estudiante en el año siguiente según la decisión de la Comisión de promoción: promovidos al grado siguiente (en el curso con la misma
+          letra), no promovidos al mismo grado y los de último grado promovidos se gradúan.
         </p>
       </div>
 
       {!anioDestino ? (
         <p className="rounded-2xl border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn">
-          Primero cree el año {plan.anioOrigen.anio + 1} en <Link href="/admin/anios" className="font-semibold underline">Años y periodos</Link> y sus
-          cursos en <Link href="/admin/grupos" className="font-semibold underline">Grupos</Link>.
+          Primero cree el año {plan.anioOrigen.anio + 1} en{" "}
+          <Link href="/admin/anios" className="font-semibold underline">
+            Años y periodos
+          </Link>{" "}
+          y sus cursos en{" "}
+          <Link href="/admin/grupos" className="font-semibold underline">
+            Grupos
+          </Link>
+          .
         </p>
       ) : (
         <>
           {plan.aniosDestino.length > 1 && (
             <nav className="flex gap-1.5" aria-label="Año destino">
               {plan.aniosDestino.map((a) => (
-                <Link key={a.id} href={`/admin/promocion?destino=${a.id}`} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${a.id === anioDestino.id ? "border-petroleo bg-petroleo text-white" : "border-line-strong"}`}>
+                <Link
+                  key={a.id}
+                  href={`/admin/promocion?destino=${a.id}`}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${a.id === anioDestino.id ? "border-petroleo bg-petroleo text-white" : "border-line-strong"}`}
+                >
                   {a.anio}
                 </Link>
               ))}
@@ -93,8 +106,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/promocion">, "
               <input type="hidden" name="anioDestinoId" value={anioDestino.id} />
               <label className="flex items-start gap-2 text-[13px] text-ink">
                 <input type="checkbox" name="confirmar" required className="mt-0.5 size-4 accent-brand" />
-                Revisé la vista previa. Matricular a {resumen.PROMOVIDO + resumen.REPITE} estudiantes en {anioDestino.anio}. Quienes ya tengan
-                matrícula en ese año no se modifican, así que se puede repetir sin duplicar.
+                Revisé la vista previa. Matricular a {resumen.PROMOVIDO + resumen.REPITE} estudiantes en {anioDestino.anio}. Quienes ya tengan matrícula en ese
+                año no se modifican, así que se puede repetir sin duplicar.
               </label>
             </FormAccion>
           </div>

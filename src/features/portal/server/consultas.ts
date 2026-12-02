@@ -65,17 +65,17 @@ export async function contextoEstudiante(tx: Tx, session: Session, studentId: st
     .where(and(eq(enrollments.studentId, studentId), eq(enrollments.institutionId, session.institutionId)));
   if (!row) return null;
 
-  const periodos: PeriodoPortal[] = (
-    await tx.select().from(periods).where(eq(periods.academicYearId, row.academicYearId)).orderBy(asc(periods.numero))
-  ).map((p) => ({
-    id: p.id,
-    numero: p.numero,
-    nombre: p.nombre,
-    porcentaje: p.porcentaje,
-    fechaInicio: p.fechaInicio,
-    fechaFin: p.fechaFin,
-    cerrado: p.cerrado,
-  }));
+  const periodos: PeriodoPortal[] = (await tx.select().from(periods).where(eq(periods.academicYearId, row.academicYearId)).orderBy(asc(periods.numero))).map(
+    (p) => ({
+      id: p.id,
+      numero: p.numero,
+      nombre: p.nombre,
+      porcentaje: p.porcentaje,
+      fechaInicio: p.fechaInicio,
+      fechaFin: p.fechaFin,
+      cerrado: p.cerrado,
+    }),
+  );
 
   return {
     ...row,
@@ -125,9 +125,7 @@ async function disenoParaBoletin(tx: Tx, session: Session) {
 /*  Boletín: solo periodos CERRADOS (publicados por coordinación)      */
 /* ------------------------------------------------------------------ */
 export type ResultadoBoletin =
-  | { estado: "ok"; data: BoletinData; periodos: PeriodoPortal[] }
-  | { estado: "sin-publicar"; periodoActual: PeriodoPortal | null }
-  | { estado: "sin-acceso" };
+  { estado: "ok"; data: BoletinData; periodos: PeriodoPortal[] } | { estado: "sin-publicar"; periodoActual: PeriodoPortal | null } | { estado: "sin-acceso" };
 
 export async function getBoletin(session: Session, studentId: string, periodId?: string): Promise<ResultadoBoletin> {
   return withTenant(session, async (tx) => {
@@ -167,7 +165,15 @@ export async function getBoletin(session: Session, studentId: string, periodId?:
         observacion: grades.observacion,
       })
       .from(grades)
-      .where(and(eq(grades.enrollmentId, ctx.enrollmentId), inArray(grades.periodId, hasta.map((p) => p.id))));
+      .where(
+        and(
+          eq(grades.enrollmentId, ctx.enrollmentId),
+          inArray(
+            grades.periodId,
+            hasta.map((p) => p.id),
+          ),
+        ),
+      );
     const logros = await tx
       .select({ subjectId: achievements.subjectId, codigo: achievements.codigo, descripcion: achievements.descripcion })
       .from(achievements)
@@ -203,9 +209,7 @@ export async function getBoletin(session: Session, studentId: string, periodId?:
 
     const filas = [...porArea.values()].flat();
     const conNota = filas.map((f) => f.nota).filter((n): n is number => n !== null);
-    const promedio = conNota.length
-      ? redondear(conNota.reduce((s, n) => s + Math.round(n * 100), 0) / conNota.length / 100, 2)
-      : null;
+    const promedio = conNota.length ? redondear(conNota.reduce((s, n) => s + Math.round(n * 100), 0) / conNota.length / 100, 2) : null;
 
     return {
       estado: "ok",
@@ -248,7 +252,15 @@ export async function getAsistencia(session: Session, studentId: string): Promis
       ? await tx
           .select({ assignmentId: grades.teacherAssignmentId, periodId: grades.periodId, fallas: grades.fallas })
           .from(grades)
-          .where(and(eq(grades.enrollmentId, ctx.enrollmentId), inArray(grades.periodId, iniciados.map((p) => p.id))))
+          .where(
+            and(
+              eq(grades.enrollmentId, ctx.enrollmentId),
+              inArray(
+                grades.periodId,
+                iniciados.map((p) => p.id),
+              ),
+            ),
+          )
       : [];
 
     const filas = carga.map((a) => {

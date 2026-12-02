@@ -28,7 +28,10 @@ if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !nombre || nombre.len
 
 const letras = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 const todos = letras + "23456789";
-const clave = Array.from({ length: 14 }, (_, i) => (i === 0 ? letras : i === 1 ? "23456789" : todos)[randomInt(i === 0 ? letras.length : i === 1 ? 8 : todos.length)]).join("");
+const clave = Array.from(
+  { length: 14 },
+  (_, i) => (i === 0 ? letras : i === 1 ? "23456789" : todos)[randomInt(i === 0 ? letras.length : i === 1 ? 8 : todos.length)],
+).join("");
 
 (async () => {
   const c = new Client({ connectionString: process.env.DATABASE_URL || undefined, options: `-c search_path=${schema}` });

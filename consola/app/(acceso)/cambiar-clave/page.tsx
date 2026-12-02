@@ -22,8 +22,7 @@ async function Contenido() {
   return (
     <Formulario accion={cambiarClave} boton="Guardar contraseña">
       <p className="text-xs text-ink-soft">
-        {op.debeCambiarPassword ? "Antes de seguir, cambie la contraseña temporal." : "Elija una contraseña nueva."} Mínimo 12 caracteres, con letras y
-        números.
+        {op.debeCambiarPassword ? "Antes de seguir, cambie la contraseña temporal." : "Elija una contraseña nueva."} Mínimo 12 caracteres, con letras y números.
       </p>
       <label className={etiqueta}>
         Contraseña nueva

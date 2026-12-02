@@ -55,11 +55,20 @@ async function Panel() {
       </dl>
 
       <section aria-labelledby="grafico" className="rounded-sm border border-line bg-surface px-4 py-3">
-        <h2 id="grafico" className="font-semibold tracking-tight">Promedio acumulado por grado</h2>
+        <h2 id="grafico" className="font-semibold tracking-tight">
+          Promedio acumulado por grado
+        </h2>
         <p className="mb-2 text-xs text-muted">
-          Escala {escala.min.toFixed(d)}–{escala.max.toFixed(d)}. En rojo los grados por debajo de la nota aprobatoria. El detalle de cada salón está en la tabla.
+          Escala {escala.min.toFixed(d)}–{escala.max.toFixed(d)}. En rojo los grados por debajo de la nota aprobatoria. El detalle de cada salón está en la
+          tabla.
         </p>
-        <PromediosCursos cursos={data.grados.map((g) => ({ id: String(g.codigo), codigo: g.nombre, acumulado: g.acumulado, estudiantes: g.estudiantes }))} min={escala.min} max={escala.max} aprobatoria={data.aprobatoria} decimales={d} />
+        <PromediosCursos
+          cursos={data.grados.map((g) => ({ id: String(g.codigo), codigo: g.nombre, acumulado: g.acumulado, estudiantes: g.estudiantes }))}
+          min={escala.min}
+          max={escala.max}
+          aprobatoria={data.aprobatoria}
+          decimales={d}
+        />
       </section>
 
       <section aria-labelledby="tabla" className="overflow-x-auto rounded-sm border border-line bg-surface">
@@ -69,18 +78,30 @@ async function Panel() {
         <table className="w-full text-left">
           <thead className="text-xs text-muted">
             <tr>
-              <th scope="col" className="px-4 py-1.5 font-medium">Curso</th>
-              <th scope="col" className="px-2 py-1.5 font-medium">Director</th>
-              <th scope="col" className="px-2 py-1.5 text-right font-medium">Estudiantes</th>
+              <th scope="col" className="px-4 py-1.5 font-medium">
+                Curso
+              </th>
+              <th scope="col" className="px-2 py-1.5 font-medium">
+                Director
+              </th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">
+                Estudiantes
+              </th>
               {data.periodos.map((p) => (
                 <th key={p.id} scope="col" className="px-2 py-1.5 text-right font-medium whitespace-nowrap">
                   {p.nombre}
                   {!p.cerrado && <span className="font-normal"> (parcial)</span>}
                 </th>
               ))}
-              <th scope="col" className="px-2 py-1.5 text-right font-medium">Acumulado</th>
-              <th scope="col" className="px-2 py-1.5 text-right font-medium">En riesgo</th>
-              <th scope="col" className="px-4 py-1.5 text-right font-medium">Anotaciones</th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">
+                Acumulado
+              </th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium">
+                En riesgo
+              </th>
+              <th scope="col" className="px-4 py-1.5 text-right font-medium">
+                Anotaciones
+              </th>
             </tr>
           </thead>
           <tbody className="tabular-nums">

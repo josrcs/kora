@@ -13,19 +13,7 @@ export function Tarjeta({ paso, titulo, children }: { paso?: string; titulo: str
   );
 }
 
-export function Campo({
-  id,
-  etiqueta,
-  ayuda,
-  error,
-  children,
-}: {
-  id: string;
-  etiqueta: string;
-  ayuda?: ReactNode;
-  error?: boolean;
-  children: ReactNode;
-}) {
+export function Campo({ id, etiqueta, ayuda, error, children }: { id: string; etiqueta: string; ayuda?: ReactNode; error?: boolean; children: ReactNode }) {
   return (
     <div className="space-y-1">
       <label htmlFor={id} className={`block font-medium ${error ? "text-bad" : "text-ink-soft"}`}>

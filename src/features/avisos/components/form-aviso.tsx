@@ -92,7 +92,15 @@ export function FormAviso({ grados }: { grados: OpcionesAlcance }) {
       </label>
       <label className="block space-y-1 text-xs font-medium text-ink-soft">
         Mensaje
-        <textarea name="cuerpo" required minLength={10} maxLength={5000} rows={5} placeholder="Escriba el comunicado…" className={`${campo} resize-y leading-6`} />
+        <textarea
+          name="cuerpo"
+          required
+          minLength={10}
+          maxLength={5000}
+          rows={5}
+          placeholder="Escriba el comunicado…"
+          className={`${campo} resize-y leading-6`}
+        />
       </label>
       <label className="flex items-center gap-2 text-[13px] text-ink-soft">
         <input type="checkbox" name="fijado" className="size-4 accent-brand" />

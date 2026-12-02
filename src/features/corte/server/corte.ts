@@ -35,7 +35,15 @@ export async function getCorte(session: Session, periodId?: string, groupId?: st
     if (!anio) return null;
     const escala = await leerEscala(tx, session.institutionId);
     const pers = await tx
-      .select({ id: periods.id, nombre: periods.nombre, numero: periods.numero, cerrado: periods.cerrado, fechaCorte: periods.fechaCorte, fechaInicio: periods.fechaInicio, fechaFin: periods.fechaFin })
+      .select({
+        id: periods.id,
+        nombre: periods.nombre,
+        numero: periods.numero,
+        cerrado: periods.cerrado,
+        fechaCorte: periods.fechaCorte,
+        fechaInicio: periods.fechaInicio,
+        fechaFin: periods.fechaFin,
+      })
       .from(periods)
       .where(eq(periods.academicYearId, anio.id))
       .orderBy(asc(periods.numero));
@@ -49,7 +57,15 @@ export async function getCorte(session: Session, periodId?: string, groupId?: st
       .where(and(eq(preventiveCuts.periodId, p.id), eq(preventiveCuts.institutionId, session.institutionId)));
 
     const corteId = c?.id ?? "00000000-0000-0000-0000-000000000000";
-    const { rows } = await tx.execute<{ id: string; codigo: string; grado_codigo: number; grado: string; estudiantes: number; con_bajas: number; en_riesgo: number }>(sql`
+    const { rows } = await tx.execute<{
+      id: string;
+      codigo: string;
+      grado_codigo: number;
+      grado: string;
+      estudiantes: number;
+      con_bajas: number;
+      en_riesgo: number;
+    }>(sql`
       select g.id, g.codigo, gl.codigo as grado_codigo, gl.nombre as grado,
              count(e.id)::int as estudiantes,
              count(e.id) filter (where x.bajas >= 1)::int as con_bajas,

@@ -9,8 +9,14 @@ export async function GET(request: NextRequest) {
   const session = await sessionParaAccion(ROLES_COORDINACION, "exportaciones");
   if (!session) return new Response("No autorizado", { status: 403 });
   const p = request.nextUrl.searchParams;
-  const periodo = z.uuid().optional().safeParse(p.get("periodo") ?? undefined);
-  const grupo = z.uuid().optional().safeParse(p.get("grupo") ?? undefined);
+  const periodo = z
+    .uuid()
+    .optional()
+    .safeParse(p.get("periodo") ?? undefined);
+  const grupo = z
+    .uuid()
+    .optional()
+    .safeParse(p.get("grupo") ?? undefined);
   if (!periodo.success || !grupo.success) return new Response("Parámetros inválidos", { status: 400 });
   const r = await hojasConsolidado(session, periodo.data, grupo.data);
   if (!r || r.hojas.length <= 1) return new Response("No hay datos", { status: 404 });

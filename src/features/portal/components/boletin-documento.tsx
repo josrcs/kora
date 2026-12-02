@@ -50,7 +50,9 @@ export function BoletinDocumento({ data }: { data: BoletinData }) {
         <table className="w-full min-w-[44rem] border-collapse text-[13px]">
           <thead className="bg-slate-50 text-[11px] font-medium uppercase tracking-wider text-muted">
             <tr className="border-b border-line">
-              <th scope="col" className="px-6 py-2 text-left font-medium">Asignatura</th>
+              <th scope="col" className="px-6 py-2 text-left font-medium">
+                Asignatura
+              </th>
               {ver.intensidad && (
                 <th scope="col" className="w-12 px-2 py-2 text-center font-medium" title="Intensidad horaria semanal">
                   IH
@@ -61,7 +63,9 @@ export function BoletinDocumento({ data }: { data: BoletinData }) {
                   P{p.numero}
                 </th>
               ))}
-              <th scope="col" className="w-24 px-2 py-2 text-center font-medium">Desempeño</th>
+              <th scope="col" className="w-24 px-2 py-2 text-center font-medium">
+                Desempeño
+              </th>
               {ver.fallas && (
                 <th scope="col" className="w-14 px-2 py-2 text-center font-medium" title="Horas de inasistencia en el periodo">
                   Fallas
@@ -145,7 +149,15 @@ export function BoletinDocumento({ data }: { data: BoletinData }) {
   );
 }
 
-function AreaFilas({ area, data, periodosPublicados }: { area: BoletinData["areas"][number]; data: BoletinData; periodosPublicados: BoletinData["periodosPublicados"] }) {
+function AreaFilas({
+  area,
+  data,
+  periodosPublicados,
+}: {
+  area: BoletinData["areas"][number];
+  data: BoletinData;
+  periodosPublicados: BoletinData["periodosPublicados"];
+}) {
   const { escala, periodo } = data;
   const ver = data.diseno.mostrar;
   const d = escala.decimales;

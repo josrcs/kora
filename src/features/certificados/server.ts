@@ -83,7 +83,12 @@ export async function buscarEstudiantes(session: Session, q: string): Promise<Es
       .innerJoin(academicYears, eq(academicYears.id, enrollments.academicYearId))
       .innerJoin(groups, eq(groups.id, enrollments.groupId))
       .innerJoin(gradeLevels, eq(gradeLevels.id, groups.gradeLevelId))
-      .where(inArray(enrollments.studentId, est.map((e) => e.id)))
+      .where(
+        inArray(
+          enrollments.studentId,
+          est.map((e) => e.id),
+        ),
+      )
       .orderBy(desc(academicYears.anio));
     return est.map((e) => ({
       id: e.id,
@@ -176,7 +181,17 @@ export type DatosCertificado = {
   destino: string;
   expedido: string;
   membrete: Membrete;
-  estudiante: { nombre: string; tipoDocumento: string; documento: string; grado: string; grupo: string; jornada: string; estado: string; fechaMatricula: string; fechaRetiro: string | null };
+  estudiante: {
+    nombre: string;
+    tipoDocumento: string;
+    documento: string;
+    grado: string;
+    grupo: string;
+    jornada: string;
+    estado: string;
+    fechaMatricula: string;
+    fechaRetiro: string | null;
+  };
   anio: number;
   anioActivo: boolean;
   rector: string | null;
@@ -220,7 +235,15 @@ export function plantillaDeCopia(copia: unknown, tipo: TipoCertificado): Plantil
   return { nombre: k.nombre, base: k.base, contenido: k.contenido };
 }
 
-type Emision = { tipo: TipoCertificado; numero: string; codigo: string; destino: string; expedido: string; emisor: { nombre: string; rol: string }; plantilla: PlantillaCopia };
+type Emision = {
+  tipo: TipoCertificado;
+  numero: string;
+  codigo: string;
+  destino: string;
+  expedido: string;
+  emisor: { nombre: string; rol: string };
+  plantilla: PlantillaCopia;
+};
 
 /** Arma todo lo que lleva el PDF a partir de la matrícula y de los datos de la emisión. */
 async function armarDatos(tx: Tx, session: Session, enrollmentId: string, e: Emision): Promise<DatosCertificado | null> {
@@ -286,7 +309,15 @@ async function armarDatos(tx: Tx, session: Session, enrollmentId: string, e: Emi
       ? await tx
           .select({ asignacion: grades.teacherAssignmentId, periodId: grades.periodId, nota: grades.notaFinal })
           .from(grades)
-          .where(and(eq(grades.enrollmentId, enrollmentId), inArray(grades.periodId, cerrados.map((p) => p.id))))
+          .where(
+            and(
+              eq(grades.enrollmentId, enrollmentId),
+              inArray(
+                grades.periodId,
+                cerrados.map((p) => p.id),
+              ),
+            ),
+          )
       : [];
     const porArea = new Map<string, FilaCertificado[]>();
     const finales: number[] = [];
@@ -330,7 +361,8 @@ async function armarDatos(tx: Tx, session: Session, enrollmentId: string, e: Emi
     emisor: e.emisor.nombre,
     cargo_emisor: CARGO[e.emisor.rol] ?? "",
     cursa_o_curso: enCurso ? "cursa" : "cursó",
-    alcance_valoraciones: notas && enCurso ? `acumuladas a la fecha (${notas.periodosCerrados.map((p) => p.nombre).join(", ")} de ${notas.periodosTotales} periodos)` : "finales",
+    alcance_valoraciones:
+      notas && enCurso ? `acumuladas a la fecha (${notas.periodosCerrados.map((p) => p.nombre).join(", ")} de ${notas.periodosTotales} periodos)` : "finales",
     nota_retiro: m.estado === "RETIRADA" && m.fechaRetiro ? `, hasta su retiro el ${fechaLarga(m.fechaRetiro)}` : "",
   };
 

@@ -24,7 +24,8 @@ function fallo(err: unknown, que: string): EstadoPlantilla {
   const pg = errorPostgres(err);
   if (pg?.code === "23505") return { ok: false, error: "Ya existe una plantilla con ese nombre." };
   // 23001: RESTRICT (la plantilla ya se usó en un documento expedido); 23503: otra llave foránea.
-  if (pg?.code === "23001" || pg?.code === "23503") return { ok: false, error: "Ya se expidieron documentos con esta plantilla: desactívela en vez de eliminarla." };
+  if (pg?.code === "23001" || pg?.code === "23503")
+    return { ok: false, error: "Ya se expidieron documentos con esta plantilla: desactívela en vez de eliminarla." };
   if (pg?.code === "23514") return { ok: false, error: pg.message };
   console.error(`[plantillas] ${que}`, err);
   return { ok: false, error: "No se pudo guardar. Intente de nuevo." };

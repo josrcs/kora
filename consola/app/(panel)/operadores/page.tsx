@@ -49,7 +49,9 @@ async function Contenido() {
                 <span className="block text-[11px] text-muted">
                   {o.email} · {o.totpActivo ? "doble factor activo" : "doble factor pendiente"}
                   {o.debeCambiarPassword && " · clave temporal"} · último ingreso:{" "}
-                  {o.ultimo ? o.ultimo.toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" }) : "nunca"}
+                  {o.ultimo
+                    ? o.ultimo.toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" })
+                    : "nunca"}
                 </span>
               </span>
               {o.id !== yo.id && (

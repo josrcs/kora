@@ -23,8 +23,8 @@ async function Contenido() {
       <div>
         <h1 className="text-lg font-bold">Personal del colegio</h1>
         <p className="text-xs text-muted">
-          Docentes, coordinación, rectoría y secretaría. Desactivar una cuenta impide el ingreso pero conserva sus notas, asistencia y
-          anotaciones (la ley exige conservar el registro académico).
+          Docentes, coordinación, rectoría y secretaría. Desactivar una cuenta impide el ingreso pero conserva sus notas, asistencia y anotaciones (la ley exige
+          conservar el registro académico).
         </p>
       </div>
       <PersonalAdmin miembros={miembros} yoId={session.userId} puedeDirectivos={session.rol === "COORDINATOR"} />

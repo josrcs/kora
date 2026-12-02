@@ -60,7 +60,12 @@ export function DisenoBoletinForm({ inicial, hayLogo }: { inicial: DisenoBoletin
             ))}
             <label className="flex items-center gap-1.5 text-xs text-ink-soft">
               Otro
-              <input type="color" value={d.color} onChange={(e) => set("color", e.target.value)} className="h-7 w-10 cursor-pointer rounded border border-line-strong bg-surface" />
+              <input
+                type="color"
+                value={d.color}
+                onChange={(e) => set("color", e.target.value)}
+                className="h-7 w-10 cursor-pointer rounded border border-line-strong bg-surface"
+              />
             </label>
           </div>
         </fieldset>
@@ -99,19 +104,52 @@ export function DisenoBoletinForm({ inicial, hayLogo }: { inicial: DisenoBoletin
           <div key={i} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
             <label className={etiqueta}>
               Cargo
-              <input value={f.cargo} maxLength={60} onChange={(e) => set("firmas", d.firmas.map((x, j) => (j === i ? { ...x, cargo: e.target.value } : x)))} className={campo} />
+              <input
+                value={f.cargo}
+                maxLength={60}
+                onChange={(e) =>
+                  set(
+                    "firmas",
+                    d.firmas.map((x, j) => (j === i ? { ...x, cargo: e.target.value } : x)),
+                  )
+                }
+                className={campo}
+              />
             </label>
             <label className={etiqueta}>
               Nombre (o en blanco para firmar a mano)
-              <input value={f.nombre} maxLength={80} onChange={(e) => set("firmas", d.firmas.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)))} className={campo} />
+              <input
+                value={f.nombre}
+                maxLength={80}
+                onChange={(e) =>
+                  set(
+                    "firmas",
+                    d.firmas.map((x, j) => (j === i ? { ...x, nombre: e.target.value } : x)),
+                  )
+                }
+                className={campo}
+              />
             </label>
-            <button type="button" onClick={() => set("firmas", d.firmas.filter((_, j) => j !== i))} className="h-8 px-2 text-xs font-medium text-muted hover:text-bad">
+            <button
+              type="button"
+              onClick={() =>
+                set(
+                  "firmas",
+                  d.firmas.filter((_, j) => j !== i),
+                )
+              }
+              className="h-8 px-2 text-xs font-medium text-muted hover:text-bad"
+            >
               Quitar
             </button>
           </div>
         ))}
         {d.firmas.length < 3 && (
-          <button type="button" onClick={() => set("firmas", [...d.firmas, { cargo: "Coordinador(a) académico(a)", nombre: "{{coordinador}}" }])} className={btnSecundario}>
+          <button
+            type="button"
+            onClick={() => set("firmas", [...d.firmas, { cargo: "Coordinador(a) académico(a)", nombre: "{{coordinador}}" }])}
+            className={btnSecundario}
+          >
             + Agregar firma
           </button>
         )}
@@ -136,7 +174,12 @@ export function DisenoBoletinForm({ inicial, hayLogo }: { inicial: DisenoBoletin
         <button type="button" onClick={guardar} disabled={pendiente || !cambiado} className={btnPrimario}>
           {pendiente ? "Guardando…" : "Guardar diseño"}
         </button>
-        <a href={`/coordinacion/boletin/vista-previa?diseno=${aBase64Url(d)}`} target="_blank" rel="noopener" className={`${btnSecundario} inline-flex items-center`}>
+        <a
+          href={`/coordinacion/boletin/vista-previa?diseno=${aBase64Url(d)}`}
+          target="_blank"
+          rel="noopener"
+          className={`${btnSecundario} inline-flex items-center`}
+        >
           Vista previa (PDF)
         </a>
         {!esKora && (

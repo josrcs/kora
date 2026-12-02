@@ -42,12 +42,7 @@ export function normalizarDocumento(documento: string) {
 const minutosRestantes = (desde: Date | null) =>
   desde ? Math.max(1, Math.ceil(LIMITES.ventanaMin - (Date.now() - desde.getTime()) / 60_000)) : LIMITES.ventanaMin;
 
-export async function autenticar(input: {
-  slug: string;
-  documento: string;
-  password: string;
-  ip: string | null;
-}): Promise<ResultadoLogin> {
+export async function autenticar(input: { slug: string; documento: string; password: string; ip: string | null }): Promise<ResultadoLogin> {
   const [inst] = await db
     .select({ id: institutions.id, slug: institutions.slug })
     .from(institutions)
@@ -138,7 +133,10 @@ export async function autenticar(input: {
     // Solo después de una contraseña correcta se informa que la cuenta está inactiva.
     if (!user.activo) return { ok: false, error: "Su cuenta está desactivada. Comuníquese con la secretaría de la institución." };
 
-    await tx.update(users).set({ ultimoAccesoAt: sql`now()` }).where(eq(users.id, user.id));
+    await tx
+      .update(users)
+      .set({ ultimoAccesoAt: sql`now()` })
+      .where(eq(users.id, user.id));
 
     return {
       ok: true,

@@ -79,10 +79,7 @@ export async function cambiarClave(_prev: EstadoFormulario, formData: FormData):
 
   type Resultado = { ok: true; sesionVersion: number } | { ok: false; error: string; campo: string };
   const resultado = await withTenant(session, async (tx): Promise<Resultado> => {
-    const [user] = await tx
-      .select({ hash: users.passwordHash, documento: users.documentoIdentidad })
-      .from(users)
-      .where(eq(users.id, session.userId));
+    const [user] = await tx.select({ hash: users.passwordHash, documento: users.documentoIdentidad }).from(users).where(eq(users.id, session.userId));
     if (!user || !(await verificarPassword(actual, user.hash))) {
       return { ok: false, error: "La contraseña actual no es correcta.", campo: "actual" };
     }

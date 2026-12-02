@@ -9,7 +9,16 @@ import type { AnotacionConvivencia } from "../types";
 
 export type GrupoConvivencia = { id: string; codigo: string; grado: string; gradoCodigo: number; procesosAbiertos: number };
 export type EstudianteConvivencia = { id: string; nombre: string; documento: string; anotaciones: number; procesosAbiertos: number };
-export type ProcesoAbierto = { id: string; studentId: string; groupId: string; estudiante: string; grupo: string; fecha: string; tipo: string; situacion: string | null };
+export type ProcesoAbierto = {
+  id: string;
+  studentId: string;
+  groupId: string;
+  estudiante: string;
+  grupo: string;
+  fecha: string;
+  tipo: string;
+  situacion: string | null;
+};
 
 export type Convivencia = {
   anio: number;

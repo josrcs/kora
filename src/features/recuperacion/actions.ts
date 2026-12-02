@@ -20,8 +20,6 @@ const MAX_POR_IP_HORA = 10;
 /** Siempre la misma respuesta, exista o no la cuenta: no revela quién tiene cuenta ni su correo. */
 const RESPUESTA = { ok: true, error: null } as const;
 
-
-
 const solicitudSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]{1,60}$/, "Seleccione su institución."),
   documento: z.string().trim().min(4, "Digite su número de documento.").max(30),
@@ -81,7 +79,6 @@ export async function solicitarRecuperacion(_prev: EstadoRecuperacion, formData:
   if (enviar) programarEnvio(inst.id);
   return RESPUESTA;
 }
-
 
 const nuevaSchema = z.object({
   c: z.string().max(60),

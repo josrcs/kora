@@ -29,9 +29,7 @@ async function docenteValido(tx: Tx, institutionId: string, teacherId: string) {
   const [d] = await tx
     .select({ nombre: users.nombreCompleto })
     .from(users)
-    .where(
-      and(eq(users.id, teacherId), eq(users.institutionId, institutionId), eq(users.activo, true), inArray(users.rol, ["TEACHER", "COORDINATOR"])),
-    );
+    .where(and(eq(users.id, teacherId), eq(users.institutionId, institutionId), eq(users.activo, true), inArray(users.rol, ["TEACHER", "COORDINATOR"])));
   if (!d) throw new Rechazo("El docente no existe, está inactivo o su rol no permite dictar clases.");
   return d.nombre ?? "";
 }

@@ -6,7 +6,15 @@ import { enrollments, gradeLevels, groups, studentGuardians, users } from "@/db/
 import type { Session } from "@/lib/auth/session";
 import { leerAnioActivo } from "@/features/periodos/server/queries";
 
-export type GrupoOpcion = { id: string; codigo: string; gradeLevelId: string; grado: string; gradoCodigo: number; matriculados: number; capacidad: number | null };
+export type GrupoOpcion = {
+  id: string;
+  codigo: string;
+  gradeLevelId: string;
+  grado: string;
+  gradoCodigo: number;
+  matriculados: number;
+  capacidad: number | null;
+};
 
 export type MatriculaFila = {
   enrollmentId: string;

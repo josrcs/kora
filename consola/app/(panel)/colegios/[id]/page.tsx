@@ -30,7 +30,9 @@ export default function ColegioPage({ params }: PageProps<"/colegios/[id]">) {
 }
 
 const fechaHora = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" }) : "Nunca";
+  iso
+    ? new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" })
+    : "Nunca";
 
 async function Contenido({ params }: Pick<PageProps<"/colegios/[id]">, "params">) {
   await requireOperador();
@@ -51,11 +53,16 @@ async function Contenido({ params }: Pick<PageProps<"/colegios/[id]">, "params">
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <h1 className="font-display text-xl font-bold">{c.nombre}</h1>
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.activo ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}>{c.activo ? "Activo" : "Suspendido"}</span>
-          <span className="rounded-full border border-petroleo/30 bg-petroleo-soft px-2 py-0.5 text-[11px] font-semibold text-petroleo">Plan {PLANES[c.plan as PlanId]?.nombre ?? c.plan}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.activo ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}>
+            {c.activo ? "Activo" : "Suspendido"}
+          </span>
+          <span className="rounded-full border border-petroleo/30 bg-petroleo-soft px-2 py-0.5 text-[11px] font-semibold text-petroleo">
+            Plan {PLANES[c.plan as PlanId]?.nombre ?? c.plan}
+          </span>
         </div>
         <p className="text-xs text-muted">
-          {c.municipio}, {c.departamento} · DANE <span className="font-mono">{c.codigoDane}</span> · ingreso en Kora: <span className="font-mono">{c.slug}</span>
+          {c.municipio}, {c.departamento} · DANE <span className="font-mono">{c.codigoDane}</span> · ingreso en Kora:{" "}
+          <span className="font-mono">{c.slug}</span>
         </p>
       </div>
 

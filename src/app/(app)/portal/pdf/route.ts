@@ -18,7 +18,10 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const estudiante = z.uuid().safeParse(params.get("estudiante") ?? (session.rol === "STUDENT" ? session.userId : ""));
-  const periodo = z.uuid().optional().safeParse(params.get("periodo") ?? undefined);
+  const periodo = z
+    .uuid()
+    .optional()
+    .safeParse(params.get("periodo") ?? undefined);
   if (!estudiante.success || !periodo.success) return new Response("Parámetros inválidos", { status: 400 });
 
   const res = await getBoletin(session, estudiante.data, periodo.data);

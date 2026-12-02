@@ -36,10 +36,7 @@ export function CambiarClaveForm({ nombre, obligatorio }: { nombre: string; obli
     <Tarjeta titulo="Cambiar contraseña">
       <p className="mb-5 text-muted">
         {obligatorio ? (
-          <>
-            {nombre}, está usando una clave temporal. Antes de continuar, elija una contraseña personal que solo usted
-            conozca.
-          </>
+          <>{nombre}, está usando una clave temporal. Antes de continuar, elija una contraseña personal que solo usted conozca.</>
         ) : (
           "Al cambiarla se cerrarán sus sesiones abiertas en otros equipos."
         )}
@@ -47,7 +44,16 @@ export function CambiarClaveForm({ nombre, obligatorio }: { nombre: string; obli
 
       <form action={accion} className="space-y-4" noValidate>
         <Campo id="actual" etiqueta={obligatorio ? "Clave temporal" : "Contraseña actual"} error={estado.campo === "actual"}>
-          <input ref={actualRef} id="actual" name="actual" type="password" autoComplete="current-password" required autoFocus className={claseInput(estado.campo === "actual")} />
+          <input
+            ref={actualRef}
+            id="actual"
+            name="actual"
+            type="password"
+            autoComplete="current-password"
+            required
+            autoFocus
+            className={claseInput(estado.campo === "actual")}
+          />
         </Campo>
 
         <Campo
@@ -80,7 +86,16 @@ export function CambiarClaveForm({ nombre, obligatorio }: { nombre: string; obli
         </Campo>
 
         <Campo id="confirmacion" etiqueta="Confirme la nueva contraseña" error={estado.campo === "confirmacion"}>
-          <input ref={confirmacionRef} id="confirmacion" name="confirmacion" type="password" autoComplete="new-password" required maxLength={72} className={claseInput(estado.campo === "confirmacion")} />
+          <input
+            ref={confirmacionRef}
+            id="confirmacion"
+            name="confirmacion"
+            type="password"
+            autoComplete="new-password"
+            required
+            maxLength={72}
+            className={claseInput(estado.campo === "confirmacion")}
+          />
         </Campo>
 
         {estado.error && <MensajeError>{estado.error}</MensajeError>}

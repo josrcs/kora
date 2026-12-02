@@ -98,13 +98,7 @@ export async function cerrarProceso(_prev: EstadoConvivencia, formData: FormData
       tx
         .update(studentObserver)
         .set({ proceso: "CERRADO", conclusion: parsed.data.conclusion, cerradoAt: sql`now()`, cerradoPor: session.userId })
-        .where(
-          and(
-            eq(studentObserver.id, parsed.data.id),
-            eq(studentObserver.institutionId, session.institutionId),
-            eq(studentObserver.proceso, "ABIERTO"),
-          ),
-        )
+        .where(and(eq(studentObserver.id, parsed.data.id), eq(studentObserver.institutionId, session.institutionId), eq(studentObserver.proceso, "ABIERTO")))
         .returning({ id: studentObserver.id }),
     );
     if (!n.length) return { ok: false, error: "El proceso ya estaba cerrado o no existe." };

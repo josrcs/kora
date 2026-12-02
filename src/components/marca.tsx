@@ -42,10 +42,24 @@ export function Orbitas({ className = "" }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 400 400" fill="none" className={`pointer-events-none ${className}`}>
       <g className="anim-orbita">
-        <path d="M70 290C20 210 60 90 190 50c90-28 160 0 175 50" stroke="url(#kora-o1)" strokeWidth="10" strokeLinecap="round" pathLength={1} className="anim-trazo" />
+        <path
+          d="M70 290C20 210 60 90 190 50c90-28 160 0 175 50"
+          stroke="url(#kora-o1)"
+          strokeWidth="10"
+          strokeLinecap="round"
+          pathLength={1}
+          className="anim-trazo"
+        />
       </g>
       <g className="anim-orbita-inversa">
-        <path d="M330 120c50 80 10 200-120 240-90 28-160 0-175-50" stroke="url(#kora-o2)" strokeWidth="6" strokeLinecap="round" pathLength={1} className="anim-trazo" />
+        <path
+          d="M330 120c50 80 10 200-120 240-90 28-160 0-175-50"
+          stroke="url(#kora-o2)"
+          strokeWidth="6"
+          strokeLinecap="round"
+          pathLength={1}
+          className="anim-trazo"
+        />
       </g>
       <defs>
         <linearGradient id="kora-o1" x1="0" y1="400" x2="400" y2="0">

@@ -52,8 +52,7 @@ const columnas = {
   curso: curso.codigo,
 };
 
-const alcanceDe = (f: { grado: string | null; curso: string | null }) =>
-  f.curso ? `Curso ${f.curso}` : f.grado ? `Grado ${f.grado}` : "Todo el colegio";
+const alcanceDe = (f: { grado: string | null; curso: string | null }) => (f.curso ? `Curso ${f.curso}` : f.grado ? `Grado ${f.grado}` : "Todo el colegio");
 
 /** Grados del año activo con sus cursos, para elegir a quién va un aviso. */
 export async function opcionesAlcance(session: Session): Promise<OpcionesAlcance> {

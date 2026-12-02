@@ -10,14 +10,8 @@ export function FirmaForm({ anotacionId }: { anotacionId: string }) {
   return (
     <form action={accion} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="anotacionId" value={anotacionId} />
-      <p className="flex-1 text-muted">
-        Al firmar, usted declara que conoce esta anotación. No implica estar de acuerdo con ella.
-      </p>
-      <button
-        type="submit"
-        disabled={pendiente}
-        className="h-7 rounded-sm bg-brand px-3 font-medium text-white hover:bg-brand-hover disabled:opacity-70"
-      >
+      <p className="flex-1 text-muted">Al firmar, usted declara que conoce esta anotación. No implica estar de acuerdo con ella.</p>
+      <button type="submit" disabled={pendiente} className="h-7 rounded-sm bg-brand px-3 font-medium text-white hover:bg-brand-hover disabled:opacity-70">
         {pendiente ? "Firmando…" : "Firmar como enterado"}
       </button>
       {estado.error && (

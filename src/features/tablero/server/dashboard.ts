@@ -114,13 +114,16 @@ export async function getDashboard(session: Session, periodId?: string): Promise
           eq(grades.institutionId, session.institutionId),
           eq(enrollments.academicYearId, anio.id),
           eq(enrollments.estado, "ACTIVA"),
-          inArray(grades.periodId, hasta.map((p) => p.id)),
+          inArray(
+            grades.periodId,
+            hasta.map((p) => p.id),
+          ),
         ),
       )
       .orderBy(asc(gradeLevels.codigo), asc(groups.codigo));
 
     // ---- Periodo analizado: distribución por grupo y reprobación por asignatura.
-    const delPeriodo = notas.filter((n) => n.periodId === periodo.id && n.nota !== null) as (typeof notas[number] & { nota: number })[];
+    const delPeriodo = notas.filter((n) => n.periodId === periodo.id && n.nota !== null) as ((typeof notas)[number] & { nota: number })[];
     const grupos = new Map<string, Dashboard["grupos"][number] & { notas: number[] }>();
     const asignaturas = new Map<string, Dashboard["asignaturas"][number]>();
     for (const n of delPeriodo) {
@@ -170,7 +173,10 @@ export async function getDashboard(session: Session, periodId?: string): Promise
       enCurso,
       resumen: {
         notas: delPeriodo.length,
-        promedio: promedioCentesimas(delPeriodo.map((n) => n.nota), escala.decimales),
+        promedio: promedioCentesimas(
+          delPeriodo.map((n) => n.nota),
+          escala.decimales,
+        ),
         enBajo: delPeriodo.filter((n) => reprueba(n.nota, escala)).length,
         estudiantes: new Set(delPeriodo.map((n) => n.studentId)).size,
       },

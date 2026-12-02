@@ -61,7 +61,12 @@ function CamposPersona({
       <div className={`grid gap-3 ${conTelefono ? "sm:grid-cols-[7rem_1fr_1fr_1fr_9rem]" : "sm:grid-cols-[7rem_1fr_1fr_1fr]"}`}>
         <label className={etiqueta}>
           Tipo
-          <select name={n("tipoDocumento")} value={datos.tipoDocumento} onChange={(e) => onChange({ ...datos, tipoDocumento: e.target.value })} className={campo}>
+          <select
+            name={n("tipoDocumento")}
+            value={datos.tipoDocumento}
+            onChange={(e) => onChange({ ...datos, tipoDocumento: e.target.value })}
+            className={campo}
+          >
             {TIPOS_DOCUMENTO.map((t) => (
               <option key={t} value={t} title={TIPO_DOCUMENTO[t]}>
                 {t}
@@ -88,12 +93,25 @@ function CamposPersona({
         </label>
         <label className={etiqueta}>
           Apellidos
-          <input name={n("apellidos")} value={datos.apellidos} onChange={(e) => onChange({ ...datos, apellidos: e.target.value })} maxLength={80} className={campo} />
+          <input
+            name={n("apellidos")}
+            value={datos.apellidos}
+            onChange={(e) => onChange({ ...datos, apellidos: e.target.value })}
+            maxLength={80}
+            className={campo}
+          />
         </label>
         {conTelefono && (
           <label className={etiqueta}>
             Teléfono
-            <input name={n("telefono")} value={datos.telefono} onChange={(e) => onChange({ ...datos, telefono: e.target.value })} inputMode="tel" maxLength={20} className={campo} />
+            <input
+              name={n("telefono")}
+              value={datos.telefono}
+              onChange={(e) => onChange({ ...datos, telefono: e.target.value })}
+              inputMode="tel"
+              maxLength={20}
+              className={campo}
+            />
           </label>
         )}
       </div>
@@ -169,21 +187,43 @@ export function MatricularForm({ grupo }: { grupo: GrupoOpcion }) {
         <fieldset className="space-y-3 rounded-xl border border-brand/25 bg-brand-soft/60 p-4">
           <legend className="px-1 text-xs font-semibold tracking-wide text-brand uppercase">Autorización de datos personales (obligatoria)</legend>
           <p className="text-xs leading-5 text-ink-soft">
-            El estudiante es menor de edad: su cuenta solo se crea con la autorización previa, expresa e informada de su representante legal
-            (art. 7 Ley 1581 de 2012 y art. 12 Decreto 1377 de 2013). Registre quién firmó la autorización.
+            El estudiante es menor de edad: su cuenta solo se crea con la autorización previa, expresa e informada de su representante legal (art. 7 Ley 1581 de
+            2012 y art. 12 Decreto 1377 de 2013). Registre quién firmó la autorización.
           </p>
           <div className="grid gap-3 sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end">
             <label className={etiqueta}>
               Representante legal
-              <input name="representanteNombre" value={rep.nombre} onChange={(e) => setRep({ ...rep, nombre: e.target.value })} required maxLength={161} className={campo} />
+              <input
+                name="representanteNombre"
+                value={rep.nombre}
+                onChange={(e) => setRep({ ...rep, nombre: e.target.value })}
+                required
+                maxLength={161}
+                className={campo}
+              />
             </label>
             <label className={etiqueta}>
               Documento
-              <input name="representanteDocumento" value={rep.documento} onChange={(e) => setRep({ ...rep, documento: e.target.value })} required maxLength={20} className={campo} />
+              <input
+                name="representanteDocumento"
+                value={rep.documento}
+                onChange={(e) => setRep({ ...rep, documento: e.target.value })}
+                required
+                maxLength={20}
+                className={campo}
+              />
             </label>
             <label className={etiqueta}>
               Parentesco
-              <input name="representanteParentesco" value={rep.parentesco} onChange={(e) => setRep({ ...rep, parentesco: e.target.value })} list="parentescos" required maxLength={40} className={campo} />
+              <input
+                name="representanteParentesco"
+                value={rep.parentesco}
+                onChange={(e) => setRep({ ...rep, parentesco: e.target.value })}
+                list="parentescos"
+                required
+                maxLength={40}
+                className={campo}
+              />
             </label>
             <button
               type="button"
@@ -196,8 +236,8 @@ export function MatricularForm({ grupo }: { grupo: GrupoOpcion }) {
           </div>
           <label className="flex items-start gap-2 text-[13px] leading-5 text-ink">
             <input type="checkbox" name="autorizacionDatos" required className="mt-0.5 size-4 shrink-0 accent-brand" />
-            El representante legal leyó la Política de Tratamiento de Datos y firmó la autorización para el tratamiento de los datos del
-            estudiante. Sin esta autorización no se crea la cuenta.
+            El representante legal leyó la Política de Tratamiento de Datos y firmó la autorización para el tratamiento de los datos del estudiante. Sin esta
+            autorización no se crea la cuenta.
           </label>
         </fieldset>
         <div className="flex flex-wrap items-end gap-3">
@@ -253,10 +293,18 @@ export function TablaMatriculas({ filas, grupo, grupos }: { filas: MatriculaFila
             <caption className="sr-only">Estudiantes de {grupo.codigo}</caption>
             <thead className="text-xs text-muted">
               <tr>
-                <th scope="col" className="px-4 py-1.5 font-medium">Estudiante</th>
-                <th scope="col" className="px-2 py-1.5 font-medium">Documento</th>
-                <th scope="col" className="px-2 py-1.5 font-medium">Acudiente</th>
-                <th scope="col" className="px-4 py-1.5"><span className="sr-only">Acciones</span></th>
+                <th scope="col" className="px-4 py-1.5 font-medium">
+                  Estudiante
+                </th>
+                <th scope="col" className="px-2 py-1.5 font-medium">
+                  Documento
+                </th>
+                <th scope="col" className="px-2 py-1.5 font-medium">
+                  Acudiente
+                </th>
+                <th scope="col" className="px-4 py-1.5">
+                  <span className="sr-only">Acciones</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -342,7 +390,12 @@ function FilaMatricula({ fila: f, destinos, onResultado }: { fila: MatriculaFila
               <button type="button" onClick={() => setPanel(panel === "grupo" ? null : "grupo")} aria-expanded={panel === "grupo"} className={btnTexto}>
                 Cambiar de grupo
               </button>
-              <button type="button" onClick={() => setPanel(panel === "retiro" ? null : "retiro")} aria-expanded={panel === "retiro"} className={`${btnTexto} hover:text-bad`}>
+              <button
+                type="button"
+                onClick={() => setPanel(panel === "retiro" ? null : "retiro")}
+                aria-expanded={panel === "retiro"}
+                className={`${btnTexto} hover:text-bad`}
+              >
                 Retirar
               </button>
               <BotonConfirmado

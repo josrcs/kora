@@ -55,7 +55,15 @@ export async function resultadosAnuales(
   const notas = await tx
     .select({ enrollmentId: grades.enrollmentId, asignacion: grades.teacherAssignmentId, periodId: grades.periodId, nota: grades.notaFinal })
     .from(grades)
-    .where(and(inArray(grades.enrollmentId, ids), inArray(grades.periodId, periodosAnio.map((p) => p.id))));
+    .where(
+      and(
+        inArray(grades.enrollmentId, ids),
+        inArray(
+          grades.periodId,
+          periodosAnio.map((p) => p.id),
+        ),
+      ),
+    );
 
   const porMatricula = new Map<string, Map<string, Record<string, number | null>>>();
   for (const n of notas) {
@@ -93,10 +101,7 @@ export async function getComision(session: Session, gradeLevelId?: string): Prom
     const anio = await leerAnioActivo(tx, session.institutionId);
     if (!anio) return null;
     const escala = await leerEscala(tx, session.institutionId);
-    const [inst] = await tx
-      .select({ max: institutions.maxAsignaturasPerdidas })
-      .from(institutions)
-      .where(eq(institutions.id, session.institutionId));
+    const [inst] = await tx.select({ max: institutions.maxAsignaturasPerdidas }).from(institutions).where(eq(institutions.id, session.institutionId));
 
     const periodos = await tx
       .select({ id: periods.id, nombre: periods.nombre, porcentaje: periods.porcentaje, cerrado: periods.cerrado })

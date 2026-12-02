@@ -121,7 +121,13 @@ export function BotonConfirmado({
   if (!abierto || estado.ok) {
     return (
       <span className="inline-flex flex-col items-end gap-1">
-        <button type="button" onClick={() => setAbierto(true)} disabled={disabled} title={title} className={peligro ? `${btnTexto} hover:text-bad` : btnSecundario}>
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          disabled={disabled}
+          title={title}
+          className={peligro ? `${btnTexto} hover:text-bad` : btnSecundario}
+        >
           {texto}
         </button>
         {estado.ok && <Resultado estado={estado} />}
@@ -140,7 +146,11 @@ export function BotonConfirmado({
       <button type="button" onClick={() => setAbierto(false)} className={btnTexto}>
         Cancelar
       </button>
-      {estado.error && <span className="w-full text-right"><Resultado estado={estado} /></span>}
+      {estado.error && (
+        <span className="w-full text-right">
+          <Resultado estado={estado} />
+        </span>
+      )}
     </form>
   );
 }
@@ -150,7 +160,12 @@ export function Desplegable({ titulo, children, abiertoInicial = false }: { titu
   const [abierto, setAbierto] = useState(abiertoInicial);
   return (
     <div className="rounded-sm border border-dashed border-line-strong bg-surface">
-      <button type="button" onClick={() => setAbierto(!abierto)} aria-expanded={abierto} className="w-full px-4 py-2 text-left font-medium text-brand hover:bg-slate-50">
+      <button
+        type="button"
+        onClick={() => setAbierto(!abierto)}
+        aria-expanded={abierto}
+        className="w-full px-4 py-2 text-left font-medium text-brand hover:bg-slate-50"
+      >
         {abierto ? "−" : "+"} {titulo}
       </button>
       {abierto && <div className="border-t border-line px-4 py-3">{children}</div>}

@@ -47,8 +47,8 @@ export function AutorizacionForm({ rol }: { rol: Rol }) {
         </Casilla>
         {esAcudiente && (
           <Casilla name="representante" marcada={representante} onChange={setRepresentante}>
-            Soy representante legal (o estoy autorizado por él) de los estudiantes a mi cargo y autorizo el tratamiento de sus datos,
-            incluidos los de convivencia, respetando su interés superior (art. 7 Ley 1581 de 2012 y art. 12 Decreto 1377 de 2013).
+            Soy representante legal (o estoy autorizado por él) de los estudiantes a mi cargo y autorizo el tratamiento de sus datos, incluidos los de
+            convivencia, respetando su interés superior (art. 7 Ley 1581 de 2012 y art. 12 Decreto 1377 de 2013).
           </Casilla>
         )}
 
@@ -68,7 +68,10 @@ export function AutorizacionForm({ rol }: { rol: Rol }) {
       </form>
 
       <form action={rechazarPolitica}>
-        <button type="submit" className="w-full rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-ink-soft hover:border-bad-line hover:bg-bad-soft hover:text-bad">
+        <button
+          type="submit"
+          className="w-full rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-ink-soft hover:border-bad-line hover:bg-bad-soft hover:text-bad"
+        >
           No acepto
         </button>
         <p className="mt-2 text-center text-xs text-muted">

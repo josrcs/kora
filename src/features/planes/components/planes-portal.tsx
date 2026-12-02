@@ -24,7 +24,9 @@ export function PlanesPortal({ planes }: { planes: PlanPortal[] }) {
           </span>
         </div>
         <p className="mt-2 text-[13px] leading-5 whitespace-pre-line">{p.actividades}</p>
-        <p className={`mt-2 text-xs ${p.estado === "ASIGNADO" && dias < 0 ? "font-semibold text-bad" : p.estado === "ASIGNADO" && dias <= 3 ? "font-semibold text-warn" : "text-muted"}`}>
+        <p
+          className={`mt-2 text-xs ${p.estado === "ASIGNADO" && dias < 0 ? "font-semibold text-bad" : p.estado === "ASIGNADO" && dias <= 3 ? "font-semibold text-warn" : "text-muted"}`}
+        >
           Entrega: {fechaCorta(p.fechaEntrega, true)}
           {p.estado === "ASIGNADO" && ` · ${dias < 0 ? `venció ${relativoDias(dias)}` : relativoDias(dias)}`}
         </p>

@@ -44,15 +44,103 @@ function rand() {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-const pick = <T,>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)];
+const pick = <T>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)];
 function normal(media: number, desviacion: number) {
   return media + desviacion * Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
 }
 const nota = (media: number) => Math.min(5, Math.max(1, Math.round(normal(media, 0.5) * 10) / 10));
 
-const NOMBRES_F = ["Valentina", "Sofía", "Isabella", "Mariana", "Daniela", "Gabriela", "Salomé", "Luciana", "Sara", "Valeria", "Camila", "María José", "Ana Lucía", "Juliana", "Natalia", "Paula Andrea", "Laura", "Danna", "Emily", "Allison", "Karol Melissa", "Daniela Natalia", "Luisa Fernanda", "Yuliana"];
-const NOMBRES_M = ["Santiago", "Sebastián", "Matías", "Samuel", "Alejandro", "Nicolás", "Juan David", "Juan José", "Miguel Ángel", "Andrés Felipe", "Daniel", "Thiago", "Emmanuel", "Jerónimo", "Kevin", "Brayan", "Jesús David", "Luis Carlos", "Dylan", "Mateo", "Emmanuel Andrés", "Andrés Andrés", "Jhon Fredy"];
-const APELLIDOS = ["Rodríguez", "Martínez", "García", "Pérez", "Gómez", "Hernández", "López", "Díaz", "Sánchez", "Ramírez", "Torres", "Castro", "Barrios", "Charris", "De la Hoz", "Mendoza", "Orozco", "Polo", "Ariza", "Pacheco", "Escorcia", "Rada", "Fontalvo", "Ospino", "Cantillo", "Montes", "Padilla", "Villa", "Jiménez", "Navarro", "Ortiz", "Puello", "Cassiani", "Pájaro", "Julio", "Marrugo", "Caraballo", "Zúñiga"];
+const NOMBRES_F = [
+  "Valentina",
+  "Sofía",
+  "Isabella",
+  "Mariana",
+  "Daniela",
+  "Gabriela",
+  "Salomé",
+  "Luciana",
+  "Sara",
+  "Valeria",
+  "Camila",
+  "María José",
+  "Ana Lucía",
+  "Juliana",
+  "Natalia",
+  "Paula Andrea",
+  "Laura",
+  "Danna",
+  "Emily",
+  "Allison",
+  "Karol Melissa",
+  "Daniela Natalia",
+  "Luisa Fernanda",
+  "Yuliana",
+];
+const NOMBRES_M = [
+  "Santiago",
+  "Sebastián",
+  "Matías",
+  "Samuel",
+  "Alejandro",
+  "Nicolás",
+  "Juan David",
+  "Juan José",
+  "Miguel Ángel",
+  "Andrés Felipe",
+  "Daniel",
+  "Thiago",
+  "Emmanuel",
+  "Jerónimo",
+  "Kevin",
+  "Brayan",
+  "Jesús David",
+  "Luis Carlos",
+  "Dylan",
+  "Mateo",
+  "Emmanuel Andrés",
+  "Andrés Andrés",
+  "Jhon Fredy",
+];
+const APELLIDOS = [
+  "Rodríguez",
+  "Martínez",
+  "García",
+  "Pérez",
+  "Gómez",
+  "Hernández",
+  "López",
+  "Díaz",
+  "Sánchez",
+  "Ramírez",
+  "Torres",
+  "Castro",
+  "Barrios",
+  "Charris",
+  "De la Hoz",
+  "Mendoza",
+  "Orozco",
+  "Polo",
+  "Ariza",
+  "Pacheco",
+  "Escorcia",
+  "Rada",
+  "Fontalvo",
+  "Ospino",
+  "Cantillo",
+  "Montes",
+  "Padilla",
+  "Villa",
+  "Jiménez",
+  "Navarro",
+  "Ortiz",
+  "Puello",
+  "Cassiani",
+  "Pájaro",
+  "Julio",
+  "Marrugo",
+  "Caraballo",
+  "Zúñiga",
+];
 const nombrePersona = (mujer: boolean): [string, string] => [pick(mujer ? NOMBRES_F : NOMBRES_M), `${pick(APELLIDOS)} ${pick(APELLIDOS)}`];
 
 const SUBJECTS = [
@@ -160,7 +248,9 @@ async function main() {
       await db.query("BEGIN");
       const r = await sembrarColegio(colegio, q, hashGeneral, hashDemo);
       await db.query("COMMIT");
-      console.log(`✓ ${colegio.nombre}: ${r.estudiantes} estudiantes, ${r.docentes} docentes, ${r.calificaciones.toLocaleString("es-CO")} definitivas, ${r.notasActividad.toLocaleString("es-CO")} notas de actividades (${Math.round((Date.now() - t0) / 1000)} s)`);
+      console.log(
+        `✓ ${colegio.nombre}: ${r.estudiantes} estudiantes, ${r.docentes} docentes, ${r.calificaciones.toLocaleString("es-CO")} definitivas, ${r.notasActividad.toLocaleString("es-CO")} notas de actividades (${Math.round((Date.now() - t0) / 1000)} s)`,
+      );
     }
     console.log("\nCuentas de prueba (colegio · rol · documento · clave):");
     for (const c of CUENTAS_DEMO) console.log(`  ${c.slug.padEnd(22)} ${c.rol.padEnd(12)} ${c.documento.padEnd(11)} ${CLAVES_DEMO[c.rol]}`);
@@ -209,7 +299,9 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
     [inst],
   );
 
-  const crearUsuarios = async (us: { tipo: string; doc: string; nombres: string; apellidos: string; rol: string; telefono?: string | null; email?: string | null }[]) => {
+  const crearUsuarios = async (
+    us: { tipo: string; doc: string; nombres: string; apellidos: string; rol: string; telefono?: string | null; email?: string | null }[],
+  ) => {
     const filas = us.map((u) => ({
       institution_id: inst,
       tipo_documento: u.tipo,
@@ -225,7 +317,18 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
     const r = await insertar(
       q,
       "users",
-      [["institution_id", "uuid"], ["tipo_documento", "tipo_documento"], ["documento_identidad", "text"], ["nombres", "text"], ["apellidos", "text"], ["email", "text"], ["telefono", "text"], ["password_hash", "text"], ["rol", "rol_usuario"], ["debe_cambiar_password", "boolean"]],
+      [
+        ["institution_id", "uuid"],
+        ["tipo_documento", "tipo_documento"],
+        ["documento_identidad", "text"],
+        ["nombres", "text"],
+        ["apellidos", "text"],
+        ["email", "text"],
+        ["telefono", "text"],
+        ["password_hash", "text"],
+        ["rol", "rol_usuario"],
+        ["debe_cambiar_password", "boolean"],
+      ],
       filas,
       "id, documento_identidad",
     );
@@ -235,7 +338,14 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
   /* ---------- personal directivo ---------- */
   const staff = (rol: CuentaDemo["rol"]) => demo(rol)[0];
   const directivos = await crearUsuarios(
-    (["ADMIN", "RECTOR", "COORDINATOR"] as const).map((rol) => ({ tipo: "CC", doc: staff(rol).documento, nombres: staff(rol).nombres, apellidos: staff(rol).apellidos, rol, email: `${rol.toLowerCase()}@${c.dominio}` })),
+    (["ADMIN", "RECTOR", "COORDINATOR"] as const).map((rol) => ({
+      tipo: "CC",
+      doc: staff(rol).documento,
+      nombres: staff(rol).nombres,
+      apellidos: staff(rol).apellidos,
+      rol,
+      email: `${rol.toLowerCase()}@${c.dominio}`,
+    })),
   );
   const admin = directivos.get(staff("ADMIN").documento)!;
   const coordinador = directivos.get(staff("COORDINATOR").documento)!;
@@ -259,9 +369,10 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
   // Periodo "en curso" según la fecha de hoy. Entre periodos o después del último, el último ya empezado
   // (antes volvía al primero: pasado el fin del año, la base de prueba quedaba con un solo periodo calificado).
   const yaEmpezados = c.periodos.filter((p) => p.ini <= HOY).length;
-  const enCurso = Math.max(0, c.periodos.findIndex((p) => p.ini <= HOY && HOY <= p.fin) >= 0
-    ? c.periodos.findIndex((p) => p.ini <= HOY && HOY <= p.fin)
-    : yaEmpezados - 1);
+  const enCurso = Math.max(
+    0,
+    c.periodos.findIndex((p) => p.ini <= HOY && HOY <= p.fin) >= 0 ? c.periodos.findIndex((p) => p.ini <= HOY && HOY <= p.fin) : yaEmpezados - 1,
+  );
 
   const gradoId: Record<number, string> = {};
   for (let g = 1; g <= 11; g++) {
@@ -276,8 +387,17 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
   const areaId: Record<string, string> = {};
   const materiaId: Record<string, string> = {};
   for (const [i, s] of SUBJECTS.entries()) {
-    areaId[s.area] ??= (await q<{ id: string }>(`INSERT INTO areas (institution_id, nombre, orden) VALUES ($1, $2, $3) RETURNING id`, [inst, s.area, i + 1]))[0].id;
-    materiaId[s.abrev] = (await q<{ id: string }>(`INSERT INTO subjects (institution_id, area_id, nombre, abreviatura) VALUES ($1, $2, $3, $4) RETURNING id`, [inst, areaId[s.area], s.nombre, s.abrev]))[0].id;
+    areaId[s.area] ??= (
+      await q<{ id: string }>(`INSERT INTO areas (institution_id, nombre, orden) VALUES ($1, $2, $3) RETURNING id`, [inst, s.area, i + 1])
+    )[0].id;
+    materiaId[s.abrev] = (
+      await q<{ id: string }>(`INSERT INTO subjects (institution_id, area_id, nombre, abreviatura) VALUES ($1, $2, $3, $4) RETURNING id`, [
+        inst,
+        areaId[s.area],
+        s.nombre,
+        s.abrev,
+      ])
+    )[0].id;
   }
 
   /* ---------- docentes ---------- */
@@ -299,7 +419,8 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
   };
   const [docenteMat, docentePrimaria] = demo("TEACHER");
   for (let g = 1; g <= 5; g++) for (const s of SALONES) titular[`${g}-${s}`] = nuevoDocente(g === 3 && s === "A" ? docentePrimaria : undefined);
-  for (const bloque of [6, 9]) for (const s of SUBJECTS) porMateriaBloque[`${s.abrev}|${bloque}`] = nuevoDocente(bloque === 9 && s.abrev === "MAT" ? docenteMat : undefined);
+  for (const bloque of [6, 9])
+    for (const s of SUBJECTS) porMateriaBloque[`${s.abrev}|${bloque}`] = nuevoDocente(bloque === 9 && s.abrev === "MAT" ? docenteMat : undefined);
   const idDocente = await crearUsuarios(docentes.map((d) => ({ tipo: "CC", doc: d.doc, nombres: d.nombres, apellidos: d.apellidos, rol: "TEACHER" })));
   // Estado de cada docente en el periodo en curso: al día, a medias o sin empezar (el demo de matemáticas, a medias).
   const avance: Record<string, "completo" | "parcial" | "sin"> = {};
@@ -345,14 +466,28 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
     }
   }
   const idEst = await crearUsuarios(
-    estudiantes.map((e) => ({ tipo: Number(e.grupo.split("-")[0]) >= 7 ? "TI" : "RC", doc: e.doc, nombres: e.nombres, apellidos: e.apellidos, rol: "STUDENT" })),
+    estudiantes.map((e) => ({
+      tipo: Number(e.grupo.split("-")[0]) >= 7 ? "TI" : "RC",
+      doc: e.doc,
+      nombres: e.nombres,
+      apellidos: e.apellidos,
+      rol: "STUDENT",
+    })),
   );
   // Acudientes: uno por estudiante, salvo los acudientes demo que tienen a cargo a varios.
   const acudidoPorDemo = new Map<string, CuentaDemo>();
   for (const a of acudientesDemo) for (const d of a.acudidos ?? []) acudidoPorDemo.set(d, a);
   const acudientes: { doc: string; nombres: string; apellidos: string; telefono: string; de: string[]; parentesco: string }[] = [];
   let consecutivoAcu = 100;
-  for (const a of acudientesDemo) acudientes.push({ doc: a.documento, nombres: a.nombres, apellidos: a.apellidos, telefono: "3001234567", de: a.acudidos ?? [], parentesco: a.detalle.startsWith("Padre") ? "Padre" : "Madre" });
+  for (const a of acudientesDemo)
+    acudientes.push({
+      doc: a.documento,
+      nombres: a.nombres,
+      apellidos: a.apellidos,
+      telefono: "3001234567",
+      de: a.acudidos ?? [],
+      parentesco: a.detalle.startsWith("Padre") ? "Padre" : "Madre",
+    });
   for (const e of estudiantes) {
     if (acudidoPorDemo.has(e.doc)) continue;
     const madre = rand() < 0.7;
@@ -366,19 +501,41 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
       parentesco: madre ? "Madre" : "Padre",
     });
   }
-  const idAcu = await crearUsuarios(acudientes.map((a) => ({ tipo: "CC", doc: a.doc, nombres: a.nombres, apellidos: a.apellidos, rol: "GUARDIAN", telefono: a.telefono })));
+  const idAcu = await crearUsuarios(
+    acudientes.map((a) => ({ tipo: "CC", doc: a.doc, nombres: a.nombres, apellidos: a.apellidos, rol: "GUARDIAN", telefono: a.telefono })),
+  );
   await insertar(
     q,
     "student_guardians",
-    [["institution_id", "uuid"], ["student_id", "uuid"], ["guardian_id", "uuid"], ["parentesco", "text"], ["es_principal", "boolean"]],
-    acudientes.flatMap((a) => a.de.map((d) => ({ institution_id: inst, student_id: idEst.get(d), guardian_id: idAcu.get(a.doc), parentesco: a.parentesco, es_principal: true }))),
+    [
+      ["institution_id", "uuid"],
+      ["student_id", "uuid"],
+      ["guardian_id", "uuid"],
+      ["parentesco", "text"],
+      ["es_principal", "boolean"],
+    ],
+    acudientes.flatMap((a) =>
+      a.de.map((d) => ({ institution_id: inst, student_id: idEst.get(d), guardian_id: idAcu.get(a.doc), parentesco: a.parentesco, es_principal: true })),
+    ),
   );
   const grupoId = new Map(grupos.map((g) => [g.codigo, g.id]));
   const matriculas = await insertar(
     q,
     "enrollments",
-    [["institution_id", "uuid"], ["academic_year_id", "uuid"], ["group_id", "uuid"], ["student_id", "uuid"], ["fecha_matricula", "date"]],
-    estudiantes.map((e) => ({ institution_id: inst, academic_year_id: anio, group_id: grupoId.get(e.grupo), student_id: idEst.get(e.doc), fecha_matricula: c.periodos[0].ini })),
+    [
+      ["institution_id", "uuid"],
+      ["academic_year_id", "uuid"],
+      ["group_id", "uuid"],
+      ["student_id", "uuid"],
+      ["fecha_matricula", "date"],
+    ],
+    estudiantes.map((e) => ({
+      institution_id: inst,
+      academic_year_id: anio,
+      group_id: grupoId.get(e.grupo),
+      student_id: idEst.get(e.doc),
+      fecha_matricula: c.periodos[0].ini,
+    })),
     "id, student_id, group_id",
   );
   const estPorId = new Map(estudiantes.map((e) => [idEst.get(e.doc)!, e]));
@@ -394,13 +551,28 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
   const filasCarga = grupos.flatMap((g) =>
     SUBJECTS.map((s) => {
       const doc = g.grado <= 5 ? titular[g.codigo] : porMateriaBloque[`${s.abrev}|${g.grado <= 8 ? 6 : 9}`];
-      return { institution_id: inst, group_id: g.id, subject_id: materiaId[s.abrev], teacher_id: idDocente.get(doc), intensidad_horaria: s.ih, _materia: s.abrev, _grado: g.grado, _doc: doc };
+      return {
+        institution_id: inst,
+        group_id: g.id,
+        subject_id: materiaId[s.abrev],
+        teacher_id: idDocente.get(doc),
+        intensidad_horaria: s.ih,
+        _materia: s.abrev,
+        _grado: g.grado,
+        _doc: doc,
+      };
     }),
   );
   const creadas = await insertar(
     q,
     "teacher_assignments",
-    [["institution_id", "uuid"], ["group_id", "uuid"], ["subject_id", "uuid"], ["teacher_id", "uuid"], ["intensidad_horaria", "smallint"]],
+    [
+      ["institution_id", "uuid"],
+      ["group_id", "uuid"],
+      ["subject_id", "uuid"],
+      ["teacher_id", "uuid"],
+      ["intensidad_horaria", "smallint"],
+    ],
     filasCarga,
     "id, group_id, subject_id",
   );
@@ -419,8 +591,31 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
           ["L2", `Aplica lo aprendido en ${s.nombre} para resolver situaciones de su contexto.`],
           ["L3", "Demuestra responsabilidad, respeto y participación en las actividades de clase."],
         ].entries())
-          logros.push({ institution_id: inst, period_id: periodoId[pi], subject_id: materiaId[s.abrev], grade_level_id: gradoId[g], codigo: l[0], descripcion: l[1], porcentaje: [40, 40, 20][j], orden: j + 1 });
-  await insertar(q, "achievements", [["institution_id", "uuid"], ["period_id", "uuid"], ["subject_id", "uuid"], ["grade_level_id", "uuid"], ["codigo", "text"], ["descripcion", "text"], ["porcentaje", "numeric"], ["orden", "smallint"]], logros);
+          logros.push({
+            institution_id: inst,
+            period_id: periodoId[pi],
+            subject_id: materiaId[s.abrev],
+            grade_level_id: gradoId[g],
+            codigo: l[0],
+            descripcion: l[1],
+            porcentaje: [40, 40, 20][j],
+            orden: j + 1,
+          });
+  await insertar(
+    q,
+    "achievements",
+    [
+      ["institution_id", "uuid"],
+      ["period_id", "uuid"],
+      ["subject_id", "uuid"],
+      ["grade_level_id", "uuid"],
+      ["codigo", "text"],
+      ["descripcion", "text"],
+      ["porcentaje", "numeric"],
+      ["orden", "smallint"],
+    ],
+    logros,
+  );
 
   /* ---------- actividades y notas, periodo por periodo ---------- */
   // Carga masiva: se apagan los triggers de validación de notas (ver encabezado) y se reactivan al final.
@@ -433,13 +628,29 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
     for (const a of asignaciones) {
       if (enCursoAhora && avance[a.docente] === "sin") continue; // aún no ha creado actividades
       for (const [o, act] of ACTIVIDADES.entries()) {
-        acts.push({ institution_id: inst, teacher_assignment_id: a.id, period_id: periodoId[pi], nombre: act.nombre, porcentaje: act.pct, orden: o + 1, created_by: idDocente.get(a.docente) });
+        acts.push({
+          institution_id: inst,
+          teacher_assignment_id: a.id,
+          period_id: periodoId[pi],
+          nombre: act.nombre,
+          porcentaje: act.pct,
+          orden: o + 1,
+          created_by: idDocente.get(a.docente),
+        });
       }
     }
     const actCreadas = await insertar(
       q,
       "activities",
-      [["institution_id", "uuid"], ["teacher_assignment_id", "uuid"], ["period_id", "uuid"], ["nombre", "text"], ["porcentaje", "numeric"], ["orden", "smallint"], ["created_by", "uuid"]],
+      [
+        ["institution_id", "uuid"],
+        ["teacher_assignment_id", "uuid"],
+        ["period_id", "uuid"],
+        ["nombre", "text"],
+        ["porcentaje", "numeric"],
+        ["orden", "smallint"],
+        ["created_by", "uuid"],
+      ],
       acts,
       "id, teacher_assignment_id, orden, porcentaje",
     );
@@ -476,16 +687,37 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
           period_id: periodoId[pi],
           nota: def,
           fallas,
-          observacion: def !== null && def < 3 && rand() < 0.4 ? pick(["Debe presentar plan de mejoramiento.", "Se cita al acudiente para acordar compromisos."]) : null,
+          observacion:
+            def !== null && def < 3 && rand() < 0.4 ? pick(["Debe presentar plan de mejoramiento.", "Se cita al acudiente para acordar compromisos."]) : null,
           updated_by: idDocente.get(a.docente),
         });
       }
     }
-    await insertar(q, "activity_scores", [["institution_id", "uuid"], ["activity_id", "uuid"], ["enrollment_id", "uuid"], ["nota", "numeric"], ["updated_by", "uuid"]], scores);
+    await insertar(
+      q,
+      "activity_scores",
+      [
+        ["institution_id", "uuid"],
+        ["activity_id", "uuid"],
+        ["enrollment_id", "uuid"],
+        ["nota", "numeric"],
+        ["updated_by", "uuid"],
+      ],
+      scores,
+    );
     await insertar(
       q,
       "grades",
-      [["institution_id", "uuid"], ["enrollment_id", "uuid"], ["teacher_assignment_id", "uuid"], ["period_id", "uuid"], ["nota", "numeric"], ["fallas", "smallint"], ["observacion", "text"], ["updated_by", "uuid"]],
+      [
+        ["institution_id", "uuid"],
+        ["enrollment_id", "uuid"],
+        ["teacher_assignment_id", "uuid"],
+        ["period_id", "uuid"],
+        ["nota", "numeric"],
+        ["fallas", "smallint"],
+        ["observacion", "text"],
+        ["updated_by", "uuid"],
+      ],
       definitivas,
     );
     totalNotas += scores.length;
@@ -508,7 +740,12 @@ async function sembrarColegio(c: Colegio, q: Q, hashGeneral: string, hashDemo: R
       );
       const cierre = `${c.periodos[pi].limite} 18:00-05`;
       await q(`UPDATE periods SET cerrado = true, cerrado_at = $1, cerrado_por = $2 WHERE id = $3`, [cierre, coordinador, periodoId[pi]]);
-      await q(`INSERT INTO period_events (institution_id, period_id, accion, actor_id, created_at) VALUES ($1, $2, 'CIERRE', $3, $4)`, [inst, periodoId[pi], coordinador, cierre]);
+      await q(`INSERT INTO period_events (institution_id, period_id, accion, actor_id, created_at) VALUES ($1, $2, 'CIERRE', $3, $4)`, [
+        inst,
+        periodoId[pi],
+        coordinador,
+        cierre,
+      ]);
     }
   }
   await q("ALTER TABLE grades ENABLE TRIGGER USER; ALTER TABLE activity_scores ENABLE TRIGGER USER;");

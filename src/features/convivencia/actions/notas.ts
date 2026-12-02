@@ -44,9 +44,7 @@ export async function guardarNotaConvivencia(input: z.input<typeof schema>): Pro
       }
 
       if (d.nota === null) {
-        await tx
-          .delete(convivenciaGrades)
-          .where(and(eq(convivenciaGrades.enrollmentId, d.enrollmentId), eq(convivenciaGrades.periodId, d.periodId)));
+        await tx.delete(convivenciaGrades).where(and(eq(convivenciaGrades.enrollmentId, d.enrollmentId), eq(convivenciaGrades.periodId, d.periodId)));
         return { ok: true };
       }
       const escala = await leerEscala(tx, session.institutionId);

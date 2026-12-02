@@ -11,17 +11,34 @@ import type { FilaPlanDocente, PlanesDocente, PlanResumen } from "../server";
 import { ESTADO_PLAN, EstadoPlanChip } from "./estado-plan";
 
 /** Elegir asignación y periodo: navega con la URL para que el servidor cargue la lista. */
-export function SelectorPlanes({ asignaciones, periodos, asignacionId, periodoId }: { asignaciones: OpcionAsignacion[]; periodos: OpcionPeriodo[]; asignacionId: string; periodoId: string }) {
+export function SelectorPlanes({
+  asignaciones,
+  periodos,
+  asignacionId,
+  periodoId,
+}: {
+  asignaciones: OpcionAsignacion[];
+  periodos: OpcionPeriodo[];
+  asignacionId: string;
+  periodoId: string;
+}) {
   const router = useRouter();
   const [cargando, iniciar] = useTransition();
   const ir = (a: string, p: string) => iniciar(() => router.push(`/docente/planes?asignacion=${a}&periodo=${p}`));
   const grados = [...new Map(asignaciones.map((a) => [a.gradoCodigo, a.grado])).entries()];
   const muestraDocente = new Set(asignaciones.map((a) => a.docente)).size > 1;
   return (
-    <div className={`flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4 shadow-tarjeta ${cargando ? "opacity-60" : ""}`} aria-busy={cargando}>
+    <div
+      className={`flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4 shadow-tarjeta ${cargando ? "opacity-60" : ""}`}
+      aria-busy={cargando}
+    >
       <label className="min-w-64 flex-1 text-xs font-medium text-ink-soft">
         Asignatura y curso
-        <select value={asignacionId} onChange={(e) => ir(e.target.value, periodoId)} className="mt-1 block h-10 w-full rounded-lg border border-line bg-surface px-2 text-[13px] font-medium text-ink">
+        <select
+          value={asignacionId}
+          onChange={(e) => ir(e.target.value, periodoId)}
+          className="mt-1 block h-10 w-full rounded-lg border border-line bg-surface px-2 text-[13px] font-medium text-ink"
+        >
           {grados.map(([codigo, nombre]) => (
             <optgroup key={codigo} label={nombre}>
               {asignaciones
@@ -62,7 +79,19 @@ function sumarDias(iso: string, dias: number) {
   return d.toISOString().slice(0, 10);
 }
 
-function FormPlan({ enrollmentId, assignmentId, periodId, plan, alGuardar }: { enrollmentId: string; assignmentId: string; periodId: string; plan: PlanResumen | null; alGuardar?: () => void }) {
+function FormPlan({
+  enrollmentId,
+  assignmentId,
+  periodId,
+  plan,
+  alGuardar,
+}: {
+  enrollmentId: string;
+  assignmentId: string;
+  periodId: string;
+  plan: PlanResumen | null;
+  alGuardar?: () => void;
+}) {
   return (
     <FormAccion
       accion={async (prev, fd) => {
@@ -118,7 +147,9 @@ function Fila({ f, asignacion, periodo, decimales }: { f: FilaPlanDocente; asign
         <span className="font-medium">{f.nombre}</span>
         <span className="font-mono text-[11px] text-muted">{f.documento}</span>
         {f.nota !== null && (
-          <span className={`rounded-md border px-1.5 py-px font-mono text-xs font-semibold ${f.enBajo && f.notaRecuperacion === null ? "border-bad-line bg-bad-soft text-bad" : "border-line bg-canvas text-ink-soft"}`}>
+          <span
+            className={`rounded-md border px-1.5 py-px font-mono text-xs font-semibold ${f.enBajo && f.notaRecuperacion === null ? "border-bad-line bg-bad-soft text-bad" : "border-line bg-canvas text-ink-soft"}`}
+          >
             {formatNota(f.nota, decimales)}
             {f.notaRecuperacion !== null && <span className="font-sans font-normal"> (recuperada)</span>}
           </span>
@@ -132,7 +163,14 @@ function Fila({ f, asignacion, periodo, decimales }: { f: FilaPlanDocente; asign
                 {editando ? "Cerrar" : "Editar"}
               </button>
               {(plan.estado === "ASIGNADO" || plan.estado === "ENTREGADO") && (
-                <BotonConfirmado accion={eliminarPlan} campos={{ planId: plan.id }} texto="Eliminar" pregunta="¿Eliminar este plan?" confirmar="Eliminar" peligro />
+                <BotonConfirmado
+                  accion={eliminarPlan}
+                  campos={{ planId: plan.id }}
+                  texto="Eliminar"
+                  pregunta="¿Eliminar este plan?"
+                  confirmar="Eliminar"
+                  peligro
+                />
               )}
             </>
           ) : (
@@ -191,7 +229,8 @@ export function PlanesDocenteLista({ data, asignacion, periodo }: { data: Planes
         </h2>
         {data.filas.length === 0 ? (
           <p className="px-5 py-4 text-ink-soft">
-            {periodo.cerrado ? "Ningún estudiante perdió esta asignatura en el periodo." : "Nadie tiene la definitiva en bajo todavía."} Si un estudiante va en riesgo, puede asignarle un plan abajo.
+            {periodo.cerrado ? "Ningún estudiante perdió esta asignatura en el periodo." : "Nadie tiene la definitiva en bajo todavía."} Si un estudiante va en
+            riesgo, puede asignarle un plan abajo.
           </p>
         ) : (
           <ul>

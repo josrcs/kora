@@ -62,7 +62,9 @@ async function Contenido() {
               "Puedes consultar, corregir o revocar tu autorización.",
             ].map((t) => (
               <li key={t} className="flex gap-2 rounded-xl bg-cielo-soft px-3 py-2">
-                <span aria-hidden className="text-brand">✓</span>
+                <span aria-hidden className="text-brand">
+                  ✓
+                </span>
                 {t}
               </li>
             ))}

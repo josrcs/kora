@@ -49,7 +49,9 @@ export async function ResultadoVerificacion({ codigo }: { codigo: string }) {
     return (
       <div role="alert" className="rounded-xl border border-bad-line bg-bad-soft px-4 py-3 text-sm text-bad">
         <p className="font-semibold">No encontramos un documento con ese código.</p>
-        <p className="mt-1 text-xs">Revise que lo haya escrito completo. Si el código es correcto, el documento no fue expedido por Kora: comuníquese con el colegio.</p>
+        <p className="mt-1 text-xs">
+          Revise que lo haya escrito completo. Si el código es correcto, el documento no fue expedido por Kora: comuníquese con el colegio.
+        </p>
       </div>
     );
   }
@@ -65,7 +67,10 @@ export async function ResultadoVerificacion({ codigo }: { codigo: string }) {
         </dd>
         <dt className="text-muted">Colegio</dt>
         <dd className="font-medium">
-          {v.colegio} <span className="text-muted">· {v.municipio} · DANE {v.codigoDane}</span>
+          {v.colegio}{" "}
+          <span className="text-muted">
+            · {v.municipio} · DANE {v.codigoDane}
+          </span>
         </dd>
         <dt className="text-muted">Estudiante</dt>
         <dd className="font-medium">

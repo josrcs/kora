@@ -26,9 +26,7 @@ export async function AvisosDestacados({ session }: { session: Session }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${t.clase}`}>{t.texto}</span>
-          <span className="text-xs text-muted">
-            {sinLeer.length === 1 ? "1 aviso sin leer" : `${sinLeer.length} avisos sin leer`}
-          </span>
+          <span className="text-xs text-muted">{sinLeer.length === 1 ? "1 aviso sin leer" : `${sinLeer.length} avisos sin leer`}</span>
         </span>
         <span className="mt-0.5 block truncate font-semibold text-ink">{destacado.titulo}</span>
       </span>

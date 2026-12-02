@@ -27,11 +27,7 @@ type Mensajes = {
  * o administración), ejecuta, traduce los errores de la base a mensajes y
  * refresca la página si todo salió bien.
  */
-export async function ejecutar(
-  contexto: string,
-  fn: (session: Session) => Promise<EstadoForm | string>,
-  mensajes: Mensajes = {},
-): Promise<EstadoForm> {
+export async function ejecutar(contexto: string, fn: (session: Session) => Promise<EstadoForm | string>, mensajes: Mensajes = {}): Promise<EstadoForm> {
   const session = await sessionParaAccion(ROLES_ADMINISTRACION);
   if (!session) return { ok: false, error: "Solo coordinación o administración pueden hacer este cambio." };
   try {

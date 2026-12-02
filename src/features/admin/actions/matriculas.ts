@@ -28,7 +28,14 @@ export async function consultarDocumento(documento: string): Promise<PersonaEnco
   return buscarPersona(session, d.data.documento);
 }
 
-type Persona = { tipoDocumento: (typeof users.$inferInsert)["tipoDocumento"]; documento: string; nombres: string; apellidos: string; telefono?: string; email?: string | null };
+type Persona = {
+  tipoDocumento: (typeof users.$inferInsert)["tipoDocumento"];
+  documento: string;
+  nombres: string;
+  apellidos: string;
+  telefono?: string;
+  email?: string | null;
+};
 
 /** Devuelve el usuario con ese documento (si tiene el rol esperado) o lo crea con clave temporal. */
 async function obtenerOCrear(tx: Tx, institutionId: string, rol: "STUDENT" | "GUARDIAN", p: Persona) {
@@ -41,7 +48,11 @@ async function obtenerOCrear(tx: Tx, institutionId: string, rol: "STUDENT" | "GU
       throw new Rechazo(`El documento ${p.documento} ya está registrado como ${ROL_TEXTO[u.rol]} (${u.nombre}).`);
     }
     // Persona existente: se completa el correo si no tenía (para los avisos a acudientes).
-    if (p.email) await tx.update(users).set({ email: p.email }).where(and(eq(users.id, u.id), sql`${users.email} is null`));
+    if (p.email)
+      await tx
+        .update(users)
+        .set({ email: p.email })
+        .where(and(eq(users.id, u.id), sql`${users.email} is null`));
     return { id: u.id, nombre: u.nombre ?? "", clave: null as string | null };
   }
   if (p.nombres.length < 2 || p.apellidos.length < 2) {
@@ -93,9 +104,13 @@ export async function matricular(_prev: EstadoForm, formData: FormData): Promise
         const [{ n }] = await tx
           .select({ n: sql<number>`count(*)::int` })
           .from(enrollments)
-          .where(and(eq(enrollments.institutionId, session.institutionId), eq(enrollments.academicYearId, grupo.academicYearId), eq(enrollments.estado, "ACTIVA")));
+          .where(
+            and(eq(enrollments.institutionId, session.institutionId), eq(enrollments.academicYearId, grupo.academicYearId), eq(enrollments.estado, "ACTIVA")),
+          );
         if (n >= inst.max) {
-          throw new Rechazo(`El plan del colegio permite ${inst.max.toLocaleString("es-CO")} estudiantes y ya hay ${n.toLocaleString("es-CO")} matriculados. Para ampliarlo, la rectoría puede comunicarse con Kora.`);
+          throw new Rechazo(
+            `El plan del colegio permite ${inst.max.toLocaleString("es-CO")} estudiantes y ya hay ${n.toLocaleString("es-CO")} matriculados. Para ampliarlo, la rectoría puede comunicarse con Kora.`,
+          );
         }
       }
 
@@ -206,9 +221,7 @@ export async function retirar(_prev: EstadoForm, formData: FormData): Promise<Es
       tx
         .update(enrollments)
         .set({ estado: d.estado, fechaRetiro: d.fechaRetiro, motivoRetiro: d.motivo })
-        .where(
-          and(eq(enrollments.id, d.enrollmentId), eq(enrollments.institutionId, session.institutionId), eq(enrollments.estado, "ACTIVA")),
-        )
+        .where(and(eq(enrollments.id, d.enrollmentId), eq(enrollments.institutionId, session.institutionId), eq(enrollments.estado, "ACTIVA")))
         .returning({ id: enrollments.id }),
     );
     if (!n.length) throw new Rechazo("La matrícula no está activa o no existe.");

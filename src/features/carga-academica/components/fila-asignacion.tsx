@@ -130,8 +130,8 @@ export function FilaAsignacion({ fila, groupId, docentes }: { fila: FilaCarga; g
         </form>
         {cambiaDocenteConNotas && docente !== "" && (
           <p className="mt-1 text-xs text-warn">
-            Las {fila.calificaciones} calificaciones ya registradas pasan al nuevo docente, y su nombre aparecerá también en los boletines
-            de periodos anteriores.
+            Las {fila.calificaciones} calificaciones ya registradas pasan al nuevo docente, y su nombre aparecerá también en los boletines de periodos
+            anteriores.
           </p>
         )}
         <div className="mt-1">

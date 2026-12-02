@@ -35,7 +35,17 @@ const s = StyleSheet.create({
   b: { fontFamily: "Helvetica-Bold" },
   tabla: { marginTop: 8, borderWidth: 0.75, borderColor: C.line, fontSize: 8.5, lineHeight: 1.2 },
   cabecera: { flexDirection: "row", backgroundColor: C.navy, color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 7.5 },
-  area: { backgroundColor: C.band, paddingVertical: 2, paddingHorizontal: 6, fontFamily: "Helvetica-Bold", fontSize: 7, color: C.soft, textTransform: "uppercase", borderTopWidth: 0.75, borderTopColor: C.line },
+  area: {
+    backgroundColor: C.band,
+    paddingVertical: 2,
+    paddingHorizontal: 6,
+    fontFamily: "Helvetica-Bold",
+    fontSize: 7,
+    color: C.soft,
+    textTransform: "uppercase",
+    borderTopWidth: 0.75,
+    borderTopColor: C.line,
+  },
   fila: { flexDirection: "row", borderTopWidth: 0.5, borderTopColor: C.lineSoft },
   cAsig: { flex: 1, paddingVertical: 2.5, paddingHorizontal: 6 },
   cIh: { width: 34, paddingVertical: 2.5, textAlign: "center" },
@@ -45,7 +55,20 @@ const s = StyleSheet.create({
   firma: { flex: 1, borderTopWidth: 0.75, borderTopColor: C.ink, paddingTop: 3, alignItems: "center" },
   verificacion: { marginTop: 14, borderWidth: 0.75, borderColor: C.line, borderStyle: "dashed", padding: 8, fontSize: 8, color: C.soft, lineHeight: 1.35 },
   codigo: { fontFamily: "Courier-Bold", fontSize: 11, letterSpacing: 1.5, color: C.ink },
-  pie: { position: "absolute", bottom: 24, left: 54, right: 54, flexDirection: "row", justifyContent: "space-between", alignItems: "center", fontSize: 6.5, color: C.muted, borderTopWidth: 0.5, borderTopColor: C.lineSoft, paddingTop: 4 },
+  pie: {
+    position: "absolute",
+    bottom: 24,
+    left: 54,
+    right: 54,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: 6.5,
+    color: C.muted,
+    borderTopWidth: 0.5,
+    borderTopColor: C.lineSoft,
+    paddingTop: 4,
+  },
 });
 
 /** Texto de la plantilla con los datos reemplazados y **negrita**. Vacío = no se dibuja. */
@@ -77,7 +100,12 @@ function CertificadoPdf({ d, logo, membrete: hoja }: { d: DatosCertificado; logo
   const firmas = c.firmas.map((f) => ({ cargo: rellenar(f.cargo, d.valores), nombre: rellenar(f.nombre, d.valores) }));
 
   return (
-    <Document title={`${rellenar(c.titulo, d.valores)} ${d.numero} — ${d.estudiante.nombre}`} author={m.nombre} creator="Kora · Plataforma de Gestión Académica" language="es-CO">
+    <Document
+      title={`${rellenar(c.titulo, d.valores)} ${d.numero} — ${d.estudiante.nombre}`}
+      author={m.nombre}
+      creator="Kora · Plataforma de Gestión Académica"
+      language="es-CO"
+    >
       <Page size="LETTER" style={[s.page, { paddingTop: conHoja ? c.margenSuperior : 32, paddingBottom: conHoja ? c.margenInferior : 52 }]}>
         {conHoja ? (
           // Hoja membreteada del colegio como fondo de cada página (su encabezado y pie quedan en los márgenes).
@@ -100,7 +128,13 @@ function CertificadoPdf({ d, logo, membrete: hoja }: { d: DatosCertificado; logo
               <Text style={s.colegio}>{m.nombre}</Text>
               {m.resolucion && <Text style={s.pequeno}>{m.resolucion}</Text>}
               <Text style={s.pequeno}>
-                {[!m.resolucion?.includes(m.codigoDane) && `DANE ${m.codigoDane}`, m.nit && `NIT ${m.nit}`, m.direccion, m.telefono, `${m.municipio}, ${m.departamento}`]
+                {[
+                  !m.resolucion?.includes(m.codigoDane) && `DANE ${m.codigoDane}`,
+                  m.nit && `NIT ${m.nit}`,
+                  m.direccion,
+                  m.telefono,
+                  `${m.municipio}, ${m.departamento}`,
+                ]
                   .filter(Boolean)
                   .join("  ·  ")}
               </Text>
@@ -212,5 +246,7 @@ function CertificadoPdf({ d, logo, membrete: hoja }: { d: DatosCertificado; logo
 
 /** `logo` y `membrete`: imágenes del colegio (solo se usan si la plantilla y el plan las piden). */
 export function renderCertificadoPdf(d: DatosCertificado, imagenes: { logo?: ImagenPdf | null; membrete?: ImagenPdf | null } = {}): Promise<Buffer> {
-  return renderToBuffer(<CertificadoPdf d={d} logo={d.hayLogo ? (imagenes.logo ?? null) : null} membrete={d.hayMembrete ? (imagenes.membrete ?? null) : null} />);
+  return renderToBuffer(
+    <CertificadoPdf d={d} logo={d.hayLogo ? (imagenes.logo ?? null) : null} membrete={d.hayMembrete ? (imagenes.membrete ?? null) : null} />,
+  );
 }

@@ -50,10 +50,12 @@ export function ListaClase({
     setCambios(true);
     setResultado(null);
   };
-  const conteo = Object.values(reg).reduce<Record<EstadoAsistencia, number>>(
-    (c, r) => ({ ...c, [r.estado]: c[r.estado] + 1 }),
-    { PRESENTE: 0, AUSENTE: 0, TARDE: 0, EXCUSA: 0 },
-  );
+  const conteo = Object.values(reg).reduce<Record<EstadoAsistencia, number>>((c, r) => ({ ...c, [r.estado]: c[r.estado] + 1 }), {
+    PRESENTE: 0,
+    AUSENTE: 0,
+    TARDE: 0,
+    EXCUSA: 0,
+  });
 
   const guardar = () =>
     iniciar(async () => {
@@ -121,7 +123,9 @@ export function ListaClase({
           >
             ✓ Todos presentes
           </button>
-          <p className="w-full text-[11px] text-muted">Intensidad semanal de la asignatura: {intensidadHoraria} h. Las horas de esta clase suman a las fallas de quienes falten.</p>
+          <p className="w-full text-[11px] text-muted">
+            Intensidad semanal de la asignatura: {intensidadHoraria} h. Las horas de esta clase suman a las fallas de quienes falten.
+          </p>
         </div>
       )}
 
@@ -137,13 +141,20 @@ export function ListaClase({
         {filas.map((f, i) => {
           const r = reg[f.enrollmentId];
           return (
-            <li key={f.enrollmentId} className={`px-4 py-2.5 transition-colors ${r.estado === "AUSENTE" ? "bg-bad-soft/50" : r.estado === "TARDE" ? "bg-warn-soft/50" : ""}`}>
+            <li
+              key={f.enrollmentId}
+              className={`px-4 py-2.5 transition-colors ${r.estado === "AUSENTE" ? "bg-bad-soft/50" : r.estado === "TARDE" ? "bg-warn-soft/50" : ""}`}
+            >
               <div className="flex flex-wrap items-center gap-3">
                 <span className="w-6 text-right text-xs text-muted tabular-nums">{i + 1}</span>
                 <div className="min-w-40 flex-1">
                   <p className="font-medium text-ink">{f.nombre}</p>
                   <p className="text-[11px] text-muted">
-                    {f.fallasPeriodo > 0 ? <span className={f.fallasPeriodo >= 10 ? "font-semibold text-bad" : "text-warn"}>{f.fallasPeriodo} h de falla en el periodo</span> : "Sin fallas en el periodo"}
+                    {f.fallasPeriodo > 0 ? (
+                      <span className={f.fallasPeriodo >= 10 ? "font-semibold text-bad" : "text-warn"}>{f.fallasPeriodo} h de falla en el periodo</span>
+                    ) : (
+                      "Sin fallas en el periodo"
+                    )}
                   </p>
                 </div>
                 <div role="radiogroup" aria-label={`Asistencia de ${f.nombre}`} className="flex gap-1">

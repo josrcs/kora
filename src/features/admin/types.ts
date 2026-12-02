@@ -8,11 +8,7 @@ export const estadoFormInicial: EstadoForm = { ok: false, error: null };
 const fecha = z.iso.date({ error: "Fecha inválida." });
 const fechaOpcional = z.union([z.literal(""), fecha]).transform((v) => v || null);
 const texto = (min: number, max: number, campo: string) =>
-  z
-    .string()
-    .trim()
-    .min(min, `${campo}: mínimo ${min} caracteres.`)
-    .max(max, `${campo}: máximo ${max} caracteres.`);
+  z.string().trim().min(min, `${campo}: mínimo ${min} caracteres.`).max(max, `${campo}: máximo ${max} caracteres.`);
 const entero = (min: number, max: number, campo: string) =>
   z.coerce
     .number({ error: `${campo} inválido.` })
@@ -133,7 +129,10 @@ export const matriculaSchema = z
     acudienteNombres: z.string().trim().max(80),
     acudienteApellidos: z.string().trim().max(80),
     acudienteParentesco: z.string().trim().max(30),
-    acudienteEmail: z.union([z.literal(""), z.email("Correo del acudiente inválido.").max(160)]).optional().transform((v) => v?.toLowerCase() || null),
+    acudienteEmail: z
+      .union([z.literal(""), z.email("Correo del acudiente inválido.").max(160)])
+      .optional()
+      .transform((v) => v?.toLowerCase() || null),
     acudienteTelefono: z
       .string()
       .trim()

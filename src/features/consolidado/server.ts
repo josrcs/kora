@@ -47,7 +47,14 @@ export async function getConsolidado(session: Session, groupId?: string, periodI
     const grupo = grupos.find((g) => g.id === groupId) ?? grupos[0] ?? null;
 
     const periodos = await tx
-      .select({ id: periods.id, nombre: periods.nombre, numero: periods.numero, cerrado: periods.cerrado, fechaInicio: periods.fechaInicio, fechaFin: periods.fechaFin })
+      .select({
+        id: periods.id,
+        nombre: periods.nombre,
+        numero: periods.numero,
+        cerrado: periods.cerrado,
+        fechaInicio: periods.fechaInicio,
+        fechaFin: periods.fechaFin,
+      })
       .from(periods)
       .where(and(eq(periods.institutionId, session.institutionId), eq(periods.academicYearId, anio.id)))
       .orderBy(asc(periods.numero));
@@ -82,7 +89,12 @@ export async function getConsolidado(session: Session, groupId?: string, periodI
 
     const notas = ids.length
       ? await tx
-          .select({ enrollmentId: grades.enrollmentId, asignacionId: grades.teacherAssignmentId, nota: grades.notaFinal, recuperacion: grades.notaRecuperacion })
+          .select({
+            enrollmentId: grades.enrollmentId,
+            asignacionId: grades.teacherAssignmentId,
+            nota: grades.notaFinal,
+            recuperacion: grades.notaRecuperacion,
+          })
           .from(grades)
           .where(and(eq(grades.periodId, periodo.id), inArray(grades.enrollmentId, ids)))
       : [];

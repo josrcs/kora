@@ -33,12 +33,7 @@ export function periodoDeFecha(periodos: OpcionPeriodo[], fecha: string) {
 }
 
 /** Lista de clase de una asignación en una fecha: estudiantes activos, lo ya registrado y las clases del periodo. */
-export async function getListaAsistencia(
-  session: Session,
-  asignacion: OpcionAsignacion,
-  periodos: OpcionPeriodo[],
-  fecha: string,
-): Promise<ListaAsistencia> {
+export async function getListaAsistencia(session: Session, asignacion: OpcionAsignacion, periodos: OpcionPeriodo[], fecha: string): Promise<ListaAsistencia> {
   const periodo = periodoDeFecha(periodos, fecha);
   const hoy = hoyISO();
   const motivoLectura = !periodo

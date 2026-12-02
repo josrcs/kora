@@ -65,7 +65,8 @@ export const getOperador = cache(async (): Promise<Operador | null> => {
   } catch {
     return null;
   }
-  if (typeof payload.sub !== "string" || typeof payload.sv !== "number" || (payload.et !== "clave" && payload.et !== "lista") || payload.aud !== "consola") return null;
+  if (typeof payload.sub !== "string" || typeof payload.sv !== "number" || (payload.et !== "clave" && payload.et !== "lista") || payload.aud !== "consola")
+    return null;
   const [op] = await db
     .select({
       id: operators.id,
@@ -80,7 +81,15 @@ export const getOperador = cache(async (): Promise<Operador | null> => {
     .from(operators)
     .where(eq(operators.id, payload.sub));
   if (!op || !op.activo || op.sesionVersion !== payload.sv) return null;
-  return { id: op.id, nombre: op.nombre, email: op.email, rol: op.rol, etapa: payload.et, totpActivo: op.totpActivo, debeCambiarPassword: op.debeCambiarPassword };
+  return {
+    id: op.id,
+    nombre: op.nombre,
+    email: op.email,
+    rol: op.rol,
+    etapa: payload.et,
+    totpActivo: op.totpActivo,
+    debeCambiarPassword: op.debeCambiarPassword,
+  };
 });
 
 /** Para páginas del panel: doble factor completo, clave definitiva y, si se pide, rol de dueño. */

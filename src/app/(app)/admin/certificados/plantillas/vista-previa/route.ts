@@ -30,6 +30,10 @@ export async function GET(request: NextRequest) {
     membrete: await imagenPdf(session, "MEMBRETE", datos.hayMembrete && plantilla.contenido.usarMembrete),
   });
   return new Response(new Uint8Array(pdf), {
-    headers: { "Content-Type": "application/pdf", "Content-Disposition": 'inline; filename="vista-previa-certificado.pdf"', "Cache-Control": "private, no-store" },
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'inline; filename="vista-previa-certificado.pdf"',
+      "Cache-Control": "private, no-store",
+    },
   });
 }

@@ -108,7 +108,15 @@ export async function getRectoria(session: Session): Promise<Rectoria | null> {
         gradoCodigo: c.gradoCodigo,
         director: c.directorNombres ? `${c.directorNombres} ${c.directorApellidos}` : null,
         estudiantes: c.estudiantes,
-        porPeriodo: Object.fromEntries(pers.map((p) => [p.id, promedio(delCurso.filter((n) => n.periodId === p.id).map((n) => n.nota), escala.decimales)])),
+        porPeriodo: Object.fromEntries(
+          pers.map((p) => [
+            p.id,
+            promedio(
+              delCurso.filter((n) => n.periodId === p.id).map((n) => n.nota),
+              escala.decimales,
+            ),
+          ]),
+        ),
         acumulado: promedio(
           acumulados.filter((a) => a.groupId === c.id && a.valor !== null).map((a) => a.valor!),
           escala.decimales,
@@ -130,13 +138,27 @@ export async function getRectoria(session: Session): Promise<Rectoria | null> {
         return {
           codigo,
           nombre,
-          acumulado: promedio(acumulados.filter((a) => ids.has(a.groupId) && a.valor !== null).map((a) => a.valor!), escala.decimales),
+          acumulado: promedio(
+            acumulados.filter((a) => ids.has(a.groupId) && a.valor !== null).map((a) => a.valor!),
+            escala.decimales,
+          ),
           estudiantes: resultado.filter((c) => ids.has(c.id)).reduce((s, c) => s + c.estudiantes, 0),
         };
       }),
       institucion: {
-        porPeriodo: Object.fromEntries(pers.map((p) => [p.id, promedio(conNota.filter((n) => n.periodId === p.id).map((n) => n.nota), escala.decimales)])),
-        acumulado: promedio(acumulados.filter((a) => a.valor !== null).map((a) => a.valor!), escala.decimales),
+        porPeriodo: Object.fromEntries(
+          pers.map((p) => [
+            p.id,
+            promedio(
+              conNota.filter((n) => n.periodId === p.id).map((n) => n.nota),
+              escala.decimales,
+            ),
+          ]),
+        ),
+        acumulado: promedio(
+          acumulados.filter((a) => a.valor !== null).map((a) => a.valor!),
+          escala.decimales,
+        ),
         estudiantes: resultado.reduce((s, c) => s + c.estudiantes, 0),
         enRiesgo: riesgo.size,
         procesosAbiertos: resultado.reduce((s, c) => s + c.procesosAbiertos, 0),

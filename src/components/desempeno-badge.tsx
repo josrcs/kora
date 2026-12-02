@@ -11,9 +11,7 @@ const ESTILO: Record<DesempenoCodigo | "PENDIENTE", string> = {
 export function DesempenoBadge({ desempeno }: { desempeno: DesempenoCodigo | "PENDIENTE" | null }) {
   if (!desempeno) return null;
   return (
-    <span
-      className={`inline-flex h-5 min-w-[4.75rem] items-center justify-center rounded-sm border px-1.5 text-[11px] font-medium ${ESTILO[desempeno]}`}
-    >
+    <span className={`inline-flex h-5 min-w-[4.75rem] items-center justify-center rounded-sm border px-1.5 text-[11px] font-medium ${ESTILO[desempeno]}`}>
       {desempeno === "PENDIENTE" ? "Pendiente" : DESEMPENO_LABEL[desempeno]}
     </span>
   );

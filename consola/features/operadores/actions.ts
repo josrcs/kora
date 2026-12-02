@@ -15,7 +15,10 @@ const SOLO_DUENO: Estado = { error: "Solo el dueño de la consola gestiona opera
 
 const nuevoSchema = z.object({
   nombre: z.string().trim().min(3, "Nombre: mínimo 3 caracteres.").max(120),
-  email: z.email("Correo inválido.").max(160).transform((v) => v.toLowerCase()),
+  email: z
+    .email("Correo inválido.")
+    .max(160)
+    .transform((v) => v.toLowerCase()),
   rol: z.enum(["DUENO", "INGENIERO"]),
 });
 
@@ -53,7 +56,10 @@ export async function cambiarEstadoOperador(_prev: Estado, formData: FormData): 
   const t = await objetivo(formData, op.id);
   if ("error" in t) return { error: t.error ?? null };
   const activo = formData.get("activo") === "si";
-  await db.update(operators).set({ activo, sesionVersion: sql`${operators.sesionVersion} + 1` }).where(eq(operators.id, t.o.id));
+  await db
+    .update(operators)
+    .set({ activo, sesionVersion: sql`${operators.sesionVersion} + 1` })
+    .where(eq(operators.id, t.o.id));
   await registrar(op.id, activo ? "ACTIVAR_OPERADOR" : "DESACTIVAR_OPERADOR", null, { email: t.o.email });
   refresh();
   return { ok: true, error: null, mensaje: activo ? "Operador activado." : "Operador desactivado: sus sesiones se cerraron." };
@@ -79,5 +85,10 @@ export async function reiniciarAcceso(_prev: Estado, formData: FormData): Promis
     .where(eq(operators.id, t.o.id));
   await registrar(op.id, "REINICIAR_ACCESO_OPERADOR", null, { email: t.o.email });
   refresh();
-  return { ok: true, error: null, mensaje: "Acceso reiniciado: deberá configurar de nuevo el doble factor.", secretos: [{ etiqueta: t.o.email, valor: clave }] };
+  return {
+    ok: true,
+    error: null,
+    mensaje: "Acceso reiniciado: deberá configurar de nuevo el doble factor.",
+    secretos: [{ etiqueta: t.o.email, valor: clave }],
+  };
 }

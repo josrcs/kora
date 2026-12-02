@@ -12,9 +12,7 @@ export function NavLink({ href, icon, children, exacta }: { href: string; icon: 
       href={href}
       aria-current={activo ? "page" : undefined}
       className={`group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors duration-200 ${
-        activo
-          ? "bg-gradient-to-r from-cielo/25 to-white/5 font-medium text-white"
-          : "text-blue-100/70 hover:bg-white/[0.06] hover:text-white"
+        activo ? "bg-gradient-to-r from-cielo/25 to-white/5 font-medium text-white" : "text-blue-100/70 hover:bg-white/[0.06] hover:text-white"
       }`}
     >
       <span

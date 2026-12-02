@@ -10,8 +10,6 @@ const ESTADOS: Record<EstadoAvance, [string, string]> = {
 export function EstadoChip({ estado }: { estado: EstadoAvance }) {
   const [texto, clase] = ESTADOS[estado];
   return (
-    <span className={`inline-flex h-5 min-w-[5.5rem] items-center justify-center rounded-sm border px-1.5 text-[11px] font-medium ${clase}`}>
-      {texto}
-    </span>
+    <span className={`inline-flex h-5 min-w-[5.5rem] items-center justify-center rounded-sm border px-1.5 text-[11px] font-medium ${clase}`}>{texto}</span>
   );
 }

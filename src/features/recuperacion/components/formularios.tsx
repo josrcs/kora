@@ -17,12 +17,11 @@ export function FormSolicitud({ colegios, inicialSlug }: { colegios: { slug: str
       <div role="status" className="anim-pop space-y-3 rounded-2xl border border-ok-line bg-ok-soft px-5 py-4 text-sm text-ink-soft">
         <p className="font-semibold text-ok">Revise su correo</p>
         <p>
-          Si el documento tiene un correo registrado, le enviamos un enlace para crear una nueva contraseña. Vence en 30 minutos y sirve una
-          sola vez. Revise también la carpeta de correo no deseado.
+          Si el documento tiene un correo registrado, le enviamos un enlace para crear una nueva contraseña. Vence en 30 minutos y sirve una sola vez. Revise
+          también la carpeta de correo no deseado.
         </p>
         <p className="text-xs text-muted">
-          ¿No tiene correo registrado? Los estudiantes pueden pedirle a su acudiente que lo registre en la secretaría, o solicitar allí una
-          clave temporal.
+          ¿No tiene correo registrado? Los estudiantes pueden pedirle a su acudiente que lo registre en la secretaría, o solicitar allí una clave temporal.
         </p>
         <Link href="/login" className="inline-block font-semibold text-brand hover:underline">
           ← Volver al ingreso
@@ -47,7 +46,15 @@ export function FormSolicitud({ colegios, inicialSlug }: { colegios: { slug: str
       </label>
       <label className="block text-sm font-medium text-ink">
         Número de documento
-        <input name="documento" required maxLength={30} inputMode="numeric" autoComplete="username" placeholder="Sin puntos ni espacios" className={`mt-1.5 font-mono ${campo}`} />
+        <input
+          name="documento"
+          required
+          maxLength={30}
+          inputMode="numeric"
+          autoComplete="username"
+          placeholder="Sin puntos ni espacios"
+          className={`mt-1.5 font-mono ${campo}`}
+        />
       </label>
       {estado.error && (
         <p role="alert" className="rounded-lg border border-bad-line bg-bad-soft px-3 py-2 text-sm text-bad">
@@ -74,7 +81,16 @@ export function FormNuevaClave({ slug, token }: { slug: string; token: string })
       <input type="hidden" name="t" value={token} />
       <label className="block text-sm font-medium text-ink">
         Nueva contraseña
-        <input name="nueva" type="password" value={nueva} onChange={(e) => setNueva(e.target.value)} required maxLength={72} autoComplete="new-password" className={`mt-1.5 ${campo}`} />
+        <input
+          name="nueva"
+          type="password"
+          value={nueva}
+          onChange={(e) => setNueva(e.target.value)}
+          required
+          maxLength={72}
+          autoComplete="new-password"
+          className={`mt-1.5 ${campo}`}
+        />
       </label>
       <ul className="flex flex-wrap gap-3 text-xs">
         {reglas.map((r) => (

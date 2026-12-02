@@ -23,9 +23,23 @@ function Evolucion({ puntos, escala }: { puntos: PuntoPeriodo[]; escala: Escala 
   const linea = y(escala.aprobatoria);
   return (
     <figure className="shrink-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-11 w-40" role="img" aria-label={`Promedio por periodo: ${conDato.map((p) => `${p.nombre} ${p.promedio?.toFixed(1)}`).join(", ")}`}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-11 w-40"
+        role="img"
+        aria-label={`Promedio por periodo: ${conDato.map((p) => `${p.nombre} ${p.promedio?.toFixed(1)}`).join(", ")}`}
+      >
         <line x1="4" x2={W - 4} y1={linea} y2={linea} stroke="var(--color-bad-line)" strokeDasharray="3 3" />
-        <path d={`M ${ruta}`} fill="none" stroke="var(--color-cielo)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="anim-trazo" />
+        <path
+          d={`M ${ruta}`}
+          fill="none"
+          stroke="var(--color-cielo)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={1}
+          className="anim-trazo"
+        />
         {puntos.map((p, i) =>
           p.promedio === null ? null : (
             <circle key={p.numero} cx={x(i)} cy={y(p.promedio)} r="3.2" fill="var(--color-surface)" stroke="var(--color-brand)" strokeWidth="2">

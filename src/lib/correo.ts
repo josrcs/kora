@@ -102,7 +102,10 @@ async function despacharLote(institutionId: string): Promise<number> {
       }
       try {
         await t.sendMail({ from: process.env.SMTP_FROM ?? process.env.SMTP_USER, to: c.para, subject: c.asunto, text: c.texto });
-        await tx.update(emailOutbox).set({ estado: "ENVIADO", enviadoAt: sql`now()`, intentos: sql`${emailOutbox.intentos} + 1` }).where(eq(emailOutbox.id, c.id));
+        await tx
+          .update(emailOutbox)
+          .set({ estado: "ENVIADO", enviadoAt: sql`now()`, intentos: sql`${emailOutbox.intentos} + 1` })
+          .where(eq(emailOutbox.id, c.id));
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         await tx

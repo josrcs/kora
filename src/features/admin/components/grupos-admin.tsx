@@ -65,13 +65,27 @@ export function TablaGrupos({ grupos }: { grupos: GrupoAdmin[] }) {
         <caption className="sr-only">Grupos del año</caption>
         <thead className="border-b border-line text-xs text-muted">
           <tr>
-            <th scope="col" className="px-4 py-2 font-medium">Grupo</th>
-            <th scope="col" className="px-2 py-2 font-medium">Grado</th>
-            <th scope="col" className="px-2 py-2 font-medium">Jornada</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Matriculados</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Asignaturas</th>
-            <th scope="col" className="px-2 py-2 font-medium">Director</th>
-            <th scope="col" className="px-4 py-2"><span className="sr-only">Acciones</span></th>
+            <th scope="col" className="px-4 py-2 font-medium">
+              Grupo
+            </th>
+            <th scope="col" className="px-2 py-2 font-medium">
+              Grado
+            </th>
+            <th scope="col" className="px-2 py-2 font-medium">
+              Jornada
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Matriculados
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Asignaturas
+            </th>
+            <th scope="col" className="px-2 py-2 font-medium">
+              Director
+            </th>
+            <th scope="col" className="px-4 py-2">
+              <span className="sr-only">Acciones</span>
+            </th>
           </tr>
         </thead>
         <tbody>

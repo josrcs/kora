@@ -167,7 +167,15 @@ export async function recalcularDefinitivas(
     const rows = await tx
       .select({ enrollmentId: activityScores.enrollmentId, activityId: activityScores.activityId, nota: activityScores.nota })
       .from(activityScores)
-      .where(and(inArray(activityScores.activityId, actividades.map((a) => a.id)), inArray(activityScores.enrollmentId, objetivo)));
+      .where(
+        and(
+          inArray(
+            activityScores.activityId,
+            actividades.map((a) => a.id),
+          ),
+          inArray(activityScores.enrollmentId, objetivo),
+        ),
+      );
     for (const r of rows) {
       const n = notasPorFila.get(r.enrollmentId) ?? {};
       n[r.activityId] = r.nota;
@@ -227,10 +235,7 @@ async function guardarRecuperaciones(
   cambios: Extract<Cambio, { campo: "recuperacion" }>[],
 ): Promise<GuardarResultado> {
   if (!ctx.period.cerrado || !(await ventanaRecuperacion(tx, ctx.period.id))) {
-    throw new Rechazo(
-      "PERIODO_CERRADO",
-      `La recuperación de ${ctx.period.nombre} solo se registra con el periodo cerrado y durante el periodo siguiente.`,
-    );
+    throw new Rechazo("PERIODO_CERRADO", `La recuperación de ${ctx.period.nombre} solo se registra con el periodo cerrado y durante el periodo siguiente.`);
   }
   const [inst] = await tx.select({ tope: institutions.notaMaxRecuperacion }).from(institutions).where(eq(institutions.id, session.institutionId));
   const filas = new Map(
@@ -242,7 +247,10 @@ async function guardarRecuperaciones(
           and(
             eq(grades.teacherAssignmentId, ctx.assignment.id),
             eq(grades.periodId, ctx.period.id),
-            inArray(grades.enrollmentId, cambios.map((c) => c.enrollmentId)),
+            inArray(
+              grades.enrollmentId,
+              cambios.map((c) => c.enrollmentId),
+            ),
           ),
         )
         .for("update")

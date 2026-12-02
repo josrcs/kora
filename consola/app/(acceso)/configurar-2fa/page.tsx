@@ -25,7 +25,10 @@ async function Contenido() {
   if (!op) redirect("/login");
   if (op.totpActivo) redirect(op.etapa === "lista" ? "/" : "/verificar");
   // El secreto se crea una sola vez y no cambia hasta que se active (o un dueño lo reinicie).
-  await db.update(operators).set({ totpSecreto: nuevoSecreto() }).where(and(eq(operators.id, op.id), isNull(operators.totpSecreto)));
+  await db
+    .update(operators)
+    .set({ totpSecreto: nuevoSecreto() })
+    .where(and(eq(operators.id, op.id), isNull(operators.totpSecreto)));
   const [fila] = await db.select({ secreto: operators.totpSecreto }).from(operators).where(eq(operators.id, op.id));
   const secreto = fila?.secreto ?? "";
   return (
@@ -48,7 +51,14 @@ async function Contenido() {
       <Formulario accion={activarSegundoFactor} boton="Activar y entrar" pendiente="Verificando…">
         <label className={etiqueta}>
           Código de 6 dígitos que muestra la aplicación
-          <input name="codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required className={`${campo} font-mono text-lg tracking-[0.3em]`} />
+          <input
+            name="codigo"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={7}
+            required
+            className={`${campo} font-mono text-lg tracking-[0.3em]`}
+          />
         </label>
       </Formulario>
     </div>

@@ -83,11 +83,7 @@ export async function estudiantesDelPortal(tx: Tx, session: Session): Promise<Es
         ? await base
             .innerJoin(
               studentGuardians,
-              and(
-                eq(studentGuardians.studentId, estudiante.id),
-                eq(studentGuardians.guardianId, session.userId),
-                eq(studentGuardians.puedeVerNotas, true),
-              ),
+              and(eq(studentGuardians.studentId, estudiante.id), eq(studentGuardians.guardianId, session.userId), eq(studentGuardians.puedeVerNotas, true)),
             )
             .where(eq(estudiante.institutionId, session.institutionId))
             .orderBy(estudiante.nombreCompleto)

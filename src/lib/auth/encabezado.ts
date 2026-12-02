@@ -47,7 +47,10 @@ export const getEncabezado = cache(async (session: Session): Promise<Encabezado>
       dane: r.dane,
       estudiantes: r.estudiantes,
       periodo: r.periodo ? { nombre: r.periodo, anio: r.anio ?? 0, cerrado: !!r.cerrado } : null,
-      carga: session.rol === "TEACHER" && r.materias ? `${r.materias.split(", ").length > 3 ? "Titular de grupo" : r.materias} · ${r.cursos} curso${r.cursos === 1 ? "" : "s"}` : null,
+      carga:
+        session.rol === "TEACHER" && r.materias
+          ? `${r.materias.split(", ").length > 3 ? "Titular de grupo" : r.materias} · ${r.cursos} curso${r.cursos === 1 ? "" : "s"}`
+          : null,
     };
   });
 });

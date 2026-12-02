@@ -32,9 +32,7 @@ async function main() {
         aplicada_en timestamptz NOT NULL DEFAULT now()
       )`);
 
-    const aplicadas = new Set(
-      (await client.query<{ nombre: string }>("SELECT nombre FROM schema_migrations")).rows.map((r) => r.nombre),
-    );
+    const aplicadas = new Set((await client.query<{ nombre: string }>("SELECT nombre FROM schema_migrations")).rows.map((r) => r.nombre));
     const archivos = (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort();
 
     for (const archivo of archivos) {

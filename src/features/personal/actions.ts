@@ -138,9 +138,7 @@ export async function cambiarEstadoMiembro(_prev: EstadoForm, formData: FormData
         .update(users)
         .set({ activo: !u.activo, sesionVersion: sql`${users.sesionVersion} + 1` })
         .where(and(eq(users.id, u.id), eq(users.institutionId, session.institutionId)));
-      return u.activo
-        ? `${u.nombre} desactivado: ya no puede ingresar. Sus notas y registros se conservan.`
-        : `${u.nombre} reactivado.`;
+      return u.activo ? `${u.nombre} desactivado: ya no puede ingresar. Sus notas y registros se conservan.` : `${u.nombre} reactivado.`;
     });
   });
 }

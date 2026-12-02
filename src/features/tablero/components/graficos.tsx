@@ -1,6 +1,6 @@
 "use client";
 
-import { useState,type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import { useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { DESEMPENO_LABEL, type DesempenoCodigo } from "@/lib/notas/calc";
 
 /**
@@ -144,9 +144,7 @@ export function ReprobacionAsignaturas({ asignaturas }: { asignaturas: { nombre:
                 <span className="w-36 shrink-0 truncate text-ink-soft" title={a.nombre}>
                   {a.nombre}
                 </span>
-                <div className="min-w-0 flex-1">
-                  {p > 0 && <div className="h-4 rounded-r" style={{ width: `${(p / max) * 100}%`, background: SERIE }} />}
-                </div>
+                <div className="min-w-0 flex-1">{p > 0 && <div className="h-4 rounded-r" style={{ width: `${(p / max) * 100}%`, background: SERIE }} />}</div>
                 <span className="w-10 shrink-0 text-right text-xs font-medium whitespace-nowrap tabular-nums">{p} %</span>
               </div>
             );

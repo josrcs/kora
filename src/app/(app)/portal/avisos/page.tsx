@@ -34,10 +34,15 @@ async function Lista() {
   exigirModulo(session, "avisos");
   const avisos = await avisosParaUsuario(session);
   // Acuse de lectura: al abrir esta página quedan leídos (la marca "Nuevo" se muestra esta vez).
-  await marcarLeidos(session, avisos.filter((a) => !a.leido).map((a) => a.id));
+  await marcarLeidos(
+    session,
+    avisos.filter((a) => !a.leido).map((a) => a.id),
+  );
 
   if (avisos.length === 0) {
-    return <p className="m-6 max-w-xl rounded-2xl border border-dashed border-line-strong bg-surface px-5 py-8 text-center text-muted">No hay avisos por ahora.</p>;
+    return (
+      <p className="m-6 max-w-xl rounded-2xl border border-dashed border-line-strong bg-surface px-5 py-8 text-center text-muted">No hay avisos por ahora.</p>
+    );
   }
   return (
     <section className="anim-escalonado mx-auto max-w-3xl space-y-3 px-4 py-5 lg:px-6">

@@ -64,7 +64,9 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/notas">
             href={href({ periodo: p.id })}
             aria-current={p.id === periodo?.id ? "page" : undefined}
             className={`btn-kora flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-              p.id === periodo?.id ? "border-petroleo bg-petroleo text-white" : "border-line-strong bg-surface text-ink-soft hover:border-cielo hover:text-brand"
+              p.id === periodo?.id
+                ? "border-petroleo bg-petroleo text-white"
+                : "border-line-strong bg-surface text-ink-soft hover:border-cielo hover:text-brand"
             }`}
           >
             {p.cerrado && <IconLock className="size-3" />}
@@ -119,7 +121,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/notas">
             <tr>
               <th className="sticky left-0 z-20 border-b border-line bg-canvas px-3 py-2 font-medium">Estudiante</th>
               {asignaturas.map((a) => (
-                <th key={a.asignacionId} title={`${a.nombre} · ${a.docente}`} className="border-b border-line px-2 py-2 text-center font-semibold whitespace-nowrap">
+                <th
+                  key={a.asignacionId}
+                  title={`${a.nombre} · ${a.docente}`}
+                  className="border-b border-line px-2 py-2 text-center font-semibold whitespace-nowrap"
+                >
                   {a.abreviatura}
                 </th>
               ))}
@@ -149,11 +155,15 @@ async function Contenido({ searchParams }: Pick<PageProps<"/coordinacion/notas">
                     </td>
                   );
                 })}
-                <td className={`border-b border-l border-line px-2 py-1.5 text-center font-mono ${e.convivencia !== null && reprueba(e.convivencia, escala) ? "text-bad" : "text-brand"}`}>
+                <td
+                  className={`border-b border-l border-line px-2 py-1.5 text-center font-mono ${e.convivencia !== null && reprueba(e.convivencia, escala) ? "text-bad" : "text-brand"}`}
+                >
                   {e.convivencia === null ? "—" : formatNota(e.convivencia, escala.decimales)}
                 </td>
                 <td className="border-b border-line px-2 py-1.5 text-center font-mono font-semibold">{r1(e.promedio)}</td>
-                <td className={`border-b border-line px-2 py-1.5 text-center font-semibold ${e.perdidas >= 3 ? "text-bad" : e.perdidas ? "text-warn" : "text-muted"}`}>
+                <td
+                  className={`border-b border-line px-2 py-1.5 text-center font-semibold ${e.perdidas >= 3 ? "text-bad" : e.perdidas ? "text-warn" : "text-muted"}`}
+                >
                   {e.perdidas}
                 </td>
               </tr>

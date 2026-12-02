@@ -39,8 +39,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/certificados">
             )}
           </div>
           <p className="mt-0.5 text-xs text-muted">
-            Busque al estudiante y expida con un clic. Cada documento queda registrado con su número consecutivo y un código que quien lo reciba puede
-            verificar en línea.
+            Busque al estudiante y expida con un clic. Cada documento queda registrado con su número consecutivo y un código que quien lo reciba puede verificar
+            en línea.
           </p>
           <form action="/admin/certificados" className="mt-3 flex flex-wrap gap-2">
             <label htmlFor="q" className="sr-only">

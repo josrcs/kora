@@ -79,7 +79,15 @@ export async function getPlanillaConvivencia(session: Session, groupId?: string,
         ? await tx
             .select({ enrollmentId: convivenciaGrades.enrollmentId, nota: convivenciaGrades.nota, observacion: convivenciaGrades.observacion })
             .from(convivenciaGrades)
-            .where(and(eq(convivenciaGrades.periodId, periodo.id), inArray(convivenciaGrades.enrollmentId, mats.map((m) => m.enrollmentId))))
+            .where(
+              and(
+                eq(convivenciaGrades.periodId, periodo.id),
+                inArray(
+                  convivenciaGrades.enrollmentId,
+                  mats.map((m) => m.enrollmentId),
+                ),
+              ),
+            )
         : [];
       const porMatricula = new Map(notas.map((n) => [n.enrollmentId, n]));
       filas = mats.map((m) => ({

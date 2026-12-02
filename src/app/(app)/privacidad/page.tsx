@@ -65,13 +65,16 @@ async function Contenido() {
           ) : (
             "No tiene correo registrado; pídale a la secretaría que lo registre. "
           )}
-          Kora envía avisos cuando se publica un boletín, hay una inasistencia, una anotación nueva o un comunicado. Los correos de
-          seguridad (restablecer la contraseña) se envían siempre.
+          Kora envía avisos cuando se publica un boletín, hay una inasistencia, una anotación nueva o un comunicado. Los correos de seguridad (restablecer la
+          contraseña) se envían siempre.
         </p>
         <form action={cambiarNotificaciones} className="mt-3 flex items-center gap-3">
           <input type="hidden" name="activar" value={yo?.avisos ? "0" : "1"} />
           <span className={`text-sm font-semibold ${yo?.avisos ? "text-ok" : "text-muted"}`}>{yo?.avisos ? "Activados" : "Desactivados"}</span>
-          <button type="submit" className="btn-kora rounded-lg border border-line-strong px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo hover:text-brand">
+          <button
+            type="submit"
+            className="btn-kora rounded-lg border border-line-strong px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-cielo hover:text-brand"
+          >
             {yo?.avisos ? "Dejar de recibir avisos" : "Volver a recibir avisos"}
           </button>
         </form>
@@ -99,11 +102,14 @@ async function Contenido() {
       <section className="rounded-2xl border border-bad-line bg-surface px-5 py-4">
         <h2 className="font-bold text-bad">Revocar mi autorización</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Si revoca la autorización, se cierra su sesión y no podrá usar Kora hasta aceptarla de nuevo. La institución conserva el registro
-          académico que la ley le obliga a guardar.
+          Si revoca la autorización, se cierra su sesión y no podrá usar Kora hasta aceptarla de nuevo. La institución conserva el registro académico que la ley
+          le obliga a guardar.
         </p>
         <form action={revocarAutorizacion} className="mt-3">
-          <button type="submit" className="btn-kora rounded-xl border border-bad-line bg-bad-soft px-4 py-2 text-sm font-semibold text-bad hover:bg-bad hover:text-white">
+          <button
+            type="submit"
+            className="btn-kora rounded-xl border border-bad-line bg-bad-soft px-4 py-2 text-sm font-semibold text-bad hover:bg-bad hover:text-white"
+          >
             Revocar autorización y salir
           </button>
         </form>

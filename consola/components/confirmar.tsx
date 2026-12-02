@@ -6,7 +6,19 @@ import { btnPrimario, Resultado, type Estado } from "./ui";
 type Accion = (prev: Estado, formData: FormData) => Promise<Estado>;
 
 /** Botón que pide confirmación en línea antes de una acción delicada; muestra el resultado (y claves temporales). */
-export function Confirmar({ accion, campos, texto, pregunta, peligro }: { accion: Accion; campos: Record<string, string>; texto: string; pregunta: string; peligro?: boolean }) {
+export function Confirmar({
+  accion,
+  campos,
+  texto,
+  pregunta,
+  peligro,
+}: {
+  accion: Accion;
+  campos: Record<string, string>;
+  texto: string;
+  pregunta: string;
+  peligro?: boolean;
+}) {
   const [abierto, setAbierto] = useState(false);
   const [estado, enviar, pendiente] = useActionState(accion, { error: null });
   return (

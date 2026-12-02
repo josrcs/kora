@@ -110,7 +110,15 @@ export function NuevaAnotacion({ studentId, estudiante, puedeAbrirProceso }: { s
       </div>
       <label className={etiqueta}>
         Descripción de los hechos
-        <textarea name="descripcion" rows={3} maxLength={4000} required value={descripcion} onChange={(e) => setDescripcion(e.target.value)} className={campo} />
+        <textarea
+          name="descripcion"
+          rows={3}
+          maxLength={4000}
+          required
+          value={descripcion}
+          onChange={(e) => setDescripcion(e.target.value)}
+          className={campo}
+        />
       </label>
       <label className={etiqueta}>
         Acción pedagógica o compromiso (opcional)
@@ -120,8 +128,8 @@ export function NuevaAnotacion({ studentId, estudiante, puedeAbrirProceso }: { s
         <label className="flex items-start gap-2 rounded-sm border border-warn-line bg-warn-soft px-3 py-2 text-xs text-warn">
           <input type="checkbox" name="abrirProceso" checked={proceso} onChange={(e) => setProceso(e.target.checked)} className="mt-0.5" />
           <span>
-            <strong>Abrir proceso disciplinario.</strong> Queda abierto hasta que coordinación lo cierre con una conclusión; el estudiante
-            puede presentar descargos y el acudiente firmar desde el portal.
+            <strong>Abrir proceso disciplinario.</strong> Queda abierto hasta que coordinación lo cierre con una conclusión; el estudiante puede presentar
+            descargos y el acudiente firmar desde el portal.
           </span>
         </label>
       )}

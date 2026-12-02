@@ -11,7 +11,9 @@ export function Grados({ grados }: { grados: GradoAdmin[] }) {
   return (
     <section aria-labelledby="grados" className="rounded-sm border border-line bg-surface">
       <div className="border-b border-line px-4 py-3">
-        <h2 id="grados" className="font-semibold tracking-tight">Grados que ofrece el colegio</h2>
+        <h2 id="grados" className="font-semibold tracking-tight">
+          Grados que ofrece el colegio
+        </h2>
         <p className="text-xs text-muted">Los grupos de cada año se crean sobre estos grados.</p>
       </div>
       <div className="space-y-3 px-4 py-3">
@@ -57,10 +59,10 @@ export function Areas({ areas }: { areas: AreaAdmin[] }) {
   return (
     <section aria-labelledby="areas" className="space-y-3">
       <div>
-        <h2 id="areas" className="font-semibold tracking-tight">Áreas y asignaturas</h2>
-        <p className="text-xs text-muted">
-          Áreas obligatorias y fundamentales (Ley 115, art. 23) y sus asignaturas. El orden de las áreas es el del boletín.
-        </p>
+        <h2 id="areas" className="font-semibold tracking-tight">
+          Áreas y asignaturas
+        </h2>
+        <p className="text-xs text-muted">Áreas obligatorias y fundamentales (Ley 115, art. 23) y sus asignaturas. El orden de las áreas es el del boletín.</p>
       </div>
       {areas.map((a) => (
         <TarjetaArea key={a.id} area={a} areas={areas} />
@@ -140,7 +142,15 @@ function AgregarAsignatura({ areaId }: { areaId: string }) {
     );
   }
   return (
-    <FormAccion accion={crearAsignatura} boton="Crear asignatura" extra={<button type="button" onClick={() => setAbierto(false)} className={btnTexto}>Cancelar</button>}>
+    <FormAccion
+      accion={crearAsignatura}
+      boton="Crear asignatura"
+      extra={
+        <button type="button" onClick={() => setAbierto(false)} className={btnTexto}>
+          Cancelar
+        </button>
+      }
+    >
       <input type="hidden" name="areaId" value={areaId} />
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
         <label className={etiqueta}>
@@ -163,9 +173,7 @@ function FilaAsignatura({ asignatura: s, areaId, areas }: { asignatura: Asignatu
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5">
         <span className={`flex-1 ${s.activo ? "" : "text-muted line-through"}`}>{s.nombre}</span>
         <code className="text-xs text-muted">{s.abreviatura}</code>
-        <span className="w-28 text-right text-xs text-muted">
-          {s.activo ? `${s.asignaciones} asignaciones` : "Inactiva"}
-        </span>
+        <span className="w-28 text-right text-xs text-muted">{s.activo ? `${s.asignaciones} asignaciones` : "Inactiva"}</span>
         <span className="flex items-center gap-1">
           <button type="button" onClick={() => setEditando(!editando)} aria-expanded={editando} className={btnTexto}>
             {editando ? "Cerrar" : "Editar"}

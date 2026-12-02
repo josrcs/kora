@@ -79,7 +79,13 @@ export async function guardarDecision(input: z.input<typeof decisionSchema>): Pr
         })
         .onConflictDoUpdate({
           target: promotionDecisions.enrollmentId,
-          set: { decision: p.data.decision, promedio: r.promedio, perdidas: r.perdidas.length, observacion: p.data.observacion || null, decididaPor: session.userId },
+          set: {
+            decision: p.data.decision,
+            promedio: r.promedio,
+            perdidas: r.perdidas.length,
+            observacion: p.data.observacion || null,
+            decididaPor: session.userId,
+          },
         });
     });
     refresh();
@@ -129,7 +135,11 @@ export async function aplicarSugerencias(gradeLevelId: string): Promise<EstadoCo
       return pendientes.length;
     });
     refresh();
-    return { ok: true, error: null, mensaje: n ? `Se registraron ${n} decisiones según la sugerencia. Revise y ajuste los casos especiales.` : "Todos los estudiantes ya tenían decisión." };
+    return {
+      ok: true,
+      error: null,
+      mensaje: n ? `Se registraron ${n} decisiones según la sugerencia. Revise y ajuste los casos especiales.` : "Todos los estudiantes ya tenían decisión.",
+    };
   } catch (err) {
     return fallo(err, "aplicar sugerencias");
   }

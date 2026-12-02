@@ -36,12 +36,7 @@ async function Periodos() {
         <p className="rounded-sm border border-line bg-surface p-4 text-muted">El año lectivo activo no tiene periodos configurados.</p>
       ) : (
         data.periodos.map((p, i) => (
-          <PeriodoTarjeta
-            key={p.id}
-            periodo={p}
-            hoy={hoy}
-            anteriorAbierto={data.periodos.slice(0, i).find((x) => !x.cerrado)?.nombre ?? null}
-          />
+          <PeriodoTarjeta key={p.id} periodo={p} hoy={hoy} anteriorAbierto={data.periodos.slice(0, i).find((x) => !x.cerrado)?.nombre ?? null} />
         ))
       )}
     </div>

@@ -26,7 +26,16 @@ async function Contenido() {
       <p className="text-xs text-ink-soft">Hola, {op.nombre.split(" ")[0]}. Escriba el código de 6 dígitos de su aplicación de autenticación.</p>
       <label className={etiqueta}>
         Código
-        <input name="codigo" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required autoFocus className={`${campo} font-mono text-lg tracking-[0.3em]`} />
+        <input
+          name="codigo"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9 ]{6,7}"
+          maxLength={7}
+          required
+          autoFocus
+          className={`${campo} font-mono text-lg tracking-[0.3em]`}
+        />
       </label>
     </Formulario>
   );

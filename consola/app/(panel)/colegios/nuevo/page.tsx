@@ -38,8 +38,8 @@ async function Contenido() {
         </p>
         <h1 className="mt-1 font-display text-xl font-bold">Nuevo colegio</h1>
         <p className="text-xs text-muted">
-          Cree el colegio con el plan contratado y las cuentas de sus directivos. Coordinación configura después el año lectivo, los grados, la
-          carga académica y el personal desde Kora.
+          Cree el colegio con el plan contratado y las cuentas de sus directivos. Coordinación configura después el año lectivo, los grados, la carga académica
+          y el personal desde Kora.
         </p>
       </div>
       <Formulario accion={crearColegio} boton="Crear colegio y cuentas" pendiente="Creando…">
