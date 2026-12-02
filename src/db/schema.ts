@@ -603,6 +603,25 @@ export const improvementPlans = pgTable(
   (t) => [unique("improvement_plans_uq").on(t.enrollmentId, t.teacherAssignmentId, t.periodId)],
 );
 
+/* ------------------------------------------------------------------ */
+/*  0013 · Certificados y constancias (registro inmutable)             */
+/* ------------------------------------------------------------------ */
+export const tipoCertificado = pgEnum("tipo_certificado", ["CONSTANCIA", "CERTIFICADO_NOTAS"]);
+export type TipoCertificado = (typeof tipoCertificado.enumValues)[number];
+
+export const issuedCertificates = pgTable("issued_certificates", {
+  id: id(),
+  institutionId: tenant(),
+  tipo: tipoCertificado("tipo").notNull(),
+  enrollmentId: uuid("enrollment_id").notNull(),
+  anioEmision: smallint("anio_emision").notNull(),
+  consecutivo: integer("consecutivo").notNull(),
+  codigo: char("codigo", { length: 10 }).notNull().unique(),
+  destino: varchar("destino", { length: 120 }).notNull().default("A quien interese"),
+  emitidoPor: uuid("emitido_por").notNull(),
+  createdAt: createdAt(),
+});
+
 export const passwordResets = pgTable("password_resets", {
   id: id(),
   institutionId: tenant(),
