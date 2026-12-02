@@ -5,6 +5,7 @@ const SECCIONES = [
   { href: "/coordinacion", texto: "Resumen", exacta: true },
   { href: "/coordinacion/periodos", texto: "Periodos" },
   { href: "/coordinacion/seguimiento", texto: "Seguimiento de notas" },
+  { href: "/coordinacion/ausentes", texto: "Ausentes" },
   { href: "/coordinacion/corte", texto: "Corte preventivo" },
   { href: "/coordinacion/carga", texto: "Carga académica" },
   { href: "/coordinacion/notas", texto: "Consolidado de notas" },

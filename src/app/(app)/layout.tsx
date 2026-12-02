@@ -49,6 +49,7 @@ const MENU: Seccion[] = [
       { href: "/coordinacion", texto: "Resumen", icono: <IconChart />, exacta: true },
       { href: "/coordinacion/periodos", texto: "Periodos", icono: <IconCalendar /> },
       { href: "/coordinacion/seguimiento", texto: "Seguimiento de notas", icono: <IconChecklist /> },
+      { href: "/coordinacion/ausentes", texto: "Ausentes del día", icono: <IconCalendar /> },
       { href: "/coordinacion/corte", texto: "Corte preventivo", icono: <IconAlert /> },
       { href: "/coordinacion/carga", texto: "Carga académica", icono: <IconUsers /> },
       { href: "/coordinacion/notas", texto: "Consolidado de notas", icono: <IconConsolidado /> },
