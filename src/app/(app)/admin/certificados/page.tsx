@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { exigirModulo, requireSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
-import { buscarEstudiantes, certificadosRecientes } from "@/features/certificados/server";
+import { buscarEstudiantes, certificadosRecientes, listarPlantillas } from "@/features/certificados/server";
+import Link from "next/link";
+import { tieneModulo } from "@/lib/auth/session";
 import { TarjetaEstudiante } from "@/features/certificados/components/expedir";
 import { fechaHora } from "@/features/portal/formato";
 import { Cargando } from "@/features/periodos/components/estados";
@@ -21,13 +23,21 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/certificados">
   exigirModulo(session, "certificados");
   const v = (await searchParams).q;
   const q = ((Array.isArray(v) ? v[0] : v) ?? "").slice(0, 80);
-  const [resultados, recientes] = await Promise.all([buscarEstudiantes(session, q), certificadosRecientes(session)]);
+  const [resultados, recientes, plantillas] = await Promise.all([buscarEstudiantes(session, q), certificadosRecientes(session), listarPlantillas(session)]);
+  const opciones = plantillas.map((p) => ({ id: p.id, nombre: p.nombre, base: p.base, soloVigentes: p.soloVigentes }));
 
   return (
     <div className="grid max-w-6xl items-start gap-5 px-4 py-5 lg:px-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="min-w-0 space-y-4">
         <div className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-sm">
-          <h1 className="text-lg font-semibold tracking-tight">Certificados y constancias</h1>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="text-lg font-semibold tracking-tight">Certificados y constancias</h1>
+            {tieneModulo(session, "documentos") && (
+              <Link href="/admin/certificados/plantillas" className="text-xs font-semibold text-brand hover:underline">
+                Plantillas y hoja membreteada →
+              </Link>
+            )}
+          </div>
           <p className="mt-0.5 text-xs text-muted">
             Busque al estudiante y expida con un clic. Cada documento queda registrado con su número consecutivo y un código que quien lo reciba puede
             verificar en línea.
@@ -57,7 +67,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/certificados">
         {q.trim().length > 0 && q.trim().length < 3 && <p className="px-1 text-xs text-muted">Escriba al menos 3 caracteres.</p>}
         <ul className="space-y-3">
           {resultados.map((e) => (
-            <TarjetaEstudiante key={e.id} e={e} />
+            <TarjetaEstudiante key={e.id} e={e} plantillas={opciones} />
           ))}
         </ul>
       </div>

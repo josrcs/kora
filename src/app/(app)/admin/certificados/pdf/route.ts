@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSession, ROLES_ADMINISTRACION } from "@/lib/auth/session";
 import { datosCertificado } from "@/features/certificados/server";
 import { renderCertificadoPdf } from "@/features/certificados/pdf";
+import { imagenPdf } from "@/features/documentos/logo-pdf";
 import { nombreArchivo } from "@/lib/xlsx";
 
 /** GET /admin/certificados/pdf?id=<uuid> · descarga un certificado ya expedido (siempre idéntico: mismos datos registrados). */
@@ -16,8 +17,11 @@ export async function GET(request: NextRequest) {
   const datos = await datosCertificado(session, id.data);
   if (!datos) return new Response("No existe", { status: 404 });
 
-  const pdf = await renderCertificadoPdf(datos);
-  const archivo = nombreArchivo(`${datos.tipo === "CONSTANCIA" ? "constancia" : "certificado"}-${datos.numero}-${datos.estudiante.nombre}`);
+  const pdf = await renderCertificadoPdf(datos, {
+    logo: await imagenPdf(session, "LOGO", datos.hayLogo),
+    membrete: await imagenPdf(session, "MEMBRETE", datos.hayMembrete && datos.plantilla.contenido.usarMembrete),
+  });
+  const archivo = nombreArchivo(`${datos.plantilla.nombre.replace(/\s*\(kora\)/i, "")}-${datos.numero}-${datos.estudiante.nombre}`);
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",

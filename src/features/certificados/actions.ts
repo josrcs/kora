@@ -1,6 +1,7 @@
 "use server";
 
 import { randomInt } from "node:crypto";
+import { listarPlantillas } from "./server";
 import { refresh } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -18,7 +19,8 @@ const nuevoCodigo = () => Array.from({ length: 10 }, () => ALFABETO[randomInt(AL
 
 const schema = z.object({
   enrollmentId: z.uuid(),
-  tipo: z.enum(["CONSTANCIA", "CERTIFICADO_NOTAS"]),
+  /** "kora-constancia", "kora-certificado" o el id de una plantilla del colegio. */
+  plantillaId: z.string().min(1).max(40),
   destino: z.string().trim().max(120, "Máximo 120 caracteres.").optional(),
 });
 
@@ -31,7 +33,10 @@ export async function expedirCertificado(input: z.input<typeof schema>): Promise
   if (!session) return { ok: false, error: "Solo la secretaría o coordinación expiden certificados." };
   const p = schema.safeParse(input);
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
-  const { enrollmentId, tipo } = p.data;
+  const { enrollmentId } = p.data;
+  const plantilla = (await listarPlantillas(session)).find((x) => x.id === p.data.plantillaId);
+  if (!plantilla) return { ok: false, error: "La plantilla no existe o está desactivada." };
+  const tipo = plantilla.base;
   const destino = p.data.destino || "A quien interese";
   const anioEmision = Number(hoyISO().slice(0, 4));
 
@@ -43,8 +48,8 @@ export async function expedirCertificado(input: z.input<typeof schema>): Promise
         .innerJoin(academicYears, eq(academicYears.id, enrollments.academicYearId))
         .where(and(eq(enrollments.id, enrollmentId), eq(enrollments.institutionId, session.institutionId)));
       if (!m) return { ok: false, error: "La matrícula no existe." };
-      if (tipo === "CONSTANCIA" && !(m.activo && m.estado === "ACTIVA")) {
-        return { ok: false, error: "La constancia de estudio es para estudiantes con matrícula vigente en el año activo. Para años anteriores expida el certificado de estudios." };
+      if (plantilla.soloVigentes && !(m.activo && m.estado === "ACTIVA")) {
+        return { ok: false, error: `«${plantilla.nombre}» es solo para estudiantes con matrícula vigente en el año activo.` };
       }
       if (tipo === "CERTIFICADO_NOTAS") {
         const [c] = await tx
@@ -63,7 +68,19 @@ export async function expedirCertificado(input: z.input<typeof schema>): Promise
 
       const [cert] = await tx
         .insert(issuedCertificates)
-        .values({ institutionId: session.institutionId, tipo, enrollmentId, anioEmision, consecutivo: siguiente, codigo: nuevoCodigo(), destino, emitidoPor: session.userId })
+        .values({
+          institutionId: session.institutionId,
+          tipo,
+          enrollmentId,
+          anioEmision,
+          consecutivo: siguiente,
+          codigo: nuevoCodigo(),
+          destino,
+          emitidoPor: session.userId,
+          // Copia de la plantilla: volver a descargarlo da el mismo texto aunque la plantilla cambie después.
+          plantillaId: plantilla.propia ? plantilla.id : null,
+          plantilla: { nombre: plantilla.nombre, base: plantilla.base, contenido: plantilla.contenido },
+        })
         .returning({ id: issuedCertificates.id });
       return { ok: true, error: null, id: cert.id, numero: `${anioEmision}-${String(siguiente).padStart(4, "0")}` };
     }).then((r) => {
