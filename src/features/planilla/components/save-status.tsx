@@ -46,6 +46,15 @@ export function SaveStatus({ estado, onReintentar }: { estado: EstadoGuardado; o
         </span>
       );
       break;
+    case "sinConexion":
+      contenido = (
+        <span className="flex items-center gap-1.5 text-warn" title="Siga calificando: Kora sincroniza sola cuando vuelva la señal.">
+          <span className="size-2 rounded-full bg-warn" aria-hidden />
+          Sin conexión · {estado.pendientes} {estado.pendientes === 1 ? "cambio" : "cambios"}{" "}
+          {estado.enEquipo ? "guardados en este equipo" : "sin enviar (no cierre la pestaña)"}
+        </span>
+      );
+      break;
     case "error":
       contenido = (
         <span className="flex items-center gap-1.5 text-bad">

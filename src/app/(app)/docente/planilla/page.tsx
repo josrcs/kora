@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { RegistrarServiceWorker } from "@/features/planilla/components/registrar-sw";
 import { requireSession } from "@/lib/auth/session";
 import { getCargaDocente, getPlanilla, periodoPorDefecto, ROLES_LECTURA } from "@/features/planilla/server/queries";
 import { PlanillaDocente } from "@/features/planilla/components/planilla-docente";
@@ -40,13 +41,17 @@ async function Planilla({ searchParams }: Pick<PageProps<"/docente/planilla">, "
   // La clave incluye las actividades: al crear/editar/eliminar una, la grilla se reconstruye con los datos nuevos.
   const firma = data.actividades.map((a) => `${a.id}:${a.porcentaje}:${a.nombre}`).join("|");
   return (
-    <PlanillaDocente
-      key={`${asignacion.id}:${periodo.id}:${firma}`}
-      data={data}
-      asignaciones={asignaciones}
-      periodos={periodos}
-      esCoordinacion={session.rol === "COORDINATOR"}
-    />
+    <>
+      <RegistrarServiceWorker />
+      <PlanillaDocente
+        key={`${asignacion.id}:${periodo.id}:${firma}`}
+        data={data}
+        asignaciones={asignaciones}
+        periodos={periodos}
+        esCoordinacion={session.rol === "COORDINATOR"}
+        usuarioId={session.userId}
+      />
+    </>
   );
 }
 

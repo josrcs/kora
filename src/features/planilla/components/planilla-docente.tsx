@@ -84,9 +84,9 @@ function parsear(col: Columna, raw: string, escala: Escala, tope: number): Parse
 /* ------------------------------------------------------------------ */
 /*  Componente principal                                               */
 /* ------------------------------------------------------------------ */
-type Props = { data: PlanillaData; asignaciones: OpcionAsignacion[]; periodos: OpcionPeriodo[]; esCoordinacion: boolean };
+type Props = { data: PlanillaData; asignaciones: OpcionAsignacion[]; periodos: OpcionPeriodo[]; esCoordinacion: boolean; usuarioId: string };
 
-export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion }: Props) {
+export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion, usuarioId }: Props) {
   const router = useRouter();
   const [navegando, startTransition] = useTransition();
   const { escala, actividades, asignacion, periodo, topeRecuperacion } = data;
@@ -150,11 +150,47 @@ export function PlanillaDocente({ data, asignaciones, periodos, esCoordinacion }
     [recuperando],
   );
 
+  /** Cambios que quedaron en este equipo sin sincronizar: se pintan en la grilla antes de reenviarlos. */
+  const onRestaurar = useCallback((cambios: Cambio[], guardadoEn: number) => {
+    let n = 0;
+    const next = { ...store.current };
+    for (const c of cambios) {
+      const v = next[c.enrollmentId];
+      if (!v) continue;
+      n++;
+      switch (c.campo) {
+        case "actividad":
+          next[c.enrollmentId] = { ...v, notas: { ...v.notas, [c.activityId]: c.valor } };
+          break;
+        case "nota":
+          next[c.enrollmentId] = { ...v, nota: c.valor };
+          break;
+        case "fallas":
+          next[c.enrollmentId] = { ...v, fallas: c.valor };
+          break;
+        case "observacion":
+          next[c.enrollmentId] = { ...v, observacion: c.valor };
+          break;
+        case "recuperacion":
+          next[c.enrollmentId] = { ...v, recuperacion: c.valor };
+          break;
+      }
+    }
+    if (!n) return;
+    store.current = next;
+    setValores(next);
+    const hora = new Date(guardadoEn).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    setAviso(`Se recuperaron ${n} cambio${n === 1 ? "" : "s"} hechos en este equipo (${hora}) que no se habían enviado`);
+  }, []);
+
   const { estado, encolar, guardarAhora, hayPendientes } = useAutosave({
+    usuarioId,
     assignmentId: asignacion.id,
     periodId: periodo.id,
+    editable: data.modo !== "lectura",
     onGuardado,
     onBloqueo: setBloqueo,
+    onRestaurar,
   });
 
   const aplicar = useCallback(
